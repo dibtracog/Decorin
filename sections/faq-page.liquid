@@ -1,0 +1,110 @@
+{%- comment -%}
+  FAQ page: questions grouped by topic (each block = one question), shown as an accordion.
+  Also outputs FAQPage structured data so Google can show the answers in search results.
+  Used by templates/page.faq.json (the "FAQ" page in Online Store > Pages).
+{%- endcomment -%}
+{%- liquid
+  assign city = settings.area_city | default: 'Jaipur'
+  assign chat_digits = settings.chat_number | remove: ' ' | remove: '+' | remove: '-' | remove: '(' | remove: ')'
+-%}
+<section class="faq page-width" id="Faq-{{ section.id }}">
+  <header class="faq__hero">
+    <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+    <h1 class="faq__title">{{ section.settings.heading }}</h1>
+    {%- if section.settings.text != blank -%}<p class="faq__lead">{{ section.settings.text }}</p>{%- endif -%}
+  </header>
+
+  <div class="faq__layout">
+    {%- liquid
+      assign topic_list = ''
+      for block in section.blocks
+        if block.settings.topic != blank
+          assign topic_list = topic_list | append: block.settings.topic | append: '||'
+        endif
+      endfor
+      assign topics = topic_list | split: '||' | uniq
+    -%}
+    <nav class="faq__topics" aria-label="{{ 'faq.topics' | t }}">
+      {%- for topic in topics -%}
+        <a href="#faq-{{ topic | handleize }}">{{ topic }}</a>
+      {%- endfor -%}
+    </nav>
+
+    <div class="faq__list">
+      {%- capture loose -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.topic == blank -%}{%- render 'faq-item', block: block, city: city -%}{%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if loose != blank -%}<div class="faq__group">{{ loose }}</div>{%- endif -%}
+
+      {%- for topic in topics -%}
+        <h2 class="faq__topic" id="faq-{{ topic | handleize }}">{{ topic }}</h2>
+        <div class="faq__group">
+          {%- for block in section.blocks -%}
+            {%- if block.settings.topic == topic -%}{%- render 'faq-item', block: block, city: city -%}{%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <aside class="faq__cta gradient-card">
+    {%- render 'starfield', count: 14 -%}
+    <div class="faq__cta-text">
+      <h2>{{ section.settings.cta_heading }}</h2>
+      <p>{{ section.settings.cta_text }}</p>
+    </div>
+    <div class="faq__cta-actions">
+      {%- if chat_digits != blank -%}
+        <a class="button button--gold" href="https://wa.me/{{ chat_digits }}?text={{ settings.chat_message | url_encode }}" target="_blank" rel="noopener">{% render 'icon', name: 'whatsapp' %}{{ 'faq.whatsapp' | t }}</a>
+      {%- endif -%}
+      <a class="button button--ghost" href="{{ section.settings.contact_link | default: '/pages/contact' }}">{{ 'faq.contact' | t }}</a>
+    </div>
+  </aside>
+</section>
+
+{%- if section.blocks.size > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- for block in section.blocks -%}
+    {
+      "@type": "Question",
+      "name": {{ block.settings.question | json }},
+      "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | replace: '[city]', city | strip_html | json }} }
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+}
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FAQ page",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Help centre" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently asked questions" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Everything about delivery, payment and your order. Can't find an answer? Message us on WhatsApp." },
+    { "type": "text", "id": "cta_heading", "label": "Help box heading", "default": "Still have a question?" },
+    { "type": "text", "id": "cta_text", "label": "Help box text", "default": "We're real people and usually reply within a few hours." },
+    { "type": "url", "id": "contact_link", "label": "Contact page link" },
+    { "type": "paragraph", "content": "Write [city] in an answer to show your delivery city from Theme settings → Delivery area." }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "topic", "label": "Topic", "info": "Questions with the same topic are grouped together. Keep them next to each other." },
+        { "type": "text", "id": "question", "label": "Question", "default": "Your question?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Your answer.</p>" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "FAQ page" }]
+}
+{% endschema %}

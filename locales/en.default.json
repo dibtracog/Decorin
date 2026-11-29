@@ -21,7 +21,13 @@
     "announcement": "Announcements",
     "my_orders": "My orders",
     "follow_instagram": "Follow us on Instagram",
-    "opens_whatsapp": "opens WhatsApp"
+    "opens_whatsapp": "opens WhatsApp",
+    "404_search": "Search vases, art, lamps…",
+    "404_shop": "Browse the catalogue",
+    "404_home": "Back to home",
+    "404_faq": "FAQ",
+    "404_contact": "Contact us",
+    "404_about": "About us"
   },
   "countdown": {
     "days": "Days",
@@ -41,7 +47,12 @@
     "add_to_cart": "Add to cart",
     "sold_out": "Sold out",
     "sale": "Sale",
-    "from": "From"
+    "from": "From",
+    "adding": "Adding…",
+    "added": "Added to cart",
+    "add_error": "Couldn't add this to your cart. Please try again.",
+    "view_cart": "View cart",
+    "added_toast": "added to your cart"
   },
   "collections": {
     "empty": "New pieces are arriving soon.",
@@ -241,5 +252,10 @@
     "shop": "Shop the collection",
     "contact": "Contact us",
     "link": "About us"
+  },
+  "faq": {
+    "topics": "FAQ topics",
+    "whatsapp": "Chat on WhatsApp",
+    "contact": "Contact us"
   }
 }

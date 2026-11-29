@@ -1058,6 +1058,177 @@
   initInterest();
   document.addEventListener('shopify:section:load', initInterest);
 
+
+  /* ---------- Add to cart without leaving the page: the product floats into the cart icon,
+     the badge counts up, and a small toast offers "View cart". ---------- */
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cartRoot = () => ((window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/');
+
+  const setCartCount = (count, animate) => {
+    document.querySelectorAll('[data-cart-count]').forEach((el) => {
+      const old = parseInt(el.textContent, 10) || 0;
+      const wasHidden = el.hidden;
+      el.hidden = count === 0;
+      if (!animate || reduceMotion() || old === count) { el.textContent = count; return; }
+      if (wasHidden) {
+        el.textContent = count;
+        el.classList.remove('cart-count--pop'); void el.offsetWidth; el.classList.add('cart-count--pop');
+        return;
+      }
+      el.innerHTML = '<span class="cart-count__roll"><span>' + old + '</span><span>' + count + '</span></span>';
+      el.classList.remove('cart-count--rolling'); void el.offsetWidth; el.classList.add('cart-count--rolling');
+      setTimeout(() => { el.classList.remove('cart-count--rolling'); el.textContent = count; }, 560);
+    });
+  };
+
+  const bumpCartIcon = () => {
+    document.querySelectorAll('[data-cart-icon]').forEach((icon) => {
+      icon.classList.remove('is-bumping'); void icon.offsetWidth; icon.classList.add('is-bumping');
+      setTimeout(() => icon.classList.remove('is-bumping'), 900);
+    });
+  };
+
+  const visibleCartIcon = () => Array.from(document.querySelectorAll('[data-cart-icon]'))
+    .find((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+
+  /* The thumbnail that flies: a copy of the product image currently on screen (or its placeholder art). */
+  const flyingThumb = (form) => {
+    const section = form.closest('.product') || document;
+    const items = Array.from(section.querySelectorAll('.product__media-item'));
+    const visiblePart = (r) => Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 90);
+    const inView = items.find((it) => visiblePart(it.getBoundingClientRect()) >= 160);
+    const source = inView || form.querySelector('[data-add-to-cart]');
+    const rect = source.getBoundingClientRect();
+    const size = Math.max(64, Math.min(170, rect.width * 0.42, rect.height * 0.6));
+    const fly = document.createElement('div');
+    fly.className = 'cart-fly';
+    fly.setAttribute('aria-hidden', 'true');
+    const mediaHost = inView || items[0];
+    const media = mediaHost && mediaHost.querySelector('img, svg');
+    if (media && media.tagName === 'IMG') {
+      const img = document.createElement('img');
+      img.src = media.currentSrc || media.src; img.alt = '';
+      fly.appendChild(img);
+    } else if (media) {
+      fly.appendChild(media.cloneNode(true));
+    } else {
+      fly.classList.add('cart-fly--dot');
+    }
+    const startX = rect.left + rect.width / 2 - size / 2;
+    const top = Math.max(rect.top, 90), bottom = Math.min(rect.bottom, window.innerHeight);
+    const startY = (inView ? (top + bottom) / 2 : rect.top + rect.height / 2) - size / 2;
+    Object.assign(fly.style, { width: size + 'px', height: size + 'px', left: startX + 'px', top: startY + 'px' });
+    document.body.appendChild(fly);
+    return { fly, size };
+  };
+
+  const flyToCart = (form) => new Promise((resolve) => {
+    const icon = visibleCartIcon();
+    if (!icon || reduceMotion() || !document.body.animate) { resolve(); return; }
+    const { fly, size } = flyingThumb(form);
+    const from = fly.getBoundingClientRect();
+    const to = icon.getBoundingClientRect();
+    const dx = to.left + to.width / 2 - (from.left + size / 2);
+    const dy = to.top + to.height / 2 - (from.top + size / 2);
+    const end = 22 / size;
+    const lift = Math.min(160, Math.abs(dy) * 0.35 + 60);
+    const anim = fly.animate([
+      { transform: 'translate(0, 0) scale(.6) rotate(0deg)', opacity: 0, borderRadius: '14px', offset: 0 },
+      { transform: 'translate(0, -10px) scale(1.04) rotate(-2deg)', opacity: 1, borderRadius: '14px', offset: 0.16, easing: 'cubic-bezier(.3,0,.2,1)' },
+      { transform: 'translate(' + dx * 0.42 + 'px, ' + (dy * 0.42 - lift) + 'px) scale(.62) rotate(6deg)', opacity: 1, borderRadius: '30%', offset: 0.58, easing: 'cubic-bezier(.4,0,.7,.6)' },
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + end + ') rotate(12deg)', opacity: 0.25, borderRadius: '50%', offset: 1 },
+    ], { duration: 1000, easing: 'linear', fill: 'forwards' });
+    let done = false;
+    const finish = () => { if (done) return; done = true; fly.remove(); resolve(); };
+    anim.onfinish = finish;
+    setTimeout(finish, 1400);
+  });
+
+  let toastTimer;
+  const showCartToast = (btn) => {
+    let toast = document.querySelector('[data-cart-toast]');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'cart-toast';
+      toast.setAttribute('data-cart-toast', '');
+      toast.setAttribute('role', 'status');
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = '';
+    const tick = document.createElement('span'); tick.className = 'cart-toast__tick'; tick.setAttribute('aria-hidden', 'true');
+    const msg = document.createElement('span'); msg.className = 'cart-toast__msg';
+    const strong = document.createElement('strong'); strong.textContent = btn.dataset.productTitle || '';
+    msg.appendChild(strong); msg.appendChild(document.createTextNode(' ' + (btn.dataset.textToast || '')));
+    const link = document.createElement('a'); link.className = 'cart-toast__link'; link.href = cartRoot() + 'cart';
+    link.textContent = btn.dataset.textView || 'View cart';
+    toast.append(tick, msg, link);
+    const icon = visibleCartIcon();
+    if (icon) {
+      const r = icon.getBoundingClientRect();
+      toast.style.top = (r.bottom + 12) + 'px';
+      toast.style.right = Math.max(12, window.innerWidth - r.right - 8) + 'px';
+    }
+    toast.classList.remove('is-visible'); void toast.offsetWidth; toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 4200);
+  };
+
+  document.addEventListener('submit', async (e) => {
+    const form = e.target.closest && e.target.closest('[data-product-form]');
+    if (!form || !window.fetch) return;
+    e.preventDefault();
+    const btn = form.querySelector('[data-add-to-cart]');
+    const label = form.querySelector('[data-add-label]');
+    const errorEl = form.querySelector('[data-add-error]');
+    const status = form.querySelector('[data-add-status]');
+    if (!btn || btn.classList.contains('is-adding')) return;
+    const original = label ? label.textContent : '';
+    if (!btn.dataset.label) btn.dataset.label = original;
+    btn.classList.add('is-adding');
+    btn.setAttribute('aria-busy', 'true');
+    if (label) label.textContent = btn.dataset.textAdding || original;
+    if (errorEl) errorEl.hidden = true;
+
+    try {
+      const res = await fetch(cartRoot() + 'cart/add.js', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new FormData(form),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.description || data.message || btn.dataset.textError || '');
+      const cartRes = await fetch(cartRoot() + 'cart.js', { headers: { Accept: 'application/json' } });
+      const cartData = await cartRes.json();
+
+      await flyToCart(form);
+      bumpCartIcon();
+      setCartCount(cartData.item_count, true);
+      btn.classList.remove('is-adding');
+      btn.classList.add('is-added');
+      if (label) label.textContent = btn.dataset.textAdded || original;
+      if (status) status.textContent = (btn.dataset.productTitle || '') + ' ' + (btn.dataset.textToast || '');
+      showCartToast(btn);
+      document.dispatchEvent(new CustomEvent('decorin:cart-updated', { detail: cartData }));
+      setTimeout(() => {
+        btn.classList.remove('is-added');
+        if (label) label.textContent = btn.dataset.label;
+      }, 2200);
+    } catch (err) {
+      btn.classList.remove('is-adding');
+      if (label) label.textContent = btn.dataset.label;
+      if (errorEl) { errorEl.textContent = err.message || btn.dataset.textError || ''; errorEl.hidden = false; }
+    } finally {
+      btn.removeAttribute('aria-busy');
+    }
+  });
+
+  /* Back/forward cache: keep the badge honest when returning to a page. */
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted || !window.fetch) return;
+    fetch(cartRoot() + 'cart.js', { headers: { Accept: 'application/json' } })
+      .then((r) => r.json()).then((c) => setCartCount(c.item_count, false)).catch(() => {});
+  });
+
   const initAll = () => document.querySelectorAll('.highlights').forEach(initCarousel);
   initAll();
   // Re-init when sections are edited in the Shopify theme editor

@@ -11,7 +11,15 @@
     <div class="product__media">
       {%- for media in product.media -%}
         <div class="product__media-item">
-          {{ media | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 55vw, 100vw', widths: '500, 800, 1100, 1400' }}
+          {%- liquid
+            assign media_alt = media.alt | default: product.title
+            if forloop.first
+              assign media_loading = 'eager'
+            else
+              assign media_loading = 'lazy'
+            endif
+          -%}
+          {{ media | image_url: width: 1400 | image_tag: loading: media_loading, alt: media_alt, sizes: '(min-width: 990px) 55vw, 100vw', widths: '500, 800, 1100, 1400' }}
         </div>
       {%- else -%}
         <div class="product__media-item">{% render 'placeholder-decor', index: 2, class: 'product__placeholder' %}</div>
@@ -29,7 +37,7 @@
         {%- endif -%}
       </p>
 
-      {%- form 'product', product, class: 'product__form' -%}
+      {%- form 'product', product, class: 'product__form', data-product-form: '' -%}
         {%- if product.has_only_default_variant -%}
           <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
         {%- else -%}
@@ -52,9 +60,15 @@
           <input id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1">
         </div>
 
-        <button type="submit" class="button button--dark button--full" {% unless product.available %}disabled{% endunless %}>
-          {%- if product.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}
+        <button type="submit" class="button button--dark button--full product__add" data-add-to-cart
+          data-text-adding="{{ 'products.adding' | t }}" data-text-added="{{ 'products.added' | t }}"
+          data-text-error="{{ 'products.add_error' | t }}" data-text-view="{{ 'products.view_cart' | t }}"
+          data-text-toast="{{ 'products.added_toast' | t }}" data-product-title="{{ product.title | escape }}" {% unless product.available %}disabled{% endunless %}>
+          <span class="product__add-label" data-add-label>{%- if product.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}</span>
+          <span class="product__add-spinner" aria-hidden="true"></span>
         </button>
+        <p class="product__add-error" role="alert" data-add-error hidden></p>
+        <p class="visually-hidden" role="status" aria-live="polite" data-add-status></p>
       {%- endform -%}
 
       {%- render 'delivery-check', mode: 'product', product_title: product.title -%}

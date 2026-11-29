@@ -10,10 +10,8 @@
       {%- if current_page != 1 %} – {{ 'general.page' | t: page: current_page }}{% endif -%}
       {%- unless page_title contains brand %} – {{ brand }}{% endunless -%}
     </title>
-    {%- if page_description -%}
-      <meta name="description" content="{{ page_description | escape }}">
-    {%- endif -%}
     <link rel="canonical" href="{{ canonical_url }}">
+    {%- render 'meta-tags' -%}
     <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
 
     {%- render 'css-variables' -%}

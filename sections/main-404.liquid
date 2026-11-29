@@ -1,11 +1,45 @@
-<div class="page-width page-section">
-<section class="not-found">
-  <h1>{{ 'general.404_title' | t }}</h1>
-  <p>{{ 'general.404_subtext' | t }}</p>
-  <a class="button" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
+{%- comment -%}
+  404 page: a friendly "this corner is empty" message with search and helpful links.
+{%- endcomment -%}
+<section class="not-found page-width">
+  <div class="not-found__card gradient-card">
+    {%- render 'starfield', count: 22 -%}
+    <div class="not-found__art" aria-hidden="true">
+      <span class="not-found__digit">4</span>
+      <span class="not-found__frame"><span class="not-found__frame-inner">{% render 'icon', name: 'sparkle' %}</span></span>
+      <span class="not-found__digit">4</span>
+    </div>
+    <p class="eyebrow eyebrow--light">{{ section.settings.eyebrow }}</p>
+    <h1 class="not-found__title">{{ section.settings.heading }}</h1>
+    <p class="not-found__text">{{ section.settings.text }}</p>
+
+    <form action="{{ routes.search_url }}" method="get" role="search" class="not-found__search">
+      <label for="NotFoundSearch" class="visually-hidden">{{ 'general.search' | t }}</label>
+      <input id="NotFoundSearch" type="search" name="q" placeholder="{{ 'general.404_search' | t }}" autocomplete="off">
+      <input type="hidden" name="type" value="product">
+      <button type="submit" aria-label="{{ 'general.search' | t }}">{% render 'icon', name: 'search' %}</button>
+    </form>
+
+    <div class="not-found__actions">
+      <a class="button button--gold" href="{{ routes.all_products_collection_url }}">{{ 'general.404_shop' | t }}{% render 'icon', name: 'arrow-right' %}</a>
+      <a class="button button--ghost" href="{{ routes.root_url }}">{{ 'general.404_home' | t }}</a>
+    </div>
+
+    <ul class="not-found__links" role="list">
+      <li><a href="/pages/faq">{{ 'general.404_faq' | t }}</a></li>
+      <li><a href="/pages/contact">{{ 'general.404_contact' | t }}</a></li>
+      <li><a href="/pages/about-us">{{ 'general.404_about' | t }}</a></li>
+    </ul>
+  </div>
 </section>
-</div>
 
 {% schema %}
-{ "name": "404", "settings": [] }
+{
+  "name": "404",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Error 404" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "This corner of the house is empty" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "The page you're looking for has moved or no longer exists. Let's find you something beautiful instead." }
+  ]
+}
 {% endschema %}

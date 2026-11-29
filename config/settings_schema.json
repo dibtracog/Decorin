@@ -209,5 +209,33 @@
         "info": "[product] is replaced with the product name."
       }
     ]
+  },
+  {
+    "name": "SEO & sharing",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "How DecorIn appears on Google and when links are shared on WhatsApp, Instagram or Facebook."
+      },
+      {
+        "type": "textarea",
+        "id": "seo_description",
+        "label": "Default description",
+        "default": "DecorIn: hand-picked home decor, wall art and gifts, delivered free across Jaipur. Pay easily by UPI.",
+        "info": "Used when a page has no description of its own. Keep it under 160 characters."
+      },
+      {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Social sharing image",
+        "info": "1200 × 630 px. Shown when your site is shared. A default DecorIn image is used if empty."
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon",
+        "info": "Square, at least 96 × 96 px."
+      }
+    ]
   }
 ]

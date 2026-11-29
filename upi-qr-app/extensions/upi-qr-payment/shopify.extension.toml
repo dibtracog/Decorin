@@ -33,3 +33,9 @@ type = "ui_extension"
     type = "single_line_text_field"
     name = "Payment note prefix"
     description = "UPI note = prefix + order confirmation number + amount. Defaults to DecorIn."
+
+    [[extensions.settings.fields]]
+    key = "whatsapp_number"
+    type = "single_line_text_field"
+    name = "WhatsApp number for payment proof"
+    description = "With country code, e.g. +91 91492 96348. Customers send their payment screenshot here. Leave empty to hide the button."

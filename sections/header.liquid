@@ -41,12 +41,10 @@
           <span class="visually-hidden">{{ 'general.my_orders' | t }}</span>
         </a>
       {%- endif -%}
-      <a class="site-header__icon site-header__cart" href="{{ routes.cart_url }}">
+      <a class="site-header__icon site-header__cart" href="{{ routes.cart_url }}" data-cart-icon>
         {% render 'icon', name: 'cart' %}
         <span class="visually-hidden">{{ 'general.cart' | t }}</span>
-        {%- if cart.item_count > 0 -%}
-          <span class="cart-count" aria-hidden="true">{{ cart.item_count }}</span>
-        {%- endif -%}
+        <span class="cart-count" aria-hidden="true" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
       </a>
     </div>
   </div>

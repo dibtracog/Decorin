@@ -1,0 +1,159 @@
+{
+  "sections": {
+    "main": {
+      "type": "faq-page",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "topic": "Delivery",
+            "question": "Where do you deliver?",
+            "answer": "<p>For now we deliver only within [city], Rajasthan (pincodes starting with 302). We're working on reaching more cities soon. If you're elsewhere, use the <a href=\"/#interest\">Interested in buying?</a> form and we'll let you know when we reach you.</p>"
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "topic": "Delivery",
+            "question": "How much does delivery cost?",
+            "answer": "<p>Delivery within [city] is <strong>free</strong>, whatever the order size.</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "topic": "Delivery",
+            "question": "When will my order arrive?",
+            "answer": "<p>We prepare your order as soon as your payment is confirmed. We'll then contact you on the phone number or email you gave at checkout to agree a convenient delivery time, usually within a couple of days.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "topic": "Delivery",
+            "question": "What if I'm not home at delivery time?",
+            "answer": "<p>No problem. We'll call or message you to arrange another time.</p>"
+          }
+        },
+        "q5": {
+          "type": "question",
+          "settings": {
+            "topic": "Payment",
+            "question": "How do I pay?",
+            "answer": "<p>We accept <strong>UPI</strong> (Google Pay, PhonePe, Paytm or any UPI app). After you place your order, the confirmation page shows a QR code and an <em>Open UPI app</em> button with the exact amount filled in.</p>"
+          }
+        },
+        "q6": {
+          "type": "question",
+          "settings": {
+            "topic": "Payment",
+            "question": "When is my order confirmed?",
+            "answer": "<p>Your order is reserved as soon as you place it, and confirmed once we receive your payment. We'll mark it as paid and let you know, usually within a few minutes during our working hours.</p>"
+          }
+        },
+        "q7": {
+          "type": "question",
+          "settings": {
+            "topic": "Payment",
+            "question": "I've paid. Should I send a screenshot?",
+            "answer": "<p>It helps! On the order confirmation page, tap <strong>Send payment proof on WhatsApp</strong>. It opens a chat with your order details already filled in; just attach the screenshot from your UPI app.</p>"
+          }
+        },
+        "q8": {
+          "type": "question",
+          "settings": {
+            "topic": "Payment",
+            "question": "Is paying by UPI safe?",
+            "answer": "<p>Yes. You pay directly from your own UPI app, so we never see your bank or card details.</p>"
+          }
+        },
+        "q9": {
+          "type": "question",
+          "settings": {
+            "topic": "Orders",
+            "question": "How do I track my order?",
+            "answer": "<p>Use the link in your order confirmation email, or sign in to <a href=\"/account\">My orders</a> to see whether each order is in payment processing, being delivered or delivered.</p>"
+          }
+        },
+        "q10": {
+          "type": "question",
+          "settings": {
+            "topic": "Orders",
+            "question": "Do I need an account to order?",
+            "answer": "<p>No, you can check out as a guest. An account just lets you see all your orders in one place.</p>"
+          }
+        },
+        "q11": {
+          "type": "question",
+          "settings": {
+            "topic": "Orders",
+            "question": "Can I cancel or return my order?",
+            "answer": "<p>You can cancel any time <strong>before</strong> your payment is confirmed: simply don't pay, or message us. Once payment is confirmed, all sales are final: we don't accept returns, exchanges or cancellations, and we will deliver the product you ordered. See our <a href=\"/pages/return-policy\">Return policy</a>.</p>"
+          }
+        },
+        "q12": {
+          "type": "question",
+          "settings": {
+            "topic": "Orders",
+            "question": "What if you can't fulfil my order?",
+            "answer": "<p>In the rare case a product becomes unavailable, we'll let you know and refund the full amount to the UPI account you paid from.</p>"
+          }
+        },
+        "q13": {
+          "type": "question",
+          "settings": {
+            "topic": "Products",
+            "question": "Will the product look exactly like the photos?",
+            "answer": "<p>We photograph every piece as accurately as we can. Colours can look slightly different on different screens, and handmade or natural-material pieces may vary a little, which is part of their charm.</p>"
+          }
+        },
+        "q14": {
+          "type": "question",
+          "settings": {
+            "topic": "Products",
+            "question": "Can I ask for more photos or details before buying?",
+            "answer": "<p>Of course. Message us on WhatsApp and we'll send extra photos, sizes or anything else you need to decide.</p>"
+          }
+        },
+        "q15": {
+          "type": "question",
+          "settings": {
+            "topic": "Products",
+            "question": "Do you take bulk or gifting orders?",
+            "answer": "<p>Yes! For gifting, housewarming or bulk orders, message us on WhatsApp and we'll put something together for you.</p>"
+          }
+        },
+        "q16": {
+          "type": "question",
+          "settings": {
+            "topic": "Contact",
+            "question": "How can I reach you?",
+            "answer": "<p>WhatsApp is quickest: we usually reply within a few hours, 10 am to 9 pm, every day. You can also email us or use the form on our <a href=\"/pages/contact\">Contact page</a>.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8",
+        "q9",
+        "q10",
+        "q11",
+        "q12",
+        "q13",
+        "q14",
+        "q15",
+        "q16"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

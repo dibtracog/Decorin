@@ -15,10 +15,17 @@ import { render } from 'preact';
 import { useState } from 'preact/hooks';
 
 const DEFAULT_PAYEE = 'DecorIn';
+// Same public number as the store's WhatsApp chat button; override it in the block settings.
+const DEFAULT_WHATSAPP = '+91 91492 96348';
 
 export default async () => {
   render(<UpiPayment />, document.body);
 };
+
+export function buildWhatsAppLink(number, message) {
+  const digits = String(number || '').replace(/\D/g, '');
+  return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : '';
+}
 
 // UPI apps expect %20 for spaces (not "+")
 export function buildUpiLink({ upiId, payee, amount, note }) {
@@ -52,6 +59,10 @@ function UpiPayment() {
   const note = `${prefix} ${reference} Rs${amount}`.trim();
   const upiLink = buildUpiLink({ upiId, payee, amount, note });
   const amountLabel = shopify.i18n.formatCurrency(Number(total.amount), { currency: 'INR' });
+  const waNumber = settings.whatsapp_number === undefined || settings.whatsapp_number === null
+    ? DEFAULT_WHATSAPP
+    : String(settings.whatsapp_number).trim();
+  const proofLink = buildWhatsAppLink(waNumber, t('proof_message', { reference: reference || '-', amount: `Rs ${amount}`, note }));
 
   return (
     <s-section heading={t('title')}>
@@ -59,9 +70,12 @@ function UpiPayment() {
         <s-paragraph color="subdued">{t('intro', { amount: amountLabel })}</s-paragraph>
 
         {!showQr ? (
-          <s-button variant="primary" inlineSize="fill" onClick={() => setShowQr(true)}>
-            {t('pay_button', { amount: amountLabel })}
-          </s-button>
+          <s-stack gap="base">
+            <s-button variant="primary" inlineSize="fill" onClick={() => setShowQr(true)}>
+              {t('pay_button', { amount: amountLabel })}
+            </s-button>
+            {proofLink ? <PaymentProof link={proofLink} t={t} /> : null}
+          </s-stack>
         ) : (
           <s-stack gap="base">
             <s-stack alignItems="center">
@@ -85,10 +99,24 @@ function UpiPayment() {
             <s-banner tone="info" heading={t('processing_title')}>
               <s-paragraph>{t('processing_body')}</s-paragraph>
             </s-banner>
+            {proofLink ? <PaymentProof link={proofLink} t={t} /> : null}
             <s-button variant="secondary" onClick={() => setShowQr(false)}>{t('hide')}</s-button>
           </s-stack>
         )}
       </s-stack>
     </s-section>
+  );
+}
+
+/** "Paid? Send proof on WhatsApp": opens a chat pre-filled with the order reference and amount. */
+function PaymentProof({ link, t }) {
+  return (
+    <s-box border="base" borderRadius="base" padding="base">
+      <s-stack gap="small-200">
+        <s-text type="strong">{t('proof_title')}</s-text>
+        <s-paragraph color="subdued">{t('proof_body')}</s-paragraph>
+        <s-button variant="secondary" inlineSize="fill" href={link} target="_blank">{t('proof_button')}</s-button>
+      </s-stack>
+    </s-box>
   );
 }
