@@ -1,0 +1,133 @@
+{%- comment -%}
+  SEO + social sharing: description fallback, Open Graph / Twitter cards, favicon and structured data
+  (Organization + WebSite search on every page, Product + breadcrumbs on product pages).
+{%- endcomment -%}
+{%- liquid
+  assign brand = settings.brand_name | default: shop.name
+  assign description = page_description | default: settings.seo_description | default: shop.description | strip_newlines | strip
+  assign og_type = 'website'
+  if request.page_type == 'product'
+    assign og_type = 'product'
+  elsif request.page_type == 'article'
+    assign og_type = 'article'
+  endif
+
+  if page_image
+    assign share_url = page_image | image_url: width: 1200
+  elsif settings.share_image
+    assign share_url = settings.share_image | image_url: width: 1200, height: 630, crop: 'center'
+  else
+    assign share_url = 'share-image.jpg' | asset_url
+  endif
+  if share_url contains '//'
+    unless share_url contains 'http'
+      assign share_url = 'https:' | append: share_url
+    endunless
+  endif
+-%}
+{%- if description != blank -%}
+  <meta name="description" content="{{ description | escape }}">
+{%- endif -%}
+<meta property="og:site_name" content="{{ brand | escape }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:title" content="{{ page_title | escape }}">
+<meta property="og:type" content="{{ og_type }}">
+<meta property="og:description" content="{{ description | escape }}">
+<meta property="og:image" content="{{ share_url }}">
+<meta property="og:image:secure_url" content="{{ share_url }}">
+{%- unless page_image or settings.share_image -%}
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+{%- endunless -%}
+<meta property="og:locale" content="en_IN">
+{%- if request.page_type == 'product' -%}
+  <meta property="product:price:amount" content="{{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}">
+  <meta property="product:price:currency" content="{{ cart.currency.iso_code }}">
+{%- endif -%}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page_title | escape }}">
+<meta name="twitter:description" content="{{ description | escape }}">
+<meta name="twitter:image" content="{{ share_url }}">
+
+{%- if settings.favicon -%}
+  <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 96, height: 96 }}">
+  <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+{%- endif -%}
+
+{%- liquid
+  assign same_as = ''
+  if settings.social_instagram != blank
+    assign same_as = settings.social_instagram
+  endif
+  assign chat_digits = settings.chat_number | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+  assign open_brace = '{'
+  assign close_brace = '}'
+  assign search_template = shop.url | append: routes.search_url | append: '?q=' | append: open_brace | append: 'search_term_string' | append: close_brace | append: '&type=product'
+-%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": {{ shop.url | append: '/#organization' | json }},
+      "name": {{ brand | json }},
+      "url": {{ shop.url | json }},
+      "logo": {{ share_url | json }}
+      {%- if same_as != blank -%},
+      "sameAs": [{{ same_as | json }}]
+      {%- endif -%}
+      {%- if chat_digits != blank -%},
+      "contactPoint": { "@type": "ContactPoint", "telephone": {{ chat_digits | json }}, "contactType": "customer service", "areaServed": "IN", "availableLanguage": ["en", "hi"] }
+      {%- endif %}
+    },
+    {
+      "@type": "WebSite",
+      "@id": {{ shop.url | append: '/#website' | json }},
+      "name": {{ brand | json }},
+      "url": {{ shop.url | json }},
+      "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": { "@type": "EntryPoint", "urlTemplate": {{ search_template | json }} },
+        "query-input": "required name=search_term_string"
+      }
+    }
+    {%- if request.page_type == 'product' -%}
+      {%- assign v = product.selected_or_first_available_variant -%}
+    ,
+    {
+      "@type": "Product",
+      "name": {{ product.title | json }},
+      "url": {{ shop.url | append: product.url | json }},
+      "description": {{ product.description | strip_html | strip_newlines | truncate: 500 | json }},
+      {%- if product.featured_image -%}
+      "image": [{{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }}],
+      {%- endif -%}
+      {%- if v.sku != blank -%}"sku": {{ v.sku | json }},{%- endif -%}
+      "brand": { "@type": "Brand", "name": {{ product.vendor | default: brand | json }} },
+      "offers": [
+        {%- for variant in product.variants -%}
+        {
+          "@type": "Offer",
+          "price": {{ variant.price | divided_by: 100.0 | json }},
+          "priceCurrency": {{ cart.currency.iso_code | json }},
+          "availability": "https://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "url": {{ shop.url | append: variant.url | json }},
+          "seller": { "@id": {{ shop.url | append: '/#organization' | json }} }
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ shop.url | json }} },
+        { "@type": "ListItem", "position": 2, "name": "Catalogue", "item": {{ shop.url | append: routes.all_products_collection_url | json }} },
+        { "@type": "ListItem", "position": 3, "name": {{ product.title | json }}, "item": {{ shop.url | append: product.url | json }} }
+      ]
+    }
+    {%- endif %}
+  ]
+}
+</script>

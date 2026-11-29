@@ -1,0 +1,88 @@
+{%- comment -%}
+  Slide-out cart drawer. Rendered once in layout/theme.liquid (not on the cart page).
+  theme.js re-renders [data-drawer-content] through the Section Rendering API (?sections=cart-drawer)
+  after adds and quantity changes, so the drawer never needs a page reload.
+{%- endcomment -%}
+<div class="cart-drawer" data-cart-drawer data-change-url="{{ routes.cart_change_url }}" data-error-text="{{ 'cart.error' | t | escape }}" hidden>
+  <div class="cart-drawer__overlay" data-drawer-close></div>
+  <div class="cart-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="CartDrawerTitle" tabindex="-1">
+    <div class="cart-drawer__progress" aria-hidden="true"></div>
+    <div class="cart-drawer__content" data-drawer-content>
+      <div class="cart-drawer__head">
+        <h2 class="cart-drawer__title" id="CartDrawerTitle">
+          {{ 'cart.title' | t }}
+          {%- if cart.item_count > 0 -%}<span class="cart-drawer__count">{{ 'cart.item_count' | t: count: cart.item_count }}</span>{%- endif -%}
+        </h2>
+        <button type="button" class="cart-drawer__close" data-drawer-close>
+          {% render 'icon', name: 'close' %}<span class="visually-hidden">{{ 'general.close' | t }}</span>
+        </button>
+      </div>
+
+      {%- if cart.item_count > 0 -%}
+        <form action="{{ routes.cart_url }}" method="post" class="cart-drawer__form" novalidate>
+          <ul class="cart-drawer__items" role="list">
+            {%- for item in cart.items -%}
+              <li class="drawer-item" data-drawer-line="{{ forloop.index }}" style="--i: {{ forloop.index0 }}">
+                <a class="drawer-item__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if item.image -%}
+                    {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', sizes: '88px', alt: '', class: 'skeleton-img' }}
+                  {%- else -%}
+                    {% render 'placeholder-decor', index: forloop.index, class: 'drawer-item__placeholder' %}
+                  {%- endif -%}
+                </a>
+                <div class="drawer-item__info">
+                  <a class="drawer-item__title" href="{{ item.url }}">{{ item.product.title }}</a>
+                  {%- unless item.product.has_only_default_variant -%}<p class="drawer-item__variant">{{ item.variant.title }}</p>{%- endunless -%}
+                  <p class="drawer-item__price">
+                    {{ item.final_line_price | money | replace: 'Rs. ', '₹' }}
+                    {%- if item.original_line_price > item.final_line_price -%}<s>{{ item.original_line_price | money | replace: 'Rs. ', '₹' }}</s>{%- endif -%}
+                  </p>
+                  <div class="drawer-item__row">
+                    <div class="qty qty--sm">
+                      <button type="button" class="qty__btn" data-drawer-qty="-1" aria-label="{{ 'cart.decrease' | t: product: item.product.title | escape }}">{% render 'icon', name: 'minus' %}</button>
+                      <input class="qty__input" type="number" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric" data-drawer-qty-input
+                        aria-label="{{ 'cart.quantity_for' | t: product: item.product.title | escape }}">
+                      <button type="button" class="qty__btn" data-drawer-qty="1" aria-label="{{ 'cart.increase' | t: product: item.product.title | escape }}">{% render 'icon', name: 'plus' %}</button>
+                    </div>
+                    <a class="drawer-item__remove" href="{{ item.url_to_remove }}" data-drawer-remove>
+                      {%- render 'icon', name: 'trash' -%}<span class="visually-hidden">{{ 'cart.remove' | t }} {{ item.product.title }}</span>
+                    </a>
+                  </div>
+                </div>
+                <span class="drawer-item__spinner" aria-hidden="true"></span>
+              </li>
+            {%- endfor -%}
+          </ul>
+          <p class="cart-error" role="alert" data-drawer-error hidden></p>
+
+          <div class="cart-drawer__foot">
+            <dl class="cart-drawer__rows">
+              {%- if cart.items_subtotal_price != cart.total_price -%}<div><dt>{{ 'cart.subtotal' | t }}</dt><dd>{{ cart.items_subtotal_price | money | replace: 'Rs. ', '₹' }}</dd></div>{%- endif -%}
+              <div><dt>{{ 'cart.shipping' | t }}</dt><dd class="cart-summary__free">{{ 'cart.free' | t }}</dd></div>
+              <div class="cart-drawer__total"><dt>{{ 'cart.estimated_total' | t }}</dt><dd>{{ cart.total_price | money_with_currency | replace: 'Rs. ', '₹' }}</dd></div>
+            </dl>
+            {%- assign drawer_city = settings.area_city | default: 'Jaipur' -%}
+            {%- assign drawer_pin_placeholder = 'area.drawer_placeholder' | t: city: drawer_city -%}
+            {%- render 'delivery-check', mode: 'cart', placeholder: drawer_pin_placeholder -%}
+            <button type="submit" name="checkout" class="button button--gold button--full cart-drawer__checkout" data-checkout-guard data-loading-button data-text-loading="{{ 'cart.checkout_loading' | t }}">
+              {% render 'icon', name: 'lock' %}<span>{{ 'cart.checkout' | t }}</span>
+            </button>
+            <p class="cart-summary__guard" data-checkout-hint hidden></p>
+            <a class="cart-drawer__view" href="{{ routes.cart_url }}">{{ 'cart.view_full' | t }}</a>
+            <p class="cart-summary__policy">{{ 'cart.no_returns' | t }} <a href="/pages/return-policy">{{ 'cart.return_policy' | t }}</a></p>
+          </div>
+        </form>
+      {%- else -%}
+        <div class="cart-drawer__empty">
+          <div class="cart-drawer__empty-art gradient-card gradient-card--1">{% render 'icon', name: 'cart' %}</div>
+          <p class="cart-drawer__empty-title">{{ 'cart.empty' | t }}</p>
+          <a class="button button--dark" href="{{ routes.all_products_collection_url }}">{{ 'cart.start_shopping' | t }}{% render 'icon', name: 'arrow-right' %}</a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{ "name": "Cart drawer", "settings": [] }
+{% endschema %}

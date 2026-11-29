@@ -1,0 +1,72 @@
+{%- assign brand = settings.brand_name | default: shop.name -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" class="no-js">
+  <head>
+    <meta charset="utf-8">
+    <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_midnight }}">
+    <title>
+      {{ page_title }}
+      {%- if current_page != 1 %} – {{ 'general.page' | t: page: current_page }}{% endif -%}
+      {%- unless page_title contains brand %} – {{ brand }}{% endunless -%}
+    </title>
+    <link rel="canonical" href="{{ canonical_url }}">
+    {%- render 'meta-tags' -%}
+    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {%- unless settings.type_heading_font.system? -%}{{ settings.type_heading_font | font_url | preload_tag: as: 'font', type: 'font/woff2' }}{%- endunless -%}
+    {%- unless settings.type_body_font.system? -%}{{ settings.type_body_font | font_url | preload_tag: as: 'font', type: 'font/woff2' }}{%- endunless -%}
+
+    {%- render 'css-variables' -%}
+    {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
+    <script src="{{ 'theme.js' | asset_url }}" defer></script>
+    {%- comment -%}
+      Instant page loads (Chrome, Edge, Android): when a pointer rests on a link (or a finger starts a tap),
+      the browser fetches that page early so it opens almost instantly. Never for cart, checkout or account
+      links, which change things on the server. Other browsers use a small fallback in theme.js.
+    {%- endcomment -%}
+    <script type="speculationrules">
+      {
+        "prefetch": [
+          {
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": ["/cart", "/cart/*", "/checkout*", "/checkouts/*", "/account*", "/apps/*", "/services/*", "/password*", "/policies/*", "/*/cart*", "/*/checkout*"] } },
+                { "not": { "selector_matches": "[data-no-prefetch], [data-no-prefetch] a, [target=_blank], [download], [rel~=nofollow]" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
+
+    {{ content_for_header }}
+  </head>
+  {%- liquid
+    assign reviews_path = settings.reviews_article | default: 'reviews/product-reviews' | strip | remove_first: '/blogs/' | remove_first: 'blogs/'
+    assign reviews_url = routes.root_url | append: '/blogs/' | append: reviews_path | replace: '//', '/'
+  -%}
+  <body class="template-{{ template.name }}" data-reviews-url="{{ reviews_url | escape }}">
+    <a class="skip-link" href="#MainContent">{{ 'general.skip_to_content' | t }}</a>
+    <div class="header-wrapper" data-header-wrapper>
+      {% sections 'header-group' %}
+    </div>
+
+    <main id="MainContent" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+    {%- unless template.name == 'cart' -%}{% section 'cart-drawer' %}{%- endunless -%}
+    {%- render 'search-panel' -%}
+    {%- render 'consent-banner' -%}
+    {%- render 'chat-button' -%}
+    <div class="nav-progress" aria-hidden="true" data-nav-progress></div>
+    <div class="net-status" role="status" aria-live="polite" data-net-status hidden
+      data-text-offline="{{ 'general.offline' | t }}" data-text-wait="{{ 'general.offline_wait' | t }}" data-text-online="{{ 'general.back_online' | t }}">
+      <span class="net-status__dot" aria-hidden="true"></span><span data-net-text></span>
+    </div>
+  </body>
+</html>
