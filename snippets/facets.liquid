@@ -155,7 +155,7 @@
         {%- if filter.type == 'price_range' -%}
           {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
             <a class="facets__pill" href="{{ filter.url_to_remove }}" data-facets-link>
-              {{ filter.min_value.value | default: 0 | money_without_trailing_zeros }} – {{ filter.max_value.value | default: filter.range_max | money_without_trailing_zeros }}
+              {{ filter.min_value.value | default: 0 | money_without_trailing_zeros | replace: 'Rs. ', '₹' }} – {{ filter.max_value.value | default: filter.range_max | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}
               {% render 'icon', name: 'close' %}<span class="visually-hidden">{{ 'facets.remove' | t }}</span>
             </a>
           {%- endif -%}

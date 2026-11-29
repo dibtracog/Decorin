@@ -51,7 +51,7 @@
               {%- endif -%}
               <span class="showcase-card__cta">
                 {%- if p != blank -%}
-                  {{ p.price | money }}
+                  {{ p.price | money | replace: 'Rs. ', '₹' }}
                 {%- else -%}
                   {{ 'carousel.discover' | t }}
                 {%- endif -%}

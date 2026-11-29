@@ -1731,9 +1731,10 @@ button, .button, summary, [role="button"], .qty__btn, .quick-add, .wish-btn, .li
 
 /* ---------- Stock: in stock / only X left / coming soon ---------- */
 .product__stock { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 0.9375rem; font-weight: 600; color: #1e6b3a; }
-.product__stock-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.product__stock-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: currentColor; opacity: .25; animation: stock-pulse 2s ease-out infinite; }
-@keyframes stock-pulse { from { transform: scale(.6); opacity: .45; } to { transform: scale(1.8); opacity: 0; } }
+.product__stock-dot { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+/* A quick, crisp ping from the dot itself (invisible at rest, so the dot lines up with the text above). */
+.product__stock-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid currentColor; opacity: 0; animation: stock-ping 2.4s cubic-bezier(0, 0, .2, 1) infinite; }
+@keyframes stock-ping { 0% { transform: scale(1); opacity: .7; } 35% { transform: scale(2.6); opacity: 0; } 100% { transform: scale(2.6); opacity: 0; } }
 .product__stock.is-low { color: #b0611a; }
 .product__stock.is-soon { color: var(--c-gold-dark, #8c6a2c); }
 .product__stock.is-soon .product__stock-dot::after { animation: none; }

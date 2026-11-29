@@ -53,7 +53,7 @@
       <div class="pay__card">
         {% render 'starfield', count: 18 %}
         <p class="pay__label">{{ 'pay.amount_to_pay' | t }}</p>
-        <p class="pay__amount">{{ total | money }}</p>
+        <p class="pay__amount">{{ total | money | replace: 'Rs. ', '₹' }}</p>
 
         {%- if vpa != blank -%}
           <div class="pay__qr-frame">
@@ -107,7 +107,7 @@
                 {{ item.product.title }}
                 {%- unless item.product.has_only_default_variant -%}<small>{{ item.variant.title }}</small>{%- endunless -%}
               </span>
-              <span class="pay__item-price">{{ item.final_line_price | money }}</span>
+              <span class="pay__item-price">{{ item.final_line_price | money | replace: 'Rs. ', '₹' }}</span>
             </li>
           {%- endfor -%}
         </ul>
@@ -115,21 +115,21 @@
         <dl class="cart-summary__rows">
           <div class="cart-summary__row">
             <dt>{{ 'pay.product_cost' | t }}</dt>
-            <dd>{{ product_cost | money }}</dd>
+            <dd>{{ product_cost | money | replace: 'Rs. ', '₹' }}</dd>
           </div>
           <div class="cart-summary__row">
             <dt>{{ 'cart.shipping' | t }}</dt>
-            <dd class="pay__shipping"><s>{{ shipping_display | money }}</s><span class="cart-summary__free">{{ 'cart.free' | t }}</span></dd>
+            <dd class="pay__shipping"><s>{{ shipping_display | money | replace: 'Rs. ', '₹' }}</s><span class="cart-summary__free">{{ 'cart.free' | t }}</span></dd>
           </div>
           {%- if handling > 0 -%}
             <div class="cart-summary__row">
               <dt>{{ 'pay.handling' | t }}</dt>
-              <dd>{{ handling | money }}</dd>
+              <dd>{{ handling | money | replace: 'Rs. ', '₹' }}</dd>
             </div>
           {%- endif -%}
           <div class="cart-summary__row cart-summary__row--total">
             <dt>{{ 'cart.total' | t }}</dt>
-            <dd>{{ total | money }}</dd>
+            <dd>{{ total | money | replace: 'Rs. ', '₹' }}</dd>
           </div>
         </dl>
 

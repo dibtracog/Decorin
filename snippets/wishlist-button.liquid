@@ -6,7 +6,7 @@
   data-handle="{{ product.handle }}"
   data-title="{{ product.title | escape }}"
   data-url="{{ product.url }}"
-  data-price="{% if product.price_varies %}{{ 'products.from' | t }} {% endif %}{{ product.price | money | escape }}"
+  data-price="{% if product.price_varies %}{{ 'products.from' | t }} {% endif %}{{ product.price | money | replace: 'Rs. ', '₹' | escape }}"
   data-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 600 }}{% endif %}"
   data-text-add="{{ 'products.wishlist_add' | t }}" data-text-remove="{{ 'products.wishlist_remove' | t }}"
   data-text-added="{{ 'products.wishlist_added' | t }}" data-text-removed="{{ 'products.wishlist_removed' | t }}"

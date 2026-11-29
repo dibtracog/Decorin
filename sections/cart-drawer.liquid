@@ -34,8 +34,8 @@
                   <a class="drawer-item__title" href="{{ item.url }}">{{ item.product.title }}</a>
                   {%- unless item.product.has_only_default_variant -%}<p class="drawer-item__variant">{{ item.variant.title }}</p>{%- endunless -%}
                   <p class="drawer-item__price">
-                    {{ item.final_line_price | money }}
-                    {%- if item.original_line_price > item.final_line_price -%}<s>{{ item.original_line_price | money }}</s>{%- endif -%}
+                    {{ item.final_line_price | money | replace: 'Rs. ', '₹' }}
+                    {%- if item.original_line_price > item.final_line_price -%}<s>{{ item.original_line_price | money | replace: 'Rs. ', '₹' }}</s>{%- endif -%}
                   </p>
                   <div class="drawer-item__row">
                     <div class="qty qty--sm">
@@ -57,9 +57,9 @@
 
           <div class="cart-drawer__foot">
             <dl class="cart-drawer__rows">
-              {%- if cart.items_subtotal_price != cart.total_price -%}<div><dt>{{ 'cart.subtotal' | t }}</dt><dd>{{ cart.items_subtotal_price | money }}</dd></div>{%- endif -%}
+              {%- if cart.items_subtotal_price != cart.total_price -%}<div><dt>{{ 'cart.subtotal' | t }}</dt><dd>{{ cart.items_subtotal_price | money | replace: 'Rs. ', '₹' }}</dd></div>{%- endif -%}
               <div><dt>{{ 'cart.shipping' | t }}</dt><dd class="cart-summary__free">{{ 'cart.free' | t }}</dd></div>
-              <div class="cart-drawer__total"><dt>{{ 'cart.estimated_total' | t }}</dt><dd>{{ cart.total_price | money_with_currency }}</dd></div>
+              <div class="cart-drawer__total"><dt>{{ 'cart.estimated_total' | t }}</dt><dd>{{ cart.total_price | money_with_currency | replace: 'Rs. ', '₹' }}</dd></div>
             </dl>
             {%- assign drawer_city = settings.area_city | default: 'Jaipur' -%}
             {%- assign drawer_pin_placeholder = 'area.drawer_placeholder' | t: city: drawer_city -%}

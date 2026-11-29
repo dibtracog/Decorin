@@ -45,9 +45,9 @@
       <h1 class="product__title">{{ product.title }}</h1>
       {% render 'review-summary', product: product %}
       <p class="product__price">
-        {{ product.selected_or_first_available_variant.price | money }}
+        {{ product.selected_or_first_available_variant.price | money | replace: 'Rs. ', '₹' }}
         {%- if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price -%}
-          <s>{{ product.selected_or_first_available_variant.compare_at_price | money }}</s>
+          <s>{{ product.selected_or_first_available_variant.compare_at_price | money | replace: 'Rs. ', '₹' }}</s>
         {%- endif -%}
       </p>
 
@@ -93,7 +93,7 @@
                   data-tracked="{% if variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny' %}true{% else %}false{% endif %}"
                   {%- if variant == product.selected_or_first_available_variant %} selected{% endif -%}
                   {%- unless variant.available %} disabled{% endunless -%}>
-                  {{ variant.title }} – {{ variant.price | money }}
+                  {{ variant.title }} – {{ variant.price | money | replace: 'Rs. ', '₹' }}
                 </option>
               {%- endfor -%}
             </select>
@@ -128,7 +128,7 @@
 
       {%- liquid
         assign share_url = shop.url | append: product.url
-        assign share_price = current.price | money_without_trailing_zeros | strip_html
+        assign share_price = current.price | money_without_trailing_zeros | replace: 'Rs. ', '₹' | strip_html
         assign share_text = 'products.share_text' | t: title: product.title, price: share_price, url: share_url
       -%}
       <div class="product__secondary">
@@ -158,7 +158,7 @@
     </div>
     <div class="sticky-atc__info">
       <p class="sticky-atc__title">{{ product.title }}</p>
-      <p class="sticky-atc__price">{{ current.price | money }}</p>
+      <p class="sticky-atc__price">{{ current.price | money | replace: 'Rs. ', '₹' }}</p>
     </div>
     <button type="button" class="button button--dark sticky-atc__btn{% unless product.available %} is-soon{% endunless %}" data-sticky-add tabindex="-1" {% unless product.available %}disabled{% endunless %}>
       <span data-sticky-label>{%- if product.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ soon_label }}{%- endif -%}</span>
