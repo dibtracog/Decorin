@@ -307,10 +307,23 @@
 
     // Keep the search box anchored while results swap: the page never shrinks under the visitor mid-search,
     // and if the box would move, the scroll position follows it.
+    const gridOffset = () => {
+      const first = results.querySelector('.product-grid, .catalogue__empty');
+      return first ? first.getBoundingClientRect().top - input.getBoundingClientRect().bottom : null;
+    };
     const anchored = (swap) => {
+      if (results._origOffset == null && !form.hasAttribute('data-has-results')) results._origOffset = gridOffset();
       const before = input.getBoundingClientRect().top;
       results.style.minHeight = Math.max(results.offsetHeight, Math.round(window.innerHeight * 0.75)) + 'px';
       swap();
+      // The results bar is a different height from the filter bar it replaces; pad it so the
+      // product grid starts exactly where it did, instead of jumping on every keystroke.
+      const bar = results.querySelector('.search-live__bar');
+      if (bar && results._origOffset != null) {
+        bar.style.marginBottom = '';
+        const now = gridOffset();
+        if (now != null) bar.style.marginBottom = Math.round(results._origOffset - now) + 'px';
+      }
       const delta = input.getBoundingClientRect().top - before;
       if (Math.abs(delta) > 1) window.scrollBy(0, delta);
       clearTimeout(results._releaseTimer);
@@ -327,7 +340,8 @@
     };
 
     const shopifySearch = (q) => {
-      window.location.href = `${form.getAttribute('action')}?q=${encodeURIComponent(q)}&type=product&options%5Bprefix%5D=last`;
+      if (onSearchPage) return; // already on Shopify's search page: never reload into a loop
+      window.location.href = `${form.getAttribute('action')}?q=${encodeURIComponent(q.toLowerCase())}&type=product&options%5Bprefix%5D=last`;
     };
     let renderToken = 0;
     const render = (q) => renderResults(q).catch((err) => {
@@ -392,6 +406,8 @@
     // Deep links: /collections/all?q=vase and the header search icon (#search)
     const params = new URLSearchParams(window.location.search);
     if (!onSearchPage && params.get('q')) { input.value = params.get('q'); render(input.value); }
+    // Shopify's search page found nothing (it needs whole words): fall back to the theme's live search.
+    else if (onSearchPage && params.get('q') && !document.querySelector('[data-results] .product-card')) { input.value = params.get('q'); render(input.value); }
     if (window.location.hash === '#search') { input.focus({ preventScroll: false }); }
   };
   initSearch();
@@ -1973,7 +1989,7 @@
     let lastFocus = null, controller = null, timer = null, activeIndex = -1, lastQuery = '';
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const money = (v) => '\u20b9' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const searchUrl = (q) => (st.searchUrl || '/search') + '?q=' + encodeURIComponent(q) + '&type=product&options%5Bprefix%5D=last';
+    const searchUrl = (q) => (st.catalogueUrl || '/collections/all') + '?q=' + encodeURIComponent(q);
     const img = (src) => { if (!src) return ''; const u = String(src).replace(/^\/\//, 'https://'); return u + (u.indexOf('?') > -1 ? '&' : '?') + 'width=160'; };
     const thumb = (p) => { const fi = p.featured_image; const u = p.image || (fi && typeof fi === 'object' ? fi.url : fi); return u && u !== 'null' ? u : ''; };
 
@@ -2066,7 +2082,10 @@
       if (chip) { input.value = chip.dataset.searchTerm; input.dispatchEvent(new Event('input')); input.focus(); }
     });
     searchPanel.querySelector('[data-search-form]').addEventListener('submit', (e) => {
-      if (!input.value.trim()) e.preventDefault();
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      window.location.href = searchUrl(q);
     });
     document.addEventListener('click', (e) => {
       const trigger = e.target.closest('[data-search-open]');

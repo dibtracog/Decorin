@@ -6,7 +6,7 @@
 <div class="search-panel" data-search-panel hidden
   data-text-no-results="{{ 'search.live_no_results' | t }}" data-text-see-all="{{ 'search.live_see_all' | t }}"
   data-text-products="{{ 'search.live_products' | t }}" data-text-suggestions="{{ 'search.live_suggestions' | t }}"
-  data-text-soon="{{ settings.unavailable_label | default: 'Coming soon' | escape }}" data-search-url="{{ routes.search_url }}">
+  data-text-soon="{{ settings.unavailable_label | default: 'Coming soon' | escape }}" data-search-url="{{ routes.search_url }}" data-catalogue-url="{{ routes.all_products_collection_url }}">
   <div class="search-panel__overlay" data-search-close></div>
   <div class="search-panel__box" role="dialog" aria-modal="true" aria-label="{{ 'general.search' | t }}">
     <form class="search-panel__form" action="{{ routes.search_url }}" method="get" role="search" data-search-form>

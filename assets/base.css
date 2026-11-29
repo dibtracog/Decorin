@@ -1843,3 +1843,11 @@ html.consent-on .chat-float { opacity: 0; pointer-events: none; }
   .product-card .badge { top: 10px; left: 10px; padding: 4px 10px; font-size: 0.625rem; letter-spacing: 0.1em; }
   .product-card .badge--soon { top: auto; bottom: 10px; }
 }
+
+/* ---------- Stable layout while searching ---------- */
+/* Star chips are filled in after load; keep their space so cards never grow under the visitor. */
+.product-card .rating-chip { min-height: 18px; }
+.product-card .rating-chip[hidden] { display: inline-flex; visibility: hidden; }
+.search-live__bar { min-height: 44px; }
+@media (max-width: 989px) { .search-live__bar { padding: 4px 0; } }
+.catalogue__body, [data-results] { overflow-anchor: none; }
