@@ -1680,7 +1680,8 @@ html.drawer-open, html.lightbox-open { overflow: hidden; }
 .wishlist__title { font-size: clamp(2.25rem, 5.5vw, 3.25rem); margin-top: 10px; }
 .wishlist__lead { margin: 14px 0 0; color: color-mix(in srgb, var(--c-text) 70%, transparent); }
 .wishlist__item { animation: wish-in .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); transition: opacity .35s ease, transform .35s ease; }
-.wishlist__item.is-leaving { opacity: 0; transform: scale(.94); }
+.wishlist__item.is-leaving { animation: wish-out .42s cubic-bezier(.4,0,.2,1) forwards; pointer-events: none; }
+@keyframes wish-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.9) translateY(6px); } }
 @keyframes wish-in { from { opacity: 0; transform: translateY(14px); } }
 .wishlist__ph { display: grid; place-items: center; font-size: 2rem; color: var(--c-gold); }
 .product-card .wishlist__slot .badge { top: auto; bottom: 12px; left: 12px; max-width: calc(100% - 24px); }
@@ -1998,4 +1999,6 @@ html:not(.js) .infinite { display: none; }
   .text-shimmer { animation: none; background-position: 35% 0; }
   /* Stars hold still while the page scrolls (theme.js adds .is-scrolling). */
   html.is-scrolling .star { animation-play-state: paused; }
+  /* Santa's sleigh: no soft-edge mask (it forces a full redraw every frame in Firefox). */
+  .announcement__sky { -webkit-mask-image: none; mask-image: none; }
 }

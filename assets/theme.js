@@ -1664,8 +1664,24 @@
   function removeWishCard(li) {
     const page = document.querySelector('[data-wishlist-page]');
     if (!li || !page) return;
+    if (li.classList.contains('is-leaving')) return;
     li.classList.add('is-leaving');
-    setTimeout(() => { li.remove(); const n = wishGet().length; updateWishLead(page, n); if (!n) showWishEmpty(page); }, reduceMotion() ? 0 : 380);
+    setTimeout(() => {
+      // Let the remaining cards glide into the gap instead of jumping (FLIP).
+      const others = Array.from(li.parentNode ? li.parentNode.children : []).filter((el) => el !== li);
+      const before = others.map((el) => el.getBoundingClientRect());
+      li.remove();
+      if (!reduceMotion() && others[0] && others[0].animate) {
+        others.forEach((el, k) => {
+          const a = before[k];
+          const b = el.getBoundingClientRect();
+          const dx = a.left - b.left;
+          const dy = a.top - b.top;
+          if (dx || dy) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        });
+      }
+      const n = wishGet().length; updateWishLead(page, n); if (!n) showWishEmpty(page);
+    }, reduceMotion() ? 0 : 420);
   }
 
   function renderWishlistPage() {
@@ -2532,6 +2548,9 @@
       fillText(tp);
     };
 
+    // Firefox redraws the waving ribbon and its curved text on every frame, which makes the flight
+    // stutter there. It gets the ribbon held in a graceful still wave, so the flight itself stays smooth.
+    const frozenWave = /firefox/i.test(navigator.userAgent);
     const speed = Math.max(20, Number(bar.dataset.speed) || 80);
     const pause = Math.max(0, Number(bar.dataset.pause) || 0) * 1000;
     let anim = null;
@@ -2542,7 +2561,7 @@
       const barW = bar.clientWidth;
       const runW = run.getBoundingClientRect().width;
       const distance = barW + runW + 20;
-      if (svg.unpauseAnimations) svg.unpauseAnimations();
+      if (svg.unpauseAnimations && !frozenWave) svg.unpauseAnimations();
       run.classList.add('is-flying');
       anim = run.animate(
         [{ transform: `translateX(${barW + 10}px)` }, { transform: `translateX(${-runW - 10}px)` }],
@@ -2558,7 +2577,7 @@
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
     bar.addEventListener('mouseenter', () => { if (!canHover.matches) return; hovering = true; if (anim && anim.playState === 'running') anim.pause(); });
     bar.addEventListener('mouseleave', () => { hovering = false; if (anim && anim.playState === 'paused') anim.play(); });
-    const start = () => { build(); timer = setTimeout(fly, 500); };
+    const start = () => { build(); if (frozenWave && svg.pauseAnimations) { svg.pauseAnimations(); if (svg.setCurrentTime) svg.setCurrentTime(0.4); } timer = setTimeout(fly, 500); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
     // Rebuild for phone/desktop sizes; takes effect on the next flight.
     window.addEventListener('resize', () => { if ((window.innerWidth < 750 ? 's' : 'l') !== builtFor && !run.classList.contains('is-flying')) build(); });
