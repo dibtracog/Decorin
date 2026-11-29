@@ -47,7 +47,7 @@
     "variant": "Options",
     "quantity": "Quantity",
     "add_to_cart": "Add to cart",
-    "sold_out": "Sold out",
+    "sold_out": "Coming soon",
     "sale": "Sale",
     "from": "From",
     "adding": "Adding…",
@@ -66,7 +66,8 @@
     "gallery_next": "Next image",
     "gallery_close": "Close gallery",
     "added_short": "Added",
-    "choose_options": "Choose options"
+    "choose_options": "Choose options",
+    "ask_whatsapp": "Ask on WhatsApp"
   },
   "collections": {
     "empty": "New pieces are arriving soon.",
