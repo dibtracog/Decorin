@@ -1028,9 +1028,15 @@ input[type="number"] { max-width: 120px; }
   flex: none; display: grid; place-items: center; width: 76px; height: 76px; margin: 0; border-radius: 18px;
   font-family: var(--font-heading); font-size: 2.25rem; line-height: 1; color: var(--c-gold-light);
   font-variant-numeric: lining-nums; /* even-height digits so the number centres optically */
-  padding-bottom: 0.15em; /* Playfair sits digits low in its line box; this centres them optically */
+  padding-bottom: 0.15em; /* fallback: Playfair sits digits low in its line box */
   background: color-mix(in srgb, #fff 7%, transparent); border: 1px solid color-mix(in srgb, var(--c-gold-light) 40%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
+}
+.reviews__score .reviews__avg > span { display: block; }
+/* Where supported, trim the font's built-in space above/below so the tile centres the digits themselves. */
+@supports (text-box: trim-both cap alphabetic) {
+  .reviews__score .reviews__avg { padding-bottom: 0; }
+  .reviews__score .reviews__avg > span { text-box: trim-both cap alphabetic; }
 }
 .reviews__score-meta { min-width: 0; }
 .reviews__score .stars { margin-top: 0; }

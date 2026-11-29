@@ -682,7 +682,7 @@
         const c = s.list.filter((r) => r.rating === n).length;
         return `<li class="reviews__bar"><span class="reviews__bar-label">${n}\u2605</span><span class="reviews__bar-track"><span style="width:${Math.round((c / s.count) * 100)}%"></span></span><span class="reviews__bar-num">${c}</span></li>`;
       }).join('');
-      summary.innerHTML = `<div class="reviews__score"><p class="reviews__avg" aria-hidden="true">${Number(s.avg).toFixed(1)}</p><div class="reviews__score-meta">${starsHtml(s.percent, text('textStars', '{n} out of 5 stars').replace('{n}', s.avg), 'lg')}<p class="reviews__based">${esc(plural(text('textBased', 'Based on {n} review|Based on {n} reviews'), s.count))}</p></div></div><ul class="reviews__bars" role="list">${bars}</ul>`;
+      summary.innerHTML = `<div class="reviews__score"><p class="reviews__avg" aria-hidden="true"><span>${Number(s.avg).toFixed(1)}</span></p><div class="reviews__score-meta">${starsHtml(s.percent, text('textStars', '{n} out of 5 stars').replace('{n}', s.avg), 'lg')}<p class="reviews__based">${esc(plural(text('textBased', 'Based on {n} review|Based on {n} reviews'), s.count))}</p></div></div><ul class="reviews__bars" role="list">${bars}</ul>`;
     } else {
       summary.innerHTML = `<p class="reviews__avg reviews__avg--empty">${esc(text('textNoReviews', 'No reviews yet'))}</p>${starsHtml(0, '', 'lg')}<p class="reviews__based">${esc(text('textNoReviewsText', ''))}</p>`;
     }
