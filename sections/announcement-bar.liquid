@@ -1,9 +1,15 @@
+{%- comment -%}
+  Announcement bar: Santa's sleigh flies across the top of the page towing a waving banner with the
+  messages. One sleigh at a time: once the end of the banner has left the screen there is a short
+  pause, then the next run starts. theme.js builds the banner (it measures the text) and runs the flight.
+  People who prefer reduced motion (and browsers without JavaScript) see the first message, still.
+{%- endcomment -%}
 {%- liquid
   assign messages = ''
   if settings.area_limit and settings.area_message != blank
     assign messages = settings.area_message | append: '|||'
   endif
-  for i in (1..4)
+  for i in (1..5)
     assign key = 'text_' | append: i
     assign msg = section.settings[key]
     if msg != blank
@@ -13,20 +19,16 @@
   assign messages = messages | split: '|||'
 -%}
 {%- if messages.size > 0 -%}
-  <div class="announcement" role="region" aria-label="{{ 'general.announcement' | t }}">
+  <div class="announcement" role="region" aria-label="{{ 'general.announcement' | t }}"
+    data-sleigh data-speed="{{ section.settings.flight_speed }}" data-pause="{{ section.settings.pause }}"
+    data-messages="{{ messages | json | escape }}">
     <p class="visually-hidden">{{ messages | join: ' · ' }}</p>
-    <div class="announcement__viewport" aria-hidden="true">
-      <div class="announcement__track" style="--duration: {{ messages.size | times: section.settings.speed | times: 2 }}s">
-        {%- for copy in (1..2) -%}
-          <div class="announcement__group">
-            {%- for repeat in (1..2) -%}
-              {%- for msg in messages -%}
-                <span class="announcement__item">{{ msg }}</span>
-                <span class="announcement__sep">✦</span>
-              {%- endfor -%}
-            {%- endfor -%}
-          </div>
-        {%- endfor -%}
+    <div class="announcement__sky" aria-hidden="true">
+      <div class="sleigh" data-sleigh-run>
+        <div class="sleigh__bob">
+          {%- render 'sleigh-art' -%}
+          <svg class="sleigh__banner" data-sleigh-banner xmlns="http://www.w3.org/2000/svg" height="30" width="40"></svg>
+        </div>
       </div>
     </div>
     <p class="announcement__static" aria-hidden="true">{{ messages.first }}</p>
@@ -35,13 +37,16 @@
 
 {% schema %}
 {
-  "name": "Announcement ticker",
+  "name": "Santa's sleigh banner",
   "settings": [
+    { "type": "paragraph", "content": "Santa's sleigh flies across the top of every page, towing a banner with these messages. The delivery-area message from Theme settings is added first." },
     { "type": "text", "id": "text_1", "label": "Message 1", "default": "The New Year Edit is here" },
     { "type": "text", "id": "text_2", "label": "Message 2", "default": "Fresh decor for a fresh start" },
     { "type": "text", "id": "text_3", "label": "Message 3", "default": "Handpicked for every room" },
     { "type": "text", "id": "text_4", "label": "Message 4" },
-    { "type": "range", "id": "speed", "label": "Scroll time per message", "min": 4, "max": 16, "step": 1, "unit": "s", "default": 9 }
+    { "type": "text", "id": "text_5", "label": "Message 5" },
+    { "type": "range", "id": "flight_speed", "label": "Flight speed", "min": 40, "max": 140, "step": 10, "unit": "px", "default": 80, "info": "Pixels per second. Lower is easier to read." },
+    { "type": "range", "id": "pause", "label": "Pause before the next flight", "min": 0, "max": 6, "step": 0.5, "unit": "s", "default": 1.5 }
   ]
 }
 {% endschema %}

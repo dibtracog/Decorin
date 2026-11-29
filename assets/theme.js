@@ -2430,11 +2430,147 @@
     }));
   }).observe(document.body, { childList: true, subtree: true });
 
+  /* ---------- Announcement: Santa's sleigh towing a waving banner with the messages ----------
+     One sleigh at a time flies in from the right. The banner is an SVG ribbon whose wave travels
+     from the pole to the forked tail; the text rides the same wave (textPath). When the tail has
+     left the screen there's a short pause, then the next flight. Hovering pauses the flight. */
+  const initSleigh = (bar) => {
+    if (!bar || bar._sleigh) return;
+    bar._sleigh = true;
+    const run = bar.querySelector('[data-sleigh-run]');
+    const svg = bar.querySelector('[data-sleigh-banner]');
+    let messages = [];
+    try { messages = JSON.parse(bar.dataset.messages || '[]').map((m) => String(m).trim()).filter(Boolean); } catch (e) { messages = []; }
+    if (!run || !svg || !messages.length || !run.animate) { bar.classList.add('is-static'); return; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const uid = `Slg${Math.random().toString(36).slice(2, 7)}`;
+    const make = (tag, attrs, parent) => {
+      const node = document.createElementNS(NS, tag);
+      Object.entries(attrs || {}).forEach(([k, v]) => node.setAttribute(k, v));
+      if (parent) parent.appendChild(node);
+      return node;
+    };
+    const fillText = (text) => {
+      messages.forEach((m, i) => {
+        if (i) make('tspan', { class: 'sleigh__sep' }, text).textContent = '\u2002\u2002\u2726\u2002\u2002';
+        text.appendChild(document.createTextNode(m));
+      });
+    };
+
+    let builtFor = '';
+    const build = () => {
+      const small = window.innerWidth < 750;
+      const key = small ? 's' : 'l';
+      if (builtFor === key) return;
+      builtFor = key;
+      const h = small ? 18 : 20;          // ribbon height
+      const A = small ? 2.4 : 3.2;        // wave height at the free end
+      const lambda = small ? 120 : 150;   // wave length
+      const rope = small ? 22 : 30;       // tow rope length
+      const H = Math.ceil(h + 2 * A + 8);
+      svg.textContent = '';
+      svg.setAttribute('height', H); svg.setAttribute('width', 10);
+      // Measure the text with the real font.
+      const probe = make('text', { class: 'sleigh__text', x: 0, y: H / 2 }, svg);
+      fillText(probe);
+      const textW = probe.getBBox().width;
+      probe.remove();
+      const x0 = rope;
+      const L = Math.ceil(textW + 52);
+      const x1 = x0 + L;
+      const W = x1 + 4;
+      svg.setAttribute('width', W);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const mid = H / 2;
+      const k = (2 * Math.PI) / lambda;
+      const amp = (x) => { const t = Math.min(1, (x - x0) / 170); return A * t * t * (3 - 2 * t); };
+      const yAt = (x, ph) => mid + amp(x) * Math.sin(k * (x - x0) - ph);
+      const FRAMES = 12;
+      const step = /firefox/i.test(navigator.userAgent) ? 14 : 8; // fewer wave points where drawing is slower
+      const centre = [];
+      const band = [];
+      for (let f = 0; f <= FRAMES; f++) {
+        const ph = (2 * Math.PI * (f % FRAMES)) / FRAMES;
+        const xs = [];
+        for (let x = x0; x < x1; x += step) xs.push(x);
+        xs.push(x1);
+        const pt = (x, dy) => `${x.toFixed(1)},${(yAt(x, ph) + dy).toFixed(2)}`;
+        centre.push(`M${xs.map((x) => pt(x, 0)).join(' L')}`);
+        const top = xs.map((x) => pt(x, -h / 2));
+        const notch = pt(x1 - 13, 0);
+        const bottom = xs.slice().reverse().map((x) => pt(x, h / 2));
+        band.push(`M${top.join(' L')} L${notch} L${bottom.join(' L')} Z`);
+      }
+      const dur = '1.9s';
+      const defs = make('defs', {}, svg);
+      const cloth = make('linearGradient', { id: `${uid}Cloth`, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      [['0', '#fbe6ae'], ['.5', '#e8c47c'], ['1', '#c4944a']].forEach(([o, c]) => make('stop', { offset: o, 'stop-color': c }, cloth));
+      const folds = make('linearGradient', { id: `${uid}Folds`, gradientUnits: 'userSpaceOnUse', x1: x0, y1: 0, x2: x0 + lambda, y2: 0, spreadMethod: 'repeat' }, defs);
+      [['0', 'rgba(255,255,255,0)'], ['.25', 'rgba(255,255,255,.34)'], ['.5', 'rgba(255,255,255,0)'], ['.75', 'rgba(60,35,5,.2)'], ['1', 'rgba(255,255,255,0)']].forEach(([o, c]) => make('stop', { offset: o, 'stop-color': c }, folds));
+      make('animateTransform', { attributeName: 'gradientTransform', type: 'translate', from: '0 0', to: `${lambda} 0`, dur, repeatCount: 'indefinite' }, folds);
+      const fade = make('linearGradient', { id: `${uid}Fade`, gradientUnits: 'userSpaceOnUse', x1: x0, y1: 0, x2: x0 + 170, y2: 0 }, defs);
+      [['0', '#000'], ['1', '#fff']].forEach(([o, c]) => make('stop', { offset: o, 'stop-color': c }, fade));
+      const mask = make('mask', { id: `${uid}Mask`, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs);
+      make('rect', { x: 0, y: 0, width: W, height: H, fill: `url(#${uid}Fade)` }, mask);
+      const wave = (node, values) => make('animate', { attributeName: 'd', dur, repeatCount: 'indefinite', values: values.join(';') }, node);
+      // Tow rope: one line from the sleigh, forking to the top and bottom of the pole.
+      make('path', { d: `M0,${mid} L${x0 - 12},${mid} L${x0 - 1},${mid - h / 2} M${x0 - 12},${mid} L${x0 - 1},${mid + h / 2}`, fill: 'none', stroke: '#e6c27c', 'stroke-width': 1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+      // Ribbon, its moving folds, and a fine edge.
+      const base = make('path', { d: band[0], fill: `url(#${uid}Cloth)`, stroke: 'rgba(120,82,28,.45)', 'stroke-width': 0.6 }, svg);
+      wave(base, band);
+      const shade = make('path', { d: band[0], fill: `url(#${uid}Folds)`, mask: `url(#${uid}Mask)` }, svg);
+      wave(shade, band);
+      // Pole the ribbon is sewn to.
+      make('rect', { x: x0 - 2, y: mid - h / 2 - 3, width: 2.6, height: h + 6, rx: 1.3, fill: '#b98b3f' }, svg);
+      // Text riding the wave.
+      const path = make('path', { id: `${uid}Line`, d: centre[0], fill: 'none' }, defs);
+      wave(path, centre);
+      const text = make('text', { class: 'sleigh__text', 'dominant-baseline': 'central' }, svg);
+      const tp = make('textPath', { href: `#${uid}Line`, startOffset: 24 }, text);
+      tp.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', `#${uid}Line`);
+      fillText(tp);
+    };
+
+    const speed = Math.max(20, Number(bar.dataset.speed) || 80);
+    const pause = Math.max(0, Number(bar.dataset.pause) || 0) * 1000;
+    let anim = null;
+    let timer = 0;
+    let hovering = false;
+    const fly = () => {
+      build();
+      const barW = bar.clientWidth;
+      const runW = run.getBoundingClientRect().width;
+      const distance = barW + runW + 20;
+      if (svg.unpauseAnimations) svg.unpauseAnimations();
+      run.classList.add('is-flying');
+      anim = run.animate(
+        [{ transform: `translateX(${barW + 10}px)` }, { transform: `translateX(${-runW - 10}px)` }],
+        { duration: (distance / speed) * 1000, easing: 'linear' }
+      );
+      if (hovering) anim.pause();
+      anim.onfinish = () => {
+        run.classList.remove('is-flying');
+        if (svg.pauseAnimations) svg.pauseAnimations(); // rest the wave while the sky is empty
+        timer = setTimeout(fly, pause);
+      };
+    };
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    bar.addEventListener('mouseenter', () => { if (!canHover.matches) return; hovering = true; if (anim && anim.playState === 'running') anim.pause(); });
+    bar.addEventListener('mouseleave', () => { hovering = false; if (anim && anim.playState === 'paused') anim.play(); });
+    const start = () => { build(); timer = setTimeout(fly, 500); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+    // Rebuild for phone/desktop sizes; takes effect on the next flight.
+    window.addEventListener('resize', () => { if ((window.innerWidth < 750 ? 's' : 'l') !== builtFor && !run.classList.contains('is-flying')) build(); });
+  };
+  document.querySelectorAll('[data-sleigh]').forEach(initSleigh);
+  document.addEventListener('shopify:section:load', (e) => e.target.querySelectorAll('[data-sleigh]').forEach(initSleigh));
+
   /* ---------- Lighter animations: pause decorative loops while they're off screen,
      and (Firefox) hold the stars still while scrolling ---------- */
   if ('IntersectionObserver' in window) {
     const loopIO = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('anim-paused', !en.isIntersecting)), { rootMargin: '100px' });
-    const watchLoops = (root) => root.querySelectorAll('.starfield, .announcement, .text-shimmer, .hero__scroll, .not-found__frame, .wishlist__empty-art').forEach((el) => loopIO.observe(el));
+    const watchLoops = (root) => root.querySelectorAll('.starfield, .text-shimmer, .hero__scroll, .not-found__frame, .wishlist__empty-art').forEach((el) => loopIO.observe(el));
     watchLoops(document);
     document.addEventListener('shopify:section:load', (e) => watchLoops(e.target));
   }

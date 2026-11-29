@@ -78,9 +78,9 @@ main:focus { outline: none; }
 .button--secondary { --btn-bg: transparent; --btn-fg: var(--c-midnight); --btn-border: var(--c-midnight); }
 .button--full { width: 100%; }
 
-/* ---------- Announcement ticker ---------- */
+/* ---------- Announcement: Santa's sleigh towing a banner (built and flown by theme.js) ---------- */
 .announcement {
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; height: 46px;
   background: linear-gradient(90deg, var(--c-midnight-deep), var(--c-midnight-soft) 50%, var(--c-midnight-deep));
   color: var(--c-gold-light);
   border-bottom: 1px solid color-mix(in srgb, var(--c-gold) 18%, transparent);
@@ -89,27 +89,34 @@ main:focus { outline: none; }
 .template-index:not(.header-scrolled) .announcement {
   background: transparent; border-bottom-color: color-mix(in srgb, var(--c-gold) 14%, transparent);
 }
-.announcement__viewport {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+.announcement__sky {
+  position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
 }
-.announcement__track { display: flex; width: max-content; animation: ticker var(--duration, 36s) linear infinite; }
-.announcement:hover .announcement__track { animation-play-state: paused; }
-.announcement__group { display: flex; align-items: center; flex-shrink: 0; }
-.announcement__item {
-  padding: 10px 0; white-space: nowrap;
-  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+.sleigh { position: absolute; top: 0; left: 0; height: 100%; display: flex; align-items: center; visibility: hidden; will-change: transform; }
+.sleigh.is-flying { visibility: visible; }
+.sleigh__bob { display: flex; align-items: center; animation: sleigh-bob 2.2s ease-in-out infinite; }
+.sleigh__art { flex: none; display: block; width: 127px; height: 38px; overflow: visible; }
+.sleigh__cream { fill: #fff7e6; stroke: none; }
+.sleigh__banner { flex: none; display: block; margin-left: -5px; overflow: visible; }
+.sleigh__text { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; fill: #141a3f; }
+.sleigh__sep { fill: #8f6a28; }
+@keyframes sleigh-bob { 0%, 100% { transform: translateY(1.2px); } 50% { transform: translateY(-1.6px); } }
+@media (max-width: 749px) {
+  .announcement { height: 42px; }
+  .sleigh__art { width: 107px; height: 32px; }
+  .sleigh__text { font-size: 10px; }
 }
-.announcement__sep { padding-inline: 22px; font-size: 0.5rem; color: var(--c-gold); opacity: .8; }
-.announcement__static { display: none; }
-@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (min-width: 750px) { .announcement__sep { padding-inline: 32px; } }
+.announcement__static {
+  display: none; margin: 0; height: 100%; align-items: center; justify-content: center; padding: 0 16px;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; text-align: center;
+}
+html:not(.js) .announcement__static, .announcement.is-static .announcement__static { display: flex; }
+html:not(.js) .announcement__sky, .announcement.is-static .announcement__sky { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .announcement__viewport { display: none; }
-  .announcement__static {
-    display: block; text-align: center; padding: 10px 16px;
-    font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
-  }
+  .announcement__static { display: flex; }
+  .announcement__sky { display: none; }
 }
 
 /* ---------- Header ---------- */
