@@ -102,6 +102,20 @@ main:focus { outline: none; }
 .sleigh__banner { flex: none; display: block; margin-left: -5px; overflow: visible; }
 .sleigh__text { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; fill: #141a3f; }
 .sleigh__sep { fill: #8f6a28; }
+.sleigh__ribbon { display: flex; align-items: center; margin-left: -5px; }
+.sleigh__rope { flex: none; display: block; width: 30px; height: 30px; }
+.sleigh__pole { flex: none; position: relative; z-index: 1; width: 3px; height: 26px; margin-left: -2px; border-radius: 2px; background: #b98b3f; }
+.sleigh__flag {
+  flex: none; display: flex; align-items: center; height: 20px; padding: 0 34px 0 20px; margin-left: -1px;
+  background: linear-gradient(180deg, #fbe6ae, #e8c47c 50%, #c4944a);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%);
+  transform-origin: 0 50%; animation: flag-flutter 1.7s ease-in-out infinite alternate;
+}
+.sleigh__flag-text { white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #141a3f; line-height: 1; }
+.sleigh__flag-sep { color: #8f6a28; margin: 0 1.4em; }
+@keyframes flag-flutter { from { transform: skewY(-0.18deg) scaleY(.97); } to { transform: skewY(0.18deg) scaleY(1.02); } }
+@media (max-width: 749px) { .sleigh__flag { height: 18px; } .sleigh__flag-text { font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .sleigh__flag { animation: none; } }
 @keyframes sleigh-bob { 0%, 100% { transform: translateY(1.2px); } 50% { transform: translateY(-1.6px); } }
 @media (max-width: 749px) {
   .announcement { height: 42px; }

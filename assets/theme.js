@@ -2474,8 +2474,27 @@
       });
     };
 
+    // Firefox can't hand a large animated SVG to the graphics card, so it redraws the waving ribbon
+    // on every frame and the flight stutters. There the banner is built from plain HTML (like the old
+    // text ticker, which Firefox moves smoothly) with a light flutter.
+    const plain = /firefox/i.test(navigator.userAgent);
     let builtFor = '';
+    const buildPlain = () => {
+      if (builtFor) return;
+      builtFor = 'plain';
+      svg.style.display = 'none';
+      const ribbon = document.createElement('span');
+      ribbon.className = 'sleigh__ribbon';
+      ribbon.innerHTML = '<svg class="sleigh__rope" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><path d="M0,15 L18,15 L29,5 M18,15 L29,25" fill="none" stroke="#e6c27c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sleigh__pole"></span><span class="sleigh__flag"><span class="sleigh__flag-text"></span></span>';
+      const textEl = ribbon.querySelector('.sleigh__flag-text');
+      messages.forEach((m, i) => {
+        if (i) { const sep = document.createElement('span'); sep.className = 'sleigh__flag-sep'; sep.textContent = '\u2726'; textEl.appendChild(sep); }
+        textEl.appendChild(document.createTextNode(m));
+      });
+      svg.after(ribbon);
+    };
     const build = () => {
+      if (plain) { buildPlain(); return; }
       const small = window.innerWidth < 750;
       const key = small ? 's' : 'l';
       if (builtFor === key) return;
@@ -2503,7 +2522,7 @@
       const amp = (x) => { const t = Math.min(1, (x - x0) / 170); return A * t * t * (3 - 2 * t); };
       const yAt = (x, ph) => mid + amp(x) * Math.sin(k * (x - x0) - ph);
       const FRAMES = 12;
-      const step = /firefox/i.test(navigator.userAgent) ? 14 : 8; // fewer wave points where drawing is slower
+      const step = 8;
       const centre = [];
       const band = [];
       for (let f = 0; f <= FRAMES; f++) {
@@ -2548,9 +2567,6 @@
       fillText(tp);
     };
 
-    // Firefox redraws the waving ribbon and its curved text on every frame, which makes the flight
-    // stutter there. It gets the ribbon held in a graceful still wave, so the flight itself stays smooth.
-    const frozenWave = /firefox/i.test(navigator.userAgent);
     const speed = Math.max(20, Number(bar.dataset.speed) || 80);
     const pause = Math.max(0, Number(bar.dataset.pause) || 0) * 1000;
     let anim = null;
@@ -2561,7 +2577,7 @@
       const barW = bar.clientWidth;
       const runW = run.getBoundingClientRect().width;
       const distance = barW + runW + 20;
-      if (svg.unpauseAnimations && !frozenWave) svg.unpauseAnimations();
+      if (svg.unpauseAnimations) svg.unpauseAnimations();
       run.classList.add('is-flying');
       anim = run.animate(
         [{ transform: `translateX(${barW + 10}px)` }, { transform: `translateX(${-runW - 10}px)` }],
@@ -2577,10 +2593,10 @@
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
     bar.addEventListener('mouseenter', () => { if (!canHover.matches) return; hovering = true; if (anim && anim.playState === 'running') anim.pause(); });
     bar.addEventListener('mouseleave', () => { hovering = false; if (anim && anim.playState === 'paused') anim.play(); });
-    const start = () => { build(); if (frozenWave && svg.pauseAnimations) { svg.pauseAnimations(); if (svg.setCurrentTime) svg.setCurrentTime(0.4); } timer = setTimeout(fly, 500); };
+    const start = () => { build(); timer = setTimeout(fly, 500); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
     // Rebuild for phone/desktop sizes; takes effect on the next flight.
-    window.addEventListener('resize', () => { if ((window.innerWidth < 750 ? 's' : 'l') !== builtFor && !run.classList.contains('is-flying')) build(); });
+    window.addEventListener('resize', () => { if (!plain && (window.innerWidth < 750 ? 's' : 'l') !== builtFor && !run.classList.contains('is-flying')) build(); });
   };
   document.querySelectorAll('[data-sleigh]').forEach(initSleigh);
   document.addEventListener('shopify:section:load', (e) => e.target.querySelectorAll('[data-sleigh]').forEach(initSleigh));
