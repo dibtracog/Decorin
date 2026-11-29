@@ -1,5 +1,5 @@
 {%- comment -%}
-  Renders a product card.
+  Renders a product card with a wishlist heart and (for single-variant products) a quick "Add" button.
   Usage: {% render 'product-card', product: product, index: forloop.index %}
 {%- endcomment -%}
 {%- liquid
@@ -7,25 +7,52 @@
   assign placeholder_index = index | minus: 1 | modulo: 4 | plus: 1
   assign second_image = product.images[1]
   assign image_alt = product.featured_image.alt | default: product.title
+  assign quick_add = false
+  if product.available and product.has_only_default_variant
+    assign quick_add = true
+  endif
 -%}
-<div class="product-card">
-  <a class="product-card__link" href="{{ product.url }}">
-    <div class="product-card__media{% if second_image %} product-card__media--hover{% endif %}">
+<div class="product-card" data-fly-scope>
+  <div class="product-card__media{% if second_image %} product-card__media--hover{% endif %}" data-fly-media>
+    <a class="product-card__media-link" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
       {%- if product.featured_image -%}
-        {{ product.featured_image | image_url: width: 800 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw', widths: '300, 450, 600, 800', alt: image_alt, class: 'product-card__img' }}
+        {{ product.featured_image | image_url: width: 800 | image_tag: loading: 'lazy', decoding: 'async', sizes: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw', widths: '300, 450, 600, 800', alt: image_alt, class: 'product-card__img skeleton-img' }}
         {%- if second_image -%}
-          {{ second_image | image_url: width: 800 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw', widths: '300, 450, 600, 800', alt: '', class: 'product-card__img product-card__img--alt' }}
+          {{ second_image | image_url: width: 800 | image_tag: loading: 'lazy', decoding: 'async', sizes: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw', widths: '300, 450, 600, 800', alt: '', class: 'product-card__img product-card__img--alt' }}
         {%- endif -%}
       {%- else -%}
         {% render 'placeholder-decor', index: placeholder_index, class: 'product-card__placeholder' %}
       {%- endif -%}
+    </a>
 
-      {%- if product.available == false -%}
-        <span class="badge badge--muted">{{ 'products.sold_out' | t }}</span>
-      {%- elsif product.compare_at_price > product.price -%}
-        <span class="badge">{{ 'products.sale' | t }}</span>
-      {%- endif -%}
-    </div>
+    {%- if product.available == false -%}
+      <span class="badge badge--muted">{{ 'products.sold_out' | t }}</span>
+    {%- elsif product.compare_at_price > product.price -%}
+      <span class="badge">{{ 'products.sale' | t }}</span>
+    {%- endif -%}
+
+    {%- render 'wishlist-button', product: product, style: 'card' -%}
+
+    {%- if quick_add -%}
+      <form method="post" action="{{ routes.cart_add_url }}" class="product-card__quick" data-product-form>
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="quick-add" data-add-to-cart
+          aria-label="{{ 'products.quick_add' | t }}: {{ product.title | escape }}"
+          data-text-adding="{{ 'products.adding' | t }}" data-text-added="{{ 'products.added_short' | t }}"
+          data-text-error="{{ 'products.add_error' | t }}" data-text-view="{{ 'products.view_cart' | t }}"
+          data-text-toast="{{ 'products.added_toast' | t }}" data-product-title="{{ product.title | escape }}">
+          <span class="quick-add__icon" aria-hidden="true">{% render 'icon', name: 'plus' %}</span>
+          <span class="quick-add__label" data-add-label>{{ 'products.quick_add_short' | t }}</span>
+          <span class="product__add-spinner" aria-hidden="true"></span>
+        </button>
+        <p class="quick-add__error" role="alert" data-add-error hidden></p>
+        <p class="visually-hidden" role="status" aria-live="polite" data-add-status></p>
+      </form>
+    {%- endif -%}
+  </div>
+
+  <a class="product-card__link" href="{{ product.url }}">
     <div class="product-card__info">
       <h3 class="product-card__title">{{ product.title }}</h3>
       {%- if settings.show_card_ratings -%}{% render 'review-summary', product: product, style: 'card' %}{%- endif -%}

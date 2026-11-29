@@ -1,8 +1,9 @@
 {%- assign brand = settings.brand_name | default: shop.name -%}
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}">
+<html lang="{{ request.locale.iso_code }}" class="no-js">
   <head>
     <meta charset="utf-8">
+    <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="{{ settings.color_midnight }}">
     <title>
@@ -13,9 +14,11 @@
     <link rel="canonical" href="{{ canonical_url }}">
     {%- render 'meta-tags' -%}
     <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {%- unless settings.type_heading_font.system? -%}{{ settings.type_heading_font | font_url | preload_tag: as: 'font', type: 'font/woff2' }}{%- endunless -%}
+    {%- unless settings.type_body_font.system? -%}{{ settings.type_body_font | font_url | preload_tag: as: 'font', type: 'font/woff2' }}{%- endunless -%}
 
     {%- render 'css-variables' -%}
-    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
     <script src="{{ 'theme.js' | asset_url }}" defer></script>
 
     {{ content_for_header }}
@@ -35,6 +38,8 @@
     </main>
 
     {% sections 'footer-group' %}
+    {%- unless template.name == 'cart' -%}{% section 'cart-drawer' %}{%- endunless -%}
     {%- render 'chat-button' -%}
+    <div class="nav-progress" aria-hidden="true" data-nav-progress></div>
   </body>
 </html>

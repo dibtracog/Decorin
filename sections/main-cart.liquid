@@ -30,7 +30,7 @@
             <li class="cart-item" data-cart-line="{{ forloop.index }}">
               <a class="cart-item__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
                 {%- if item.image -%}
-                  {{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 300', sizes: '120px', alt: '' }}
+                  {{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 300', sizes: '120px', alt: '', class: 'skeleton-img' }}
                 {%- else -%}
                   {% render 'placeholder-decor', index: forloop.index, class: 'cart-item__placeholder' %}
                 {%- endif -%}
@@ -110,12 +110,12 @@
         {%- if section.settings.use_upi_page -%}
           {%- assign payment_url = routes.cart_url | append: '?view=payment' -%}
           {%- if section.settings.payment_page != blank -%}{%- assign payment_url = section.settings.payment_page.url -%}{%- endif -%}
-          <a class="button button--gold button--full cart-summary__checkout" href="{{ payment_url }}" data-checkout-guard>
-            {% render 'icon', name: 'lock' %}{{ 'cart.checkout' | t }}
+          <a class="button button--gold button--full cart-summary__checkout" href="{{ payment_url }}" data-checkout-guard data-loading-button data-text-loading="{{ 'cart.checkout_loading' | t }}">
+            {% render 'icon', name: 'lock' %}<span>{{ 'cart.checkout' | t }}</span>
           </a>
         {%- else -%}
-          <button type="submit" name="checkout" class="button button--gold button--full cart-summary__checkout" data-checkout-guard>
-            {% render 'icon', name: 'lock' %}{{ 'cart.checkout' | t }}
+          <button type="submit" name="checkout" class="button button--gold button--full cart-summary__checkout" data-checkout-guard data-loading-button data-text-loading="{{ 'cart.checkout_loading' | t }}">
+            {% render 'icon', name: 'lock' %}<span>{{ 'cart.checkout' | t }}</span>
           </button>
         {%- endif -%}
         <p class="cart-summary__guard" data-checkout-hint hidden></p>

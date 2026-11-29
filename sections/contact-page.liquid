@@ -82,7 +82,7 @@
             <label for="ContactMessage-{{ section.id }}">{{ 'contact.message' | t }}</label>
             <textarea id="ContactMessage-{{ section.id }}" name="contact[body]" rows="5" required></textarea>
           </div>
-          <button type="submit" class="button button--dark">{{ 'contact.send' | t }}{% render 'icon', name: 'arrow-right' %}</button>
+          <button type="submit" class="button button--dark" data-loading-button data-text-loading="{{ 'contact.sending' | t }}"><span>{{ 'contact.send' | t }}</span>{% render 'icon', name: 'arrow-right' %}</button>
         {%- endif -%}
       {%- endform -%}
     </div>
