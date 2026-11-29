@@ -27,6 +27,9 @@
   const menu = document.querySelector('[data-menu]');
   const openBtn = document.querySelector('[data-menu-open]');
   if (menu && openBtn) {
+    // The header's frosted-glass blur (backdrop-filter) would trap this full-screen menu inside the
+    // header bar, so it lives directly under <body>.
+    if (menu.parentElement !== document.body) document.body.appendChild(menu);
     const closeBtn = menu.querySelector('[data-menu-close]');
     const open = () => {
       menu.hidden = false;
