@@ -235,12 +235,6 @@
         "id": "favicon",
         "label": "Favicon",
         "info": "Square, at least 96 × 96 px."
-      },
-      {
-        "type": "text",
-        "id": "google_verification",
-        "label": "Google Search Console verification code",
-        "info": "From Search Console → Add property → URL prefix → HTML tag. Paste only the content value (the long code), not the whole tag."
       }
     ]
   },

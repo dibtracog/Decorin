@@ -49,10 +49,6 @@
 <meta name="twitter:description" content="{{ description | escape }}">
 <meta name="twitter:image" content="{{ share_url }}">
 
-{%- if settings.google_verification != blank -%}
-  {%- assign gsv = settings.google_verification | split: 'content="' | last | split: '"' | first | strip -%}
-  <meta name="google-site-verification" content="{{ gsv | escape }}">
-{%- endif -%}
 {%- if settings.favicon -%}
   <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 96, height: 96 }}">
   <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
