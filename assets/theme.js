@@ -2430,6 +2430,23 @@
     }));
   }).observe(document.body, { childList: true, subtree: true });
 
+  /* ---------- Lighter animations: pause decorative loops while they're off screen,
+     and (Firefox) hold the stars still while scrolling ---------- */
+  if ('IntersectionObserver' in window) {
+    const loopIO = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('anim-paused', !en.isIntersecting)), { rootMargin: '100px' });
+    const watchLoops = (root) => root.querySelectorAll('.starfield, .announcement, .text-shimmer, .hero__scroll, .not-found__frame, .wishlist__empty-art').forEach((el) => loopIO.observe(el));
+    watchLoops(document);
+    document.addEventListener('shopify:section:load', (e) => watchLoops(e.target));
+  }
+  if (/firefox/i.test(navigator.userAgent)) {
+    let scrollTimer;
+    window.addEventListener('scroll', () => {
+      if (!scrollTimer) document.documentElement.classList.add('is-scrolling');
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => { scrollTimer = 0; document.documentElement.classList.remove('is-scrolling'); }, 160);
+    }, { passive: true });
+  }
+
   const initAll = () => document.querySelectorAll('.highlights').forEach(initCarousel);
   initAll();
   // Re-init when sections are edited in the Shopify theme editor

@@ -1964,3 +1964,30 @@ html:not(.js) .infinite { display: none; }
 .net-status__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e0a040; box-shadow: 0 0 0 4px rgba(224, 160, 64, .2); }
 .net-status[data-mode="online"] .net-status__dot { background: #5fbf7f; box-shadow: 0 0 0 4px rgba(95, 191, 127, .2); }
 @media print { html.js .will-reveal { opacity: 1; transform: none; } .net-status { display: none; } }
+
+/* ---------- Animations pause while off screen (theme.js adds .anim-paused) ---------- */
+.anim-paused, .anim-paused * { animation-play-state: paused !important; }
+
+/* ---------- Firefox: same look, lighter effects ----------
+   Firefox draws background blur ("frosted glass") and big blurred shapes much more slowly than
+   Chrome, which makes scrolling feel heavy. Here they're swapped for near-identical solid versions. */
+@supports (-moz-appearance: none) {
+  *, *::before, *::after { backdrop-filter: none !important; }
+  .site-header { background: color-mix(in srgb, var(--c-ivory) 98%, transparent); }
+  .template-index:not(.header-scrolled) .site-header { background: transparent; }
+  .button--ghost { --btn-bg: rgba(255,255,255,.06); }
+  .countdown { background: rgba(12, 16, 42, .72); }
+  .showcase-card__tag { background: rgba(13,19,48,.72); }
+  .feature__icon { background: rgba(255,255,255,.16); }
+  .badge--soon { background: rgba(13,19,48,.9); }
+  .cart-drawer__overlay, .search-panel__overlay { background: rgba(7,11,31,.55); }
+  /* Soft glows: a gradient instead of a 60px blur filter, and no drifting. */
+  .glow { filter: none; animation: none; opacity: .55; }
+  .glow--1 { background: radial-gradient(closest-side, color-mix(in srgb, var(--c-gold) 28%, transparent), transparent); }
+  .glow--2 { background: radial-gradient(closest-side, rgba(108, 92, 231, .22), transparent); }
+  .glow--3 { background: radial-gradient(closest-side, color-mix(in srgb, var(--c-gold) 18%, transparent), transparent); }
+  /* The gold text keeps its gradient but stops redrawing every frame. */
+  .text-shimmer { animation: none; background-position: 35% 0; }
+  /* Stars hold still while the page scrolls (theme.js adds .is-scrolling). */
+  html.is-scrolling .star { animation-play-state: paused; }
+}
