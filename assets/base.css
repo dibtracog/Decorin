@@ -1602,7 +1602,7 @@ html.drawer-open, html.lightbox-open { overflow: hidden; }
 .wish-btn--product.is-active { border-color: color-mix(in srgb, #d6455f 45%, transparent); background: color-mix(in srgb, #d6455f 6%, transparent); }
 .wish-btn.is-popping .wish-btn__heart { animation: heart-pop .6s cubic-bezier(.3,1.6,.5,1); }
 .wish-btn.is-unpopping .wish-btn__heart { animation: heart-unpop .4s ease; }
-.wish-btn.is-popping { position: relative; }
+.wish-btn--product { position: relative; }
 .wish-btn--card.is-popping::after, .wish-btn--product.is-popping::after {
   content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #d6455f; animation: heart-ring .6s ease-out forwards; pointer-events: none;
 }
