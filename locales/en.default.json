@@ -67,7 +67,11 @@
     "gallery_close": "Close gallery",
     "added_short": "Added",
     "choose_options": "Choose options",
-    "ask_whatsapp": "Ask on WhatsApp"
+    "ask_whatsapp": "Ask on WhatsApp",
+    "share_whatsapp": "Share on WhatsApp",
+    "copy_link": "Copy link",
+    "link_copied": "Link copied!",
+    "share_text": "Look what I found on DecorIn ✨ {{ title }}, {{ price }}. {{ url }}"
   },
   "collections": {
     "empty": "New pieces are arriving soon.",
@@ -121,7 +125,13 @@
     "prompt": "Type above to search the catalogue.",
     "live_empty": "Nothing matches “{{ terms }}”. Try a shorter word, like “vase” or “candle”.",
     "live_count_one": "{count} piece",
-    "live_count_other": "{count} pieces"
+    "live_count_other": "{count} pieces",
+    "live_placeholder": "Search vases, candles, wall art…",
+    "live_popular": "Popular searches",
+    "live_no_results": "No pieces match “{terms}” yet.",
+    "live_see_all": "See all results for “{terms}”",
+    "live_products": "Products",
+    "live_suggestions": "Suggestions"
   },
   "password": {
     "label": "Password",
@@ -281,6 +291,20 @@
     "count": "{n} saved piece|{n} saved pieces",
     "empty_title": "Your wishlist is empty",
     "empty_text": "Tap the heart on any piece you love and it will wait for you here.",
-    "no_js": "Please turn on JavaScript to see your wishlist."
+    "no_js": "Please turn on JavaScript to see your wishlist.",
+    "share_whatsapp": "Share my wishlist",
+    "share_text": "My DecorIn wishlist ✨ Here's what I'm loving:",
+    "shared_title": "A wishlist shared with you",
+    "shared_lead": "Someone picked these DecorIn pieces for you. Tap a heart to save one, or save them all.",
+    "save_all": "Save all to my wishlist",
+    "saved_all": "Saved to your wishlist ✓",
+    "view_own": "View my own wishlist"
+  },
+  "consent": {
+    "label": "Cookie consent",
+    "privacy": "Privacy policy",
+    "accept": "Accept all",
+    "decline": "Only essential",
+    "preferences": "Cookie preferences"
   }
 }

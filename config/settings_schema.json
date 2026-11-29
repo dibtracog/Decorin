@@ -235,6 +235,12 @@
         "id": "favicon",
         "label": "Favicon",
         "info": "Square, at least 96 × 96 px."
+      },
+      {
+        "type": "text",
+        "id": "google_verification",
+        "label": "Google Search Console verification code",
+        "info": "From Search Console → Add property → URL prefix → HTML tag. Paste only the content value (the long code), not the whole tag."
       }
     ]
   },
@@ -285,6 +291,51 @@
         "id": "in_stock_text",
         "label": "In stock message",
         "default": "In stock, ready for delivery"
+      }
+    ]
+  },
+  {
+    "name": "Search",
+    "settings": [
+      {
+        "type": "text",
+        "id": "popular_searches",
+        "label": "Popular searches",
+        "default": "Vase, Candles, Wall art, Cushions, Lantern",
+        "info": "Comma-separated. Shown as quick chips when the search panel opens."
+      }
+    ]
+  },
+  {
+    "name": "Privacy",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Cookie banner shown to first-time visitors. Their choice is saved with Shopify's Customer Privacy API, so Shopify analytics and marketing follow it. Keep Shopify's own cookie banner (Settings → Customer privacy) turned off so visitors don't see two."
+      },
+      {
+        "type": "checkbox",
+        "id": "consent_enabled",
+        "label": "Show cookie banner",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "consent_title",
+        "label": "Heading",
+        "default": "Your privacy matters"
+      },
+      {
+        "type": "textarea",
+        "id": "consent_text",
+        "label": "Text",
+        "default": "We use cookies to keep your cart, remember your wishlist and understand how our site is used, so we can make it better. You choose."
+      },
+      {
+        "type": "url",
+        "id": "consent_link",
+        "label": "Privacy policy link",
+        "info": "Defaults to your Shopify privacy policy."
       }
     ]
   }

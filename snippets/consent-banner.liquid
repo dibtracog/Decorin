@@ -1,0 +1,20 @@
+{%- comment -%}
+  Cookie & privacy consent banner (India DPDP-friendly). Records the visitor's choice through
+  Shopify's Customer Privacy API so Shopify's own analytics/marketing respect it.
+  Theme settings → Privacy. Keep Shopify's built-in cookie banner off to avoid showing two.
+{%- endcomment -%}
+{%- if settings.consent_enabled -%}
+  <div class="consent" data-consent hidden role="region" aria-label="{{ 'consent.label' | t }}">
+    <div class="consent__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3Z"/><circle cx="8.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="12" cy="16" r=".6" fill="currentColor"/><circle cx="15.5" cy="13" r=".6" fill="currentColor"/></svg>
+    </div>
+    <div class="consent__text">
+      <p class="consent__title">{{ settings.consent_title }}</p>
+      <p class="consent__body">{{ settings.consent_text }} <a href="{{ settings.consent_link | default: '/policies/privacy-policy' }}">{{ 'consent.privacy' | t }}</a></p>
+    </div>
+    <div class="consent__actions">
+      <button type="button" class="button button--dark consent__btn" data-consent-accept>{{ 'consent.accept' | t }}</button>
+      <button type="button" class="consent__decline" data-consent-decline>{{ 'consent.decline' | t }}</button>
+    </div>
+  </div>
+{%- endif -%}
