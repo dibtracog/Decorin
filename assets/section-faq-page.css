@@ -1,0 +1,30 @@
+/* DecorIn: styles used only by this section (loaded by the section itself). */
+.faq__hero { max-width: 46rem; margin: 0 auto 48px; text-align: center; }
+.faq__hero .eyebrow { justify-content: center; }
+.faq__title { font-size: clamp(2.25rem, 5.5vw, 3.5rem); margin-top: 10px; }
+.faq__lead { margin: 16px auto 0; font-size: 1.0625rem; color: color-mix(in srgb, var(--c-text) 72%, transparent); max-width: 36rem; }
+.faq__layout { display: grid; gap: 28px; max-width: 64rem; margin-inline: auto; }
+.faq__topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.faq__topics a {
+  padding: 8px 16px; border-radius: 999px; text-decoration: none; font-size: 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--c-text) 14%, transparent); transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+}
+.faq__topics a:hover { border-color: var(--c-gold); color: var(--c-gold); }
+.faq__topic { font-size: 1.5rem; margin: 36px 0 12px; scroll-margin-top: 110px; }
+.faq__topic:first-child { margin-top: 0; }
+.faq__group { border-top: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent); }
+.faq__cta {
+  display: grid; gap: 22px; align-items: center; max-width: 64rem; margin: 64px auto 0;
+  padding: 36px 32px; border-radius: var(--radius, 20px); --card-gradient: radial-gradient(90% 120% at 15% 0%, #2b3566 0%, var(--c-midnight) 55%, var(--c-midnight-deep) 100%);
+}
+.faq__cta h2 { font-size: 1.75rem; color: #fff; }
+.faq__cta p { margin: 8px 0 0; color: rgba(255,255,255,.75); }
+.faq__cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.faq__cta-actions .button svg { width: 18px; height: 18px; }
+@media (min-width: 990px) {
+  .faq__layout { grid-template-columns: 200px 1fr; gap: 56px; align-items: start; }
+  .faq__topics { flex-direction: column; position: sticky; top: 120px; }
+  .faq__topics a { border: 0; border-left: 2px solid color-mix(in srgb, var(--c-text) 12%, transparent); border-radius: 0; padding: 8px 16px; }
+  .faq__topics a:hover { border-left-color: var(--c-gold); }
+  .faq__cta { grid-template-columns: 1fr auto; padding: 44px 48px; }
+}

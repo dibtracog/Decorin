@@ -1,0 +1,15 @@
+/* DecorIn: styles used only by this section (loaded by the section itself). */
+.features__head { margin-bottom: 32px; }
+.features__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.feature__body { position: relative; }
+.feature__index { font-family: var(--font-heading); font-style: italic; color: var(--c-gold-light); font-size: 0.9375rem; }
+.feature__title { font-size: 1.1875rem; line-height: 1.2; margin-top: 2px; }
+.feature__text { margin-top: 6px; font-size: 0.875rem; line-height: 1.5; color: rgba(255,255,255,.75); }
+@media (min-width: 750px) {
+  .features__list { gap: 20px; }
+  .feature__title { font-size: 1.5rem; }
+  .feature__text { font-size: 0.9375rem; }
+}
+@media (min-width: 990px) {
+  .features__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

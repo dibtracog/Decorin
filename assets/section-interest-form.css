@@ -1,0 +1,42 @@
+/* DecorIn: styles used only by this section (loaded by the section itself). */
+.interest__layout { display: grid; gap: 24px; }
+@media (min-width: 990px) {
+  .interest__layout { grid-template-columns: 0.9fr 1.1fr; gap: 32px; align-items: stretch; }
+}
+.interest__intro { --card-gradient: radial-gradient(110% 80% at 20% 0%, #3a3f78 0%, #161b44 48%, #0a0e26 100%); border-radius: 24px; padding: 36px 30px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.interest__intro > *:not(.starfield) { position: relative; margin: 0; }
+.interest__intro .eyebrow { color: var(--c-gold-light); }
+.interest__heading { font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.15; color: #fff; }
+.interest__text { color: rgba(255,255,255,.82); max-width: 32rem; }
+.interest__now { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); font-size: 0.875rem; font-weight: 600; }
+.interest__now .icon { color: var(--c-gold-light); }
+.interest__panel { padding: 28px; border-radius: 24px; background: #fff; border: 1px solid color-mix(in srgb, var(--c-gold) 40%, transparent); box-shadow: 0 24px 50px -36px color-mix(in srgb, var(--c-midnight) 70%, transparent); }
+.interest__form { display: grid; gap: 18px; }
+.interest__row { display: grid; gap: 18px; }
+@media (min-width: 750px) {
+  .interest__row { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+.interest__form input, .interest__form select { width: 100%; }
+.interest__form input:focus, .interest__form select:focus { outline: none; border-color: var(--c-gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-gold) 25%, transparent); }
+.interest__form .is-invalid { border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179, 38, 30, .14); }
+.interest__form .field small { font-size: 0.8125rem; color: color-mix(in srgb, var(--c-text) 50%, transparent); }
+.interest__select { position: relative; }
+.interest__select select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer; }
+.interest__select::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.interest__error { margin: 4px 0 0; font-size: 0.875rem; font-weight: 600; color: #b3261e; }
+.interest__hint { margin: 4px 0 0; font-size: 0.875rem; font-weight: 600; color: #1e6b3a; }
+.interest__errors { padding: 12px 14px; border-radius: 12px; background: rgba(179, 38, 30, .08); color: #b3261e; font-weight: 600; }
+.interest__errors ul { margin: 0; padding-left: 18px; }
+.interest__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.interest__foot .button[aria-disabled="true"] { opacity: .6; }
+.interest__status { margin: 0; color: #b3261e; font-weight: 600; }
+.interest__thanks { display: grid; justify-items: center; text-align: center; gap: 14px; padding: 32px 8px; outline: none; }
+.interest__thanks p { margin: 0; font-size: 1.125rem; max-width: 28rem; }
+.interest__thanks-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--c-midnight); color: var(--c-gold-light); }
+.interest__thanks-icon .icon { width: 26px; height: 26px; }
+.interest__form .field label { display: flex; align-items: baseline; gap: 8px; }
+.interest__optional { font-size: 0.6875rem; letter-spacing: 0.04em; text-transform: none; font-weight: 600; color: color-mix(in srgb, var(--c-text) 48%, transparent); }
+.interest__foot { margin-top: 4px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent); justify-content: space-between; }
+.interest__privacy { margin: 0; display: flex; align-items: center; gap: 8px; flex: 1 1 220px; max-width: 26rem; font-size: 0.8125rem; line-height: 1.45; color: color-mix(in srgb, var(--c-text) 58%, transparent); }
+.interest__privacy .icon { flex: none; width: 14px; height: 14px; color: var(--c-gold-dark); }
+.interest__foot .interest__status { flex-basis: 100%; }
