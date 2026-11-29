@@ -374,12 +374,10 @@
           : `<div class="catalogue__empty"><span aria-hidden="true">\u2726</span><p>${escapeHtml(fill(form.dataset.textEmpty, { terms }))}</p></div>`}`;
       grid = results.querySelector('.product-grid');
       if (grid) hits.forEach((item) => grid.appendChild(item.el.cloneNode(true)));
-      if (titleEl) titleEl.textContent = fill(form.dataset.textTitle, { terms });
       });
       if (grid) { markImages(grid); syncWishlist(); }
       results.querySelector('[data-live-clear]').addEventListener('click', () => { input.value = ''; input.focus(); restore(); });
 
-      if (titleEl) titleEl.textContent = fill(form.dataset.textTitle, { terms });
       form.setAttribute('data-has-results', '');
       history.replaceState({}, '', `${basePath}?q=${encodeURIComponent(terms)}`);
     };
