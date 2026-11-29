@@ -582,29 +582,33 @@
 
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.83 6.08 6.67.78-4.93 4.56 1.32 6.58L12 17.3l-5.89 3.3 1.32-6.58L2.5 9.46l6.67-.78L12 2.6z"/></svg>';
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // Centre the score digits in their tile exactly. Browsers with "text-box" trimming do this in CSS;
-  // others (e.g. Firefox) measure the real glyphs, since font files place digits differently.
+  // Centre the score digits in their tile exactly, in every browser. Fonts place digits differently
+  // inside their line box, so measure instead of guessing: the real baseline comes from a zero-size
+  // marker in the text, the digits' ink height from the same font drawn on a canvas.
   const centerDigits = (el) => {
-    if (!el || (window.CSS && CSS.supports && CSS.supports('text-box: trim-both cap alphabetic'))) return;
+    if (!el) return;
+    const tile = el.closest('.reviews__avg');
     const measure = () => {
+      if (!el.isConnected) return;
+      el.style.transform = '';
       const cs = getComputedStyle(el);
       const ctx = document.createElement('canvas').getContext('2d');
       if (!ctx) return;
       ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      // Lining digits are cap height and sit on the baseline, so measure a capital letter
-      // (canvas ignores font-variant-numeric and would measure the font's default digits).
-      const m = ctx.measureText('H');
-      if (!m.fontBoundingBoxAscent && !m.actualBoundingBoxAscent) return;
-      const size = parseFloat(cs.fontSize);
-      const lineH = parseFloat(cs.lineHeight) || size;
-      const fA = m.fontBoundingBoxAscent || size * 0.8;
-      const fD = m.fontBoundingBoxDescent || size * 0.2;
-      const baseline = (lineH - (fA + fD)) / 2 + fA; // baseline position inside the line box
-      const inkMid = baseline - m.actualBoundingBoxAscent / 2;
-      el.style.transform = `translateY(${(lineH / 2 - inkMid).toFixed(2)}px)`;
-      el.closest('.reviews__avg').classList.add('is-measured');
+      const m = ctx.measureText(el.textContent);
+      if (!m.actualBoundingBoxAscent) return;
+      const mark = document.createElement('i');
+      mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      el.appendChild(mark);
+      const baseline = mark.getBoundingClientRect().top;
+      mark.remove();
+      const t = tile.getBoundingClientRect();
+      const inkMid = baseline - (m.actualBoundingBoxAscent - (m.actualBoundingBoxDescent || 0)) / 2;
+      el.style.transform = `translateY(${(t.top + t.height / 2 - inkMid).toFixed(2)}px)`;
+      tile.classList.add('is-measured');
     };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure); else measure();
+    measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   };
   const starsHtml = (percent, label, size) => `<span class="stars stars--${size}" role="img" aria-label="${esc(label)}"><span class="stars__base">${STAR.repeat(5)}</span><span class="stars__fill" style="width:${Math.max(0, Math.min(100, percent))}%">${STAR.repeat(5)}</span></span>`;
   const plural = (pair, n) => { const [one, other] = String(pair).split('|'); return (n === 1 ? one : (other || one)).replace('{n}', n); };
