@@ -12,7 +12,7 @@
     assign quick_add = true
   endif
 -%}
-<div class="product-card" data-fly-scope>
+<div class="product-card{% unless product.available %} product-card--soon{% endunless %}" data-fly-scope>
   <div class="product-card__media{% if second_image %} product-card__media--hover{% endif %}" data-fly-media>
     <a class="product-card__media-link" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
       {%- if product.featured_image -%}
@@ -26,7 +26,7 @@
     </a>
 
     {%- if product.available == false -%}
-      <span class="badge badge--muted">{{ 'products.sold_out' | t }}</span>
+      <span class="badge badge--muted badge--soon">{% render 'unavailable-label', product: product %}</span>
     {%- elsif product.compare_at_price > product.price -%}
       <span class="badge">{{ 'products.sale' | t }}</span>
     {%- endif -%}

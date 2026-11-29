@@ -8,7 +8,7 @@
   data-text-error="{{ 'products.add_error' | t }}" data-text-view="{{ 'products.view_cart' | t }}"
   data-text-toast="{{ 'products.added_toast' | t }}" data-text-add="{{ 'products.quick_add_short' | t }}"
   data-text-quick="{{ 'products.quick_add' | t }}" data-text-remove="{{ 'products.wishlist_remove' | t }}"
-  data-text-options="{{ 'products.choose_options' | t }}" data-text-sold="{{ 'products.sold_out' | t }}"
+  data-text-options="{{ 'products.choose_options' | t }}" data-text-sold="{{ settings.unavailable_label | default: 'Coming soon' | escape }}"
   data-text-count="{{ 'wishlist.count' | t }}" data-add-url="{{ routes.cart_add_url }}">
   <header class="wishlist__hero">
     <p class="eyebrow">{{ section.settings.eyebrow }}</p>

@@ -1099,10 +1099,12 @@
     const section = form.closest('[data-fly-scope]') || form.closest('.product') || document;
     const items = Array.from(section.querySelectorAll('[data-fly-media]'));
     const visiblePart = (r) => Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 90);
-    const inView = items.find((it) => { const r = it.getBoundingClientRect(); return visiblePart(r) >= Math.min(160, r.height * 0.6); });
-    const source = inView || form.querySelector('[data-add-to-cart]');
+    const override = form._flySource;
+    form._flySource = null;
+    const inView = override ? null : items.find((it) => { const r = it.getBoundingClientRect(); return visiblePart(r) >= Math.min(160, r.height * 0.6); });
+    const source = override || inView || form.querySelector('[data-add-to-cart]');
     const rect = source.getBoundingClientRect();
-    const size = Math.max(64, Math.min(170, rect.width * 0.42, rect.height * 0.6));
+    const size = override ? 64 : Math.max(64, Math.min(170, rect.width * 0.42, rect.height * 0.6));
     const fly = document.createElement('div');
     fly.className = 'cart-fly';
     fly.setAttribute('aria-hidden', 'true');
@@ -1764,6 +1766,95 @@
     navStart();
   });
   window.addEventListener('pageshow', navDone);
+
+
+  /* ---------- Stock: keep the button, stock line and quantity limit in step with the chosen variant ---------- */
+  const applyVariantStock = (form) => {
+    const select = form.querySelector('select[name="id"]');
+    const opt = select && select.selectedOptions[0];
+    if (!opt) return;
+    const section = form.closest('.product') || document;
+    const available = opt.dataset.available === 'true';
+    const tracked = opt.dataset.tracked === 'true';
+    const qty = parseInt(opt.dataset.qty, 10) || 0;
+    const btn = form.querySelector('[data-add-to-cart]');
+    const label = form.querySelector('[data-add-label]');
+    const stock = section.querySelector('[data-stock]');
+    const soonText = stock ? stock.dataset.textSoon : (label && label.textContent);
+    if (btn) {
+      btn.disabled = !available;
+      btn.classList.toggle('is-soon', !available);
+      if (label) { label.textContent = available ? (label.dataset.textAdd || label.textContent) : soonText; btn.dataset.label = label.textContent; }
+    }
+    const qtyWrap = form.querySelector('.product__qty');
+    const qtyInput = form.querySelector('[data-qty-field]');
+    if (qtyWrap) qtyWrap.hidden = !available;
+    if (qtyInput) {
+      if (tracked && qty > 0) { qtyInput.max = qty; if (Number(qtyInput.value) > qty) qtyInput.value = qty; } else qtyInput.removeAttribute('max');
+    }
+    const note = form.querySelector('[data-soon-note]');
+    if (note) note.hidden = available;
+    if (stock) {
+      const text = stock.querySelector('[data-stock-text]');
+      const threshold = parseInt(stock.dataset.threshold, 10) || 5;
+      stock.classList.toggle('is-soon', !available);
+      stock.classList.toggle('is-low', available && tracked && qty <= threshold);
+      if (text) text.textContent = !available ? soonText : (tracked && qty <= threshold ? (stock.dataset.textLow || '').replace('[count]', qty) : stock.dataset.textIn);
+    }
+    syncSticky(section);
+  };
+  document.addEventListener('change', (e) => {
+    const select = e.target.matches && e.target.matches('[data-product-form] select[name="id"]') ? e.target : null;
+    if (select) applyVariantStock(select.closest('form'));
+  });
+
+  /* ---------- Mobile: sticky "Add to cart" bar once the main button scrolls out of view ---------- */
+  function syncSticky(section) {
+    const bar = section && section.querySelector('[data-sticky-atc]');
+    const main = section && section.querySelector('[data-product-form] [data-add-to-cart]');
+    if (!bar || !main) return;
+    const btn = bar.querySelector('[data-sticky-add]');
+    const label = bar.querySelector('[data-sticky-label]');
+    const mainLabel = main.querySelector('[data-add-label]');
+    btn.disabled = main.disabled;
+    btn.classList.toggle('is-soon', main.classList.contains('is-soon'));
+    btn.classList.toggle('is-adding', main.classList.contains('is-adding'));
+    btn.classList.toggle('is-added', main.classList.contains('is-added'));
+    if (label && mainLabel) label.textContent = mainLabel.textContent;
+  }
+  const initSticky = () => {
+    document.querySelectorAll('[data-sticky-atc]').forEach((bar) => {
+      if (bar.dataset.ready) return;
+      bar.dataset.ready = 'true';
+      const section = bar.closest('.product');
+      const form = section && section.querySelector('[data-product-form]');
+      const main = form && form.querySelector('[data-add-to-cart]');
+      if (!main) return;
+      const footer = document.querySelector('.site-footer');
+      let mainGone = false, footerNear = false;
+      const update = () => {
+        const show = mainGone && !footerNear;
+        bar.classList.toggle('is-visible', show);
+        bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+        bar.querySelector('[data-sticky-add]').tabIndex = show ? 0 : -1;
+        document.documentElement.classList.toggle('sticky-atc-on', show);
+      };
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => { mainGone = !entry.isIntersecting && entry.boundingClientRect.top < 0; update(); }).observe(main);
+        if (footer) new IntersectionObserver(([entry]) => { footerNear = entry.isIntersecting; update(); }, { rootMargin: '0px 0px 80px 0px' }).observe(footer);
+      }
+      // mirror the main button's states (adding / added / coming soon)
+      new MutationObserver(() => syncSticky(section)).observe(main, { attributes: true, subtree: true, characterData: true, childList: true });
+      bar.querySelector('[data-sticky-add]').addEventListener('click', () => {
+        if (main.disabled) return;
+        form._flySource = bar.querySelector('[data-sticky-thumb]');
+        if (form.requestSubmit) form.requestSubmit(main); else main.click();
+      });
+      syncSticky(section);
+    });
+  };
+  initSticky();
+  document.addEventListener('shopify:section:load', initSticky);
 
   const initAll = () => document.querySelectorAll('.highlights').forEach(initCarousel);
   initAll();

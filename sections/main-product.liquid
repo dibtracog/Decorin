@@ -51,6 +51,36 @@
         {%- endif -%}
       </p>
 
+      {%- liquid
+        assign current = product.selected_or_first_available_variant
+        assign tracked = false
+        if current.inventory_management == 'shopify' and current.inventory_policy == 'deny'
+          assign tracked = true
+        endif
+        capture soon_label
+          render 'unavailable-label', product: product
+        endcapture
+        assign soon_label = soon_label | strip
+        assign low_text = settings.low_stock_text | default: 'Only [count] left'
+        assign in_text = settings.in_stock_text | default: 'In stock'
+        assign threshold = settings.low_stock_threshold | default: 5
+      -%}
+      {%- if settings.show_stock -%}
+        <p class="product__stock{% unless product.available %} is-soon{% endunless %}" data-stock
+          data-threshold="{{ threshold }}" data-text-low="{{ low_text | escape }}" data-text-in="{{ in_text | escape }}" data-text-soon="{{ soon_label }}">
+          <span class="product__stock-dot" aria-hidden="true"></span>
+          <span data-stock-text>
+            {%- if product.available == false -%}
+              {{ soon_label }}
+            {%- elsif tracked and current.inventory_quantity <= threshold -%}
+              {{ low_text | replace: '[count]', current.inventory_quantity }}
+            {%- else -%}
+              {{ in_text }}
+            {%- endif -%}
+          </span>
+        </p>
+      {%- endif -%}
+
       {%- form 'product', product, class: 'product__form', data-product-form: '' -%}
         {%- if product.has_only_default_variant -%}
           <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
@@ -59,7 +89,8 @@
             <label for="Variant-{{ section.id }}">{{ 'products.variant' | t }}</label>
             <select id="Variant-{{ section.id }}" name="id">
               {%- for variant in product.variants -%}
-                <option value="{{ variant.id }}"
+                <option value="{{ variant.id }}" data-available="{{ variant.available }}" data-qty="{{ variant.inventory_quantity }}"
+                  data-tracked="{% if variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny' %}true{% else %}false{% endif %}"
                   {%- if variant == product.selected_or_first_available_variant %} selected{% endif -%}
                   {%- unless variant.available %} disabled{% endunless -%}>
                   {{ variant.title }} – {{ variant.price | money }}
@@ -69,19 +100,29 @@
           </div>
         {%- endif -%}
 
-        <div class="field">
+        <div class="field product__qty"{% unless product.available %} hidden{% endunless %}>
           <label for="Quantity-{{ section.id }}">{{ 'products.quantity' | t }}</label>
-          <input id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1">
+          <input id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1"{% if tracked and current.inventory_quantity > 0 %} max="{{ current.inventory_quantity }}"{% endif %} data-qty-field>
         </div>
 
-        <button type="submit" class="button button--dark button--full product__add" data-add-to-cart
+        <button type="submit" class="button button--dark button--full product__add{% unless product.available %} is-soon{% endunless %}" data-add-to-cart
           data-text-adding="{{ 'products.adding' | t }}" data-text-added="{{ 'products.added' | t }}"
           data-text-error="{{ 'products.add_error' | t }}" data-text-view="{{ 'products.view_cart' | t }}"
           data-text-toast="{{ 'products.added_toast' | t }}" data-product-title="{{ product.title | escape }}" {% unless product.available %}disabled{% endunless %}>
-          <span class="product__add-label" data-add-label>{%- if product.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}</span>
+          <span class="product__add-label" data-add-label data-text-add="{{ 'products.add_to_cart' | t }}">{%- if product.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ soon_label }}{%- endif -%}</span>
           <span class="product__add-spinner" aria-hidden="true"></span>
         </button>
         <p class="product__add-error" role="alert" data-add-error hidden></p>
+        {%- liquid
+          assign chat_digits = settings.chat_number | remove: ' ' | remove: '+' | remove: '-' | remove: '(' | remove: ')'
+          assign ask_message = settings.chat_product_message | default: settings.chat_message | replace: '[product]', product.title
+        -%}
+        <div class="product__soon" data-soon-note{% if product.available %} hidden{% endif %}>
+          <p>{{ settings.unavailable_note }}</p>
+          {%- if chat_digits != blank -%}
+            <a class="product__soon-link" href="https://wa.me/{{ chat_digits }}?text={{ ask_message | url_encode }}" target="_blank" rel="noopener">{% render 'icon', name: 'whatsapp' %}{{ 'products.ask_whatsapp' | t }}</a>
+          {%- endif -%}
+        </div>
         <p class="visually-hidden" role="status" aria-live="polite" data-add-status></p>
       {%- endform -%}
 
@@ -91,6 +132,24 @@
 
       <div class="product__description rte">{{ product.description }}</div>
     </div>
+  </div>
+
+  <div class="sticky-atc" data-sticky-atc aria-hidden="true">
+    <div class="sticky-atc__thumb" data-sticky-thumb>
+      {%- if product.featured_media -%}
+        {{ product.featured_media | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', widths: '80, 160', sizes: '56px' }}
+      {%- else -%}
+        {% render 'placeholder-decor', index: 2, class: 'sticky-atc__ph' %}
+      {%- endif -%}
+    </div>
+    <div class="sticky-atc__info">
+      <p class="sticky-atc__title">{{ product.title }}</p>
+      <p class="sticky-atc__price">{{ current.price | money }}</p>
+    </div>
+    <button type="button" class="button button--dark sticky-atc__btn{% unless product.available %} is-soon{% endunless %}" data-sticky-add tabindex="-1" {% unless product.available %}disabled{% endunless %}>
+      <span data-sticky-label>{%- if product.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ soon_label }}{%- endif -%}</span>
+      <span class="product__add-spinner" aria-hidden="true"></span>
+    </button>
   </div>
 </section>
 
