@@ -58,7 +58,7 @@
   </div>
 
   <div class="page-width site-footer__bottom">
-    <p>&copy; {{ 'now' | date: '%Y' }} {{ settings.brand_name | default: shop.name }}</p>
+    <p>&copy; {{ 'now' | date: '%Y' }} {{ settings.brand_name | default: shop.name }}{% if settings.consent_enabled %} · <button type="button" class="site-footer__consent" data-consent-open>{{ 'consent.preferences' | t }}</button>{% endif %}</p>
     <p>{{ powered_by_link }}</p>
   </div>
 </footer>

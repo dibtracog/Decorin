@@ -9,11 +9,24 @@
   data-text-toast="{{ 'products.added_toast' | t }}" data-text-add="{{ 'products.quick_add_short' | t }}"
   data-text-quick="{{ 'products.quick_add' | t }}" data-text-remove="{{ 'products.wishlist_remove' | t }}"
   data-text-options="{{ 'products.choose_options' | t }}" data-text-sold="{{ settings.unavailable_label | default: 'Coming soon' | escape }}"
-  data-text-count="{{ 'wishlist.count' | t }}" data-add-url="{{ routes.cart_add_url }}">
+  data-text-count="{{ 'wishlist.count' | t }}" data-add-url="{{ routes.cart_add_url }}"
+  data-shop-url="{{ shop.url }}" data-text-share="{{ 'wishlist.share_text' | t }}"
+  data-text-shared-title="{{ 'wishlist.shared_title' | t }}" data-text-shared-lead="{{ 'wishlist.shared_lead' | t }}" data-text-saved-all="{{ 'wishlist.saved_all' | t }}">
   <header class="wishlist__hero">
     <p class="eyebrow">{{ section.settings.eyebrow }}</p>
     <h1 class="wishlist__title">{{ section.settings.heading }}</h1>
     <p class="wishlist__lead" data-wishlist-lead>{{ section.settings.text }}</p>
+    <div class="wishlist__share" data-wishlist-share hidden>
+      <a class="share-btn share-btn--wa" href="#" target="_blank" rel="noopener" data-wishlist-share-wa>{% render 'icon', name: 'whatsapp' %}<span>{{ 'wishlist.share_whatsapp' | t }}</span></a>
+      <button type="button" class="share-btn share-btn--copy" data-copy-link="" data-wishlist-share-copy data-text-copied="{{ 'products.link_copied' | t }}">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"/></svg>
+        <span class="share-btn__label" data-copy-label>{{ 'products.copy_link' | t }}</span>
+      </button>
+    </div>
+    <div class="wishlist__shared-bar" data-wishlist-shared hidden>
+      <button type="button" class="button button--dark" data-wishlist-save-all>{{ 'wishlist.save_all' | t }}</button>
+      <a class="wishlist__own" href="{{ request.path }}">{{ 'wishlist.view_own' | t }}</a>
+    </div>
   </header>
 
   <ul class="product-grid wishlist__grid" role="list" data-wishlist-grid aria-busy="true">

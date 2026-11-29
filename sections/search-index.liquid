@@ -8,6 +8,7 @@
     {%- for product in collection.products -%}
       <li
         data-search-item
+        data-available="{{ product.available }}"
         data-search-title="{{ product.title | downcase | escape }}"
         data-search="{{ product.title | downcase | escape }} {{ product.type | downcase | escape }} {{ product.tags | join: ' ' | downcase | escape }}"
       >

@@ -39,6 +39,8 @@
 
     {% sections 'footer-group' %}
     {%- unless template.name == 'cart' -%}{% section 'cart-drawer' %}{%- endunless -%}
+    {%- render 'search-panel' -%}
+    {%- render 'consent-banner' -%}
     {%- render 'chat-button' -%}
     <div class="nav-progress" aria-hidden="true" data-nav-progress></div>
   </body>
