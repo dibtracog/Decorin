@@ -175,14 +175,25 @@
       details.forEach((d) => d.addEventListener('toggle', () => { if (d.open) closeDropdowns(d); }));
       document.addEventListener('click', (e) => { if (desktop.matches && !e.target.closest('[data-facet]')) closeDropdowns(); });
 
-      // Desktop: apply instantly without a page reload. Mobile: apply with the drawer's button.
+      // Apply instantly on every screen size: ticking a box re-renders the results without a reload.
+      // On phones the drawer stays open while the results update behind it.
       let timer;
-      form.addEventListener('input', (e) => {
-        if (!desktop.matches && !e.target.matches('[data-facets-sort]')) return;
+      let lastApplied = urlFromForm(form);
+      const apply = (delay) => {
         clearTimeout(timer);
-        timer = setTimeout(() => render(urlFromForm(form)), e.target.type === 'number' ? 700 : 0);
-      });
-      form.addEventListener('submit', (e) => { e.preventDefault(); closeDrawer(); render(urlFromForm(form)); });
+        timer = setTimeout(() => {
+          const url = urlFromForm(form);
+          if (url === lastApplied) return;
+          lastApplied = url;
+          render(url);
+        }, delay);
+      };
+      form.addEventListener('input', (e) => { apply(e.target.type === 'number' ? 800 : 0); });
+      // Price boxes: also apply the moment the visitor leaves the box (no Enter needed).
+      form.addEventListener('change', (e) => { if (e.target.type === 'number') apply(0); });
+      form.addEventListener('submit', (e) => { e.preventDefault(); closeDrawer(); apply(0); });
+      // Closing a dropdown applies anything still waiting (e.g. a half-typed price).
+      details.forEach((d) => d.addEventListener('toggle', () => { if (!d.open) apply(0); }));
       facets.querySelectorAll('[data-facets-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); render(a.href); }));
 
       function urlFromForm(f) {
@@ -194,21 +205,39 @@
       async function render(url) {
         const results = facets.closest('[data-results]');
         const sectionId = results ? results.dataset.results : facets.dataset.sectionId;
-        const openIndex = details.findIndex((d) => d.open);
+        const token = (facets._renderToken = (facets._renderToken || 0) + 1);
         setLoading(true);
+        facets.classList.add('is-applying');
         try {
           const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}section_id=${encodeURIComponent(sectionId)}`);
           if (!res.ok) throw new Error(res.status);
-          swapResults(await res.text(), url);
-          document.body.classList.remove('facets-open');
-          if (desktop.matches && openIndex > -1) {
-            const d = document.querySelectorAll('[data-results] [data-facet]')[openIndex];
-            if (d) d.open = true;
+          const html = await res.text();
+          if (token !== facets._renderToken || !facets.isConnected) return; // a newer change is on its way
+          // Read what's open *now* (the visitor may have clicked away while results loaded).
+          const openNow = details.map((d) => d.open);
+          const drawerOpen = facets.classList.contains('is-open');
+          const body = facets.querySelector('.facets__body');
+          const bodyScroll = body ? body.scrollTop : 0;
+          swapResults(html, url);
+          const fresh = document.querySelector('[data-results] [data-facets]');
+          if (!fresh) return;
+          const freshDetails = Array.from(fresh.querySelectorAll('[data-facet]'));
+          openNow.forEach((open, i) => { if (open && freshDetails[i]) freshDetails[i].open = true; });
+          if (drawerOpen && !desktop.matches) {
+            fresh.classList.add('is-open', 'no-anim');
+            document.body.classList.add('facets-open');
+            const freshBody = fresh.querySelector('.facets__body');
+            if (freshBody) freshBody.scrollTop = bodyScroll;
+            const freshOpen = fresh.querySelector('[data-facets-open]');
+            if (freshOpen) freshOpen.setAttribute('aria-expanded', 'true');
+            requestAnimationFrame(() => requestAnimationFrame(() => fresh.classList.remove('no-anim')));
+          } else {
+            document.body.classList.remove('facets-open');
           }
         } catch (err) {
           window.location.href = url; // fall back to a normal page load
         } finally {
-          setLoading(false);
+          if (token === facets._renderToken) { setLoading(false); facets.classList.remove('is-applying'); }
         }
       }
     });

@@ -502,7 +502,8 @@ main:focus { outline: none; }
 .catalogue__hero--compact { padding: 56px 0 60px; }
 .catalogue__results { padding-top: 28px; }
 .catalogue__body { transition: opacity .25s ease; }
-.catalogue__results.is-loading .catalogue__body { opacity: .45; pointer-events: none; }
+/* While filters apply, dim only the products, never the filter controls or the open drawer. */
+.catalogue__results.is-loading .catalogue__body > :not(.facets) { opacity: .45; pointer-events: none; transition: opacity .25s ease; }
 .catalogue__results > .facets__search { margin-bottom: 14px; }
 @media (min-width: 990px) {
   /* search box and result summary share the first row */
@@ -511,7 +512,7 @@ main:focus { outline: none; }
   .catalogue__body, .catalogue__body > .facets { display: contents; }
   .catalogue__body > *, .catalogue__body > .facets > * { grid-column: 1 / -1; }
   .catalogue__body > .facets > .facets__top { grid-column: 2; grid-row: 1; }
-  .catalogue__results.is-loading .catalogue__body > * { opacity: .45; transition: opacity .25s ease; }
+  .catalogue__results.is-loading .catalogue__body > :not(.facets) { opacity: .45; transition: opacity .25s ease; }
 }
 /* thin gold progress bar under the search field while live results load */
 .facets__search-progress {
@@ -1851,3 +1852,14 @@ html.consent-on .chat-float { opacity: 0; pointer-events: none; }
 .search-live__bar { min-height: 44px; }
 @media (max-width: 989px) { .search-live__bar { padding: 4px 0; } }
 .catalogue__body, [data-results] { overflow-anchor: none; }
+
+/* ---------- Filters apply instantly: small spinner while results load ---------- */
+.facets.no-anim .facets__drawer, .facets.no-anim::after { transition: none !important; }
+.facet__summary { position: relative; }
+.facets.is-applying .facet[open] > .facet__summary::after {
+  content: ""; width: 14px; height: 14px; margin-left: 4px; border-radius: 50%;
+  border: 2px solid var(--c-gold); border-right-color: transparent; animation: spin .7s linear infinite;
+}
+.facets.is-applying .facets__drawer-foot .button { opacity: .7; }
+.facet__option { cursor: pointer; }
+.facet__option input:disabled + .facet__check { opacity: .4; }
