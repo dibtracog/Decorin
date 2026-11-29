@@ -19,7 +19,10 @@
   document.addEventListener('decorin:cart-updated', () => fixTexts(document.querySelector('[data-cart-section]')));
 
   /* ---------- Header: solid background once the page scrolls ---------- */
-  const onScroll = () => document.body.classList.toggle('header-scrolled', window.scrollY > 24);
+  const onScroll = () => {
+    document.body.classList.toggle('header-scrolled', window.scrollY > 24);
+    document.documentElement.classList.toggle('chat-compact', window.scrollY > 240); // chat pill shrinks to its icon
+  };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
@@ -1613,11 +1616,18 @@
 
   const wishMoney = (cents) => '\u20b9' + (Number(cents) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-  const wishCardHtml = (item, page) => {
+  // Same decor illustrations as the catalogue for pieces without a photo, cycling by position.
+  const wishPlaceholder = (index, page) => {
+    const tpl = page.querySelector('template[data-wish-placeholders]');
+    const arts = tpl ? tpl.content.children : [];
+    if (!arts.length) return '<span class="product-card__placeholder wishlist__ph" aria-hidden="true">\u2726</span>';
+    return arts[(Number(index) || 0) % arts.length].outerHTML;
+  };
+  const wishCardHtml = (item, page, index) => {
     const t = page.dataset;
     const media = item.image
       ? '<img class="product-card__img skeleton-img" loading="lazy" decoding="async" src="' + escHtml(item.image) + '" alt="' + escHtml(item.title) + '">'
-      : '<span class="product-card__placeholder wishlist__ph" aria-hidden="true">\u2726</span>';
+      : wishPlaceholder(index, page);
     return '<div class="product-card" data-fly-scope>'
       + '<div class="product-card__media" data-fly-media>'
       + '<a class="product-card__media-link" href="' + escHtml(item.url) + '" tabindex="-1" aria-hidden="true">' + media + '</a>'
@@ -1701,7 +1711,7 @@
     if (!list.length) { showWishEmpty(page); return; }
     page.querySelector('[data-wishlist-empty]').hidden = true;
     grid.hidden = false;
-    grid.innerHTML = list.map((item, i) => '<li class="wishlist__item" style="--i:' + i + '" data-wish-handle="' + escHtml(item.handle) + '">' + wishCardHtml(item, page) + '</li>').join('');
+    grid.innerHTML = list.map((item, i) => '<li class="wishlist__item" style="--i:' + i + '" data-wish-handle="' + escHtml(item.handle) + '">' + wishCardHtml(item, page, i) + '</li>').join('');
     updateWishLead(page, list.length);
     markImages(grid);
     // Refresh price + availability from the store, add the quick-add button.
@@ -1779,7 +1789,7 @@
         });
         grid.setAttribute('aria-busy', 'false');
         if (!items.length) { showWishEmpty(page); return; }
-        grid.innerHTML = items.map((item, i) => '<li class="wishlist__item" style="--i:' + i + '" data-wish-handle="' + escHtml(item.handle) + '">' + wishCardHtml(item, page) + '</li>').join('');
+        grid.innerHTML = items.map((item, i) => '<li class="wishlist__item" style="--i:' + i + '" data-wish-handle="' + escHtml(item.handle) + '">' + wishCardHtml(item, page, i) + '</li>').join('');
         items.forEach((item) => {
           const li = grid.querySelector('[data-wish-handle="' + (window.CSS && CSS.escape ? CSS.escape(item.handle) : item.handle) + '"]');
           const slot = li && li.querySelector('[data-wish-slot]');

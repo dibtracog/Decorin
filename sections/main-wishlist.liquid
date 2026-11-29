@@ -12,6 +12,7 @@
   data-text-count="{{ 'wishlist.count' | t }}" data-add-url="{{ routes.cart_add_url }}"
   data-shop-url="{{ shop.url }}" data-text-share="{{ 'wishlist.share_text' | t }}"
   data-text-shared-title="{{ 'wishlist.shared_title' | t }}" data-text-shared-lead="{{ 'wishlist.shared_lead' | t }}" data-text-saved-all="{{ 'wishlist.saved_all' | t }}">
+  <template data-wish-placeholders>{%- for i in (1..4) -%}{%- render 'placeholder-decor', index: i, class: 'product-card__placeholder' -%}{%- endfor -%}</template>
   <header class="wishlist__hero">
     <p class="eyebrow">{{ section.settings.eyebrow }}</p>
     <h1 class="wishlist__title">{{ section.settings.heading }}</h1>
