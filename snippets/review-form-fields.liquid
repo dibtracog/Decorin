@@ -45,7 +45,10 @@
 <div class="review-form__foot">
   <p class="review-form__note" data-review-note></p>
   <div class="review-form__submit">
-    <button type="submit" class="button button--dark" data-review-submit aria-disabled="true">{{ 'reviews.submit' | t }}</button>
+    <div class="review-form__buttons">
+      <button type="button" class="button button--secondary review-form__cancel" data-review-cancel>{{ 'reviews.cancel' | t }}</button>
+      <button type="submit" class="button button--dark" data-review-submit aria-disabled="true">{{ 'reviews.submit' | t }}</button>
+    </div>
     <p class="review-form__todo" data-review-todo aria-live="polite"></p>
   </div>
 </div>

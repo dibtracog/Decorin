@@ -682,7 +682,7 @@
         const c = s.list.filter((r) => r.rating === n).length;
         return `<li class="reviews__bar"><span class="reviews__bar-label">${n}\u2605</span><span class="reviews__bar-track"><span style="width:${Math.round((c / s.count) * 100)}%"></span></span><span class="reviews__bar-num">${c}</span></li>`;
       }).join('');
-      summary.innerHTML = `<p class="reviews__avg">${s.avg}<span>/5</span></p>${starsHtml(s.percent, text('textStars', '{n} out of 5 stars').replace('{n}', s.avg), 'lg')}<p class="reviews__based">${esc(plural(text('textBased', 'Based on {n} review|Based on {n} reviews'), s.count))}</p><ul class="reviews__bars" role="list">${bars}</ul>`;
+      summary.innerHTML = `<div class="reviews__score"><p class="reviews__avg" aria-hidden="true">${Number(s.avg).toFixed(1)}</p><div class="reviews__score-meta">${starsHtml(s.percent, text('textStars', '{n} out of 5 stars').replace('{n}', s.avg), 'lg')}<p class="reviews__based">${esc(plural(text('textBased', 'Based on {n} review|Based on {n} reviews'), s.count))}</p></div></div><ul class="reviews__bars" role="list">${bars}</ul>`;
     } else {
       summary.innerHTML = `<p class="reviews__avg reviews__avg--empty">${esc(text('textNoReviews', 'No reviews yet'))}</p>${starsHtml(0, '', 'lg')}<p class="reviews__based">${esc(text('textNoReviewsText', ''))}</p>`;
     }
@@ -733,6 +733,14 @@
         panel.classList.remove('is-entering'); void panel.offsetWidth; panel.classList.add('is-entering');
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
+    });
+    // Cancel: close the form (what was typed is kept) and return to the "Write a review" button.
+    const cancelBtn = root.querySelector('[data-review-cancel]');
+    if (cancelBtn) cancelBtn.addEventListener('click', () => {
+      panel.hidden = true;
+      openBtn.setAttribute('aria-expanded', 'false');
+      openBtn.focus({ preventScroll: true });
+      openBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
     const hints = text('textHints', 'Poor|Fair|Good|Very good|Loved it').split('|');
