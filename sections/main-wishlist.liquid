@@ -3,7 +3,6 @@
   (localStorage), so theme.js fills [data-wishlist-grid] and refreshes prices from /products/<handle>.js.
   Used by templates/page.wishlist.json (the "Wishlist" page in Online Store > Pages).
 {%- endcomment -%}
-{{ 'section-main-wishlist.css' | asset_url | stylesheet_tag }}
 <section class="wishlist page-width" data-wishlist-page
   data-text-adding="{{ 'products.adding' | t }}" data-text-added="{{ 'products.added_short' | t }}"
   data-text-error="{{ 'products.add_error' | t }}" data-text-view="{{ 'products.view_cart' | t }}"

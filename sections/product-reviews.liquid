@@ -11,7 +11,6 @@
   - Approved reviews are read from the blog post itself
     (sections/review-data.liquid) and drawn here by assets/theme.js.
 {%- endcomment -%}
-{{ 'section-product-reviews.css' | asset_url | stylesheet_tag }}
 {%- assign path = settings.reviews_article | default: 'reviews/product-reviews' | strip -%}
 <section class="reviews page-width" id="reviews" data-reviews
   data-handle="{{ product.handle | escape }}"

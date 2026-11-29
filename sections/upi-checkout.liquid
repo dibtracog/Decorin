@@ -5,8 +5,6 @@
   Breakdown (all in paise): product cost = cart total − handling fee, so
   product cost + shipping (FREE) + handling always equals the cart total.
 {%- endcomment -%}
-{{ 'section-upi-checkout.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'section-upi-checkout.js' | asset_url }}" defer></script>
 {%- liquid
   assign vpa = section.settings.upi_id | strip
   assign payee = section.settings.payee_name | default: settings.brand_name | default: shop.name

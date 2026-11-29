@@ -1,4 +1,3 @@
-{{ 'section-hero.css' | asset_url | stylesheet_tag }}
 <section class="hero{% if section.settings.image %} hero--has-image{% endif %}" id="Hero-{{ section.id }}">
   {%- if section.settings.image -%}
     <div class="hero__media" aria-hidden="true">

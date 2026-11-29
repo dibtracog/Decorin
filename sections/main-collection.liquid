@@ -1,5 +1,3 @@
-{{ 'section-catalogue.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'section-catalogue.js' | asset_url }}" defer></script>
 {%- liquid
   if collection.handle == 'all' and section.settings.all_heading != blank
     assign heading = section.settings.all_heading

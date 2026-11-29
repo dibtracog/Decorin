@@ -3,8 +3,6 @@
   Uses Shopify's own contact form, so every entry arrives as an email to the store's contact address
   (Settings → General → Store contact email). No app or extra setup needed.
 {%- endcomment -%}
-{{ 'section-interest-form.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'section-interest-form.js' | asset_url }}" defer></script>
 {%- liquid
   assign city = settings.area_city | default: 'Jaipur'
   assign area_state = settings.area_state | default: 'Rajasthan'

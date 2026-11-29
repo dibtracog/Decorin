@@ -3,7 +3,6 @@
   Also outputs FAQPage structured data so Google can show the answers in search results.
   Used by templates/page.faq.json (the "FAQ" page in Online Store > Pages).
 {%- endcomment -%}
-{{ 'section-faq-page.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign city = settings.area_city | default: 'Jaipur'
   assign chat_digits = settings.chat_number | remove: ' ' | remove: '+' | remove: '-' | remove: '(' | remove: ')'
