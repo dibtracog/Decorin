@@ -1033,6 +1033,7 @@ input[type="number"] { max-width: 120px; }
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
 }
 .reviews__score .reviews__avg > span { display: block; }
+.reviews__score .reviews__avg.is-measured { padding-bottom: 0; } /* measured by theme.js instead */
 /* Where supported, trim the font's built-in space above/below so the tile centres the digits themselves. */
 @supports (text-box: trim-both cap alphabetic) {
   .reviews__score .reviews__avg { padding-bottom: 0; }

@@ -582,6 +582,30 @@
 
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.83 6.08 6.67.78-4.93 4.56 1.32 6.58L12 17.3l-5.89 3.3 1.32-6.58L2.5 9.46l6.67-.78L12 2.6z"/></svg>';
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Centre the score digits in their tile exactly. Browsers with "text-box" trimming do this in CSS;
+  // others (e.g. Firefox) measure the real glyphs, since font files place digits differently.
+  const centerDigits = (el) => {
+    if (!el || (window.CSS && CSS.supports && CSS.supports('text-box: trim-both cap alphabetic'))) return;
+    const measure = () => {
+      const cs = getComputedStyle(el);
+      const ctx = document.createElement('canvas').getContext('2d');
+      if (!ctx) return;
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      // Lining digits are cap height and sit on the baseline, so measure a capital letter
+      // (canvas ignores font-variant-numeric and would measure the font's default digits).
+      const m = ctx.measureText('H');
+      if (!m.fontBoundingBoxAscent && !m.actualBoundingBoxAscent) return;
+      const size = parseFloat(cs.fontSize);
+      const lineH = parseFloat(cs.lineHeight) || size;
+      const fA = m.fontBoundingBoxAscent || size * 0.8;
+      const fD = m.fontBoundingBoxDescent || size * 0.2;
+      const baseline = (lineH - (fA + fD)) / 2 + fA; // baseline position inside the line box
+      const inkMid = baseline - m.actualBoundingBoxAscent / 2;
+      el.style.transform = `translateY(${(lineH / 2 - inkMid).toFixed(2)}px)`;
+      el.closest('.reviews__avg').classList.add('is-measured');
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure); else measure();
+  };
   const starsHtml = (percent, label, size) => `<span class="stars stars--${size}" role="img" aria-label="${esc(label)}"><span class="stars__base">${STAR.repeat(5)}</span><span class="stars__fill" style="width:${Math.max(0, Math.min(100, percent))}%">${STAR.repeat(5)}</span></span>`;
   const plural = (pair, n) => { const [one, other] = String(pair).split('|'); return (n === 1 ? one : (other || one)).replace('{n}', n); };
   const TAG_RE = /^\s*\[\[([^|\]]+)\|([1-5])(?:\|([^\]]*))?\]\]\s*/;
@@ -683,6 +707,7 @@
         return `<li class="reviews__bar"><span class="reviews__bar-label">${n}\u2605</span><span class="reviews__bar-track"><span style="width:${Math.round((c / s.count) * 100)}%"></span></span><span class="reviews__bar-num">${c}</span></li>`;
       }).join('');
       summary.innerHTML = `<div class="reviews__score"><p class="reviews__avg" aria-hidden="true"><span>${Number(s.avg).toFixed(1)}</span></p><div class="reviews__score-meta">${starsHtml(s.percent, text('textStars', '{n} out of 5 stars').replace('{n}', s.avg), 'lg')}<p class="reviews__based">${esc(plural(text('textBased', 'Based on {n} review|Based on {n} reviews'), s.count))}</p></div></div><ul class="reviews__bars" role="list">${bars}</ul>`;
+      centerDigits(summary.querySelector('.reviews__avg > span'));
     } else {
       summary.innerHTML = `<p class="reviews__avg reviews__avg--empty">${esc(text('textNoReviews', 'No reviews yet'))}</p>${starsHtml(0, '', 'lg')}<p class="reviews__based">${esc(text('textNoReviewsText', ''))}</p>`;
     }
