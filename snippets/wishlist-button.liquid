@@ -1,0 +1,16 @@
+{%- comment -%}
+  Heart toggle for the wishlist (saved in the shopper's browser by theme.js).
+  Params: product, style ('card' | 'product').
+{%- endcomment -%}
+<button type="button" class="wish-btn wish-btn--{{ style | default: 'card' }}" data-wishlist-toggle aria-pressed="false"
+  data-handle="{{ product.handle }}"
+  data-title="{{ product.title | escape }}"
+  data-url="{{ product.url }}"
+  data-price="{% if product.price_varies %}{{ 'products.from' | t }} {% endif %}{{ product.price | money | escape }}"
+  data-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 600 }}{% endif %}"
+  data-text-add="{{ 'products.wishlist_add' | t }}" data-text-remove="{{ 'products.wishlist_remove' | t }}"
+  data-text-added="{{ 'products.wishlist_added' | t }}" data-text-removed="{{ 'products.wishlist_removed' | t }}"
+  aria-label="{{ 'products.wishlist_add' | t }}: {{ product.title | escape }}">
+  <svg class="wish-btn__heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5s-7.5-4.4-9.4-9.3C1.4 8.1 3.2 4.5 6.7 4.1c2.1-.2 3.9.9 5.3 2.8 1.4-1.9 3.2-3 5.3-2.8 3.5.4 5.3 4 4.1 7.1-1.9 4.9-9.4 9.3-9.4 9.3z"/></svg>
+  {%- if style == 'product' -%}<span class="wish-btn__label" data-wish-label>{{ 'products.wishlist_add' | t }}</span>{%- endif -%}
+</button>

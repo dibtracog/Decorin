@@ -27,7 +27,9 @@
     "404_home": "Back to home",
     "404_faq": "FAQ",
     "404_contact": "Contact us",
-    "404_about": "About us"
+    "404_about": "About us",
+    "wishlist": "Wishlist",
+    "loading": "Loading…"
   },
   "countdown": {
     "days": "Days",
@@ -52,7 +54,19 @@
     "added": "Added to cart",
     "add_error": "Couldn't add this to your cart. Please try again.",
     "view_cart": "View cart",
-    "added_toast": "added to your cart"
+    "added_toast": "added to your cart",
+    "quick_add": "Add to cart",
+    "quick_add_short": "Add",
+    "wishlist_add": "Save to wishlist",
+    "wishlist_remove": "Remove from wishlist",
+    "wishlist_added": "Saved to your wishlist",
+    "wishlist_removed": "Removed from your wishlist",
+    "zoom": "Open image {{ index }} of {{ count }} in full screen",
+    "gallery_prev": "Previous image",
+    "gallery_next": "Next image",
+    "gallery_close": "Close gallery",
+    "added_short": "Added",
+    "choose_options": "Choose options"
   },
   "collections": {
     "empty": "New pieces are arriving soon.",
@@ -91,7 +105,9 @@
     "error": "Couldn't update your cart. Please try again.",
     "free": "Free",
     "no_returns": "All sales are final: no returns, exchanges or cancellations once your payment is confirmed.",
-    "return_policy": "Return policy"
+    "return_policy": "Return policy",
+    "checkout_loading": "Taking you to checkout…",
+    "view_full": "View full cart"
   },
   "search": {
     "results_count": {
@@ -209,7 +225,8 @@
     "check_no": "Sorry, we don't deliver to {{ pincode }} yet. We're only in {{ city }} for now.",
     "check_invalid": "Enter a 6-digit pincode.",
     "check_needed": "Enter your {{ city }} pincode above to continue to checkout.",
-    "footer": "Currently delivering in {{ city }}, {{ state }} only."
+    "footer": "Currently delivering in {{ city }}, {{ state }} only.",
+    "drawer_placeholder": "Delivery pincode ({{ city }} only)"
   },
   "interest": {
     "eyebrow": "Coming to your city",
@@ -246,7 +263,8 @@
     "phone": "Phone (optional)",
     "message": "Message",
     "send": "Send message",
-    "success": "Thanks! We've got your message and will reply soon."
+    "success": "Thanks! We've got your message and will reply soon.",
+    "sending": "Sending…"
   },
   "about": {
     "shop": "Shop the collection",
@@ -257,5 +275,11 @@
     "topics": "FAQ topics",
     "whatsapp": "Chat on WhatsApp",
     "contact": "Contact us"
+  },
+  "wishlist": {
+    "count": "{n} saved piece|{n} saved pieces",
+    "empty_title": "Your wishlist is empty",
+    "empty_text": "Tap the heart on any piece you love and it will wait for you here.",
+    "no_js": "Please turn on JavaScript to see your wishlist."
   }
 }
