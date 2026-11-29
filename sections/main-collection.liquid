@@ -30,6 +30,7 @@
       {% render 'facets', results: collection, section_id: section.id, action_url: collection.url, count: collection.products_count %}
 
       {%- if collection.products.size > 0 -%}
+        <h2 class="visually-hidden">{{ 'collections.products_heading' | t }}</h2>
         <ul class="product-grid" role="list">
           {%- comment -%} Buyable pieces first, "Coming soon" ones after (keeps the chosen sort inside each group). {%- endcomment -%}
           {%- for product in collection.products -%}

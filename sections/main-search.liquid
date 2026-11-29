@@ -20,6 +20,7 @@
       {% render 'facets', results: search, section_id: section.id, action_url: routes.search_url, count: search.results_count, terms: search.terms %}
 
       {%- if search.performed and search.results_count > 0 -%}
+        <h2 class="visually-hidden">{{ 'collections.products_heading' | t }}</h2>
         <ul class="product-grid" role="list">
           {%- comment -%} Buyable products first, then "Coming soon" products, then pages/articles. {%- endcomment -%}
           {%- for item in search.results -%}

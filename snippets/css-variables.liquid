@@ -18,6 +18,7 @@
     --c-gold: {{ settings.color_gold }};
     --c-gold-light: {{ settings.color_gold | color_lighten: 18 }};
     --c-gold-dark: {{ settings.color_gold | color_darken: 18 }};
+    --c-gold-text: {{ settings.color_gold | color_darken: 28 }}; /* gold for small text on light backgrounds (readable contrast) */
     --c-ivory: {{ settings.color_ivory }};
     --c-text: {{ settings.color_text }};
     --font-heading: {{ heading_font.family }}, {{ heading_font.fallback_families }};

@@ -86,7 +86,8 @@
     "product_count": {
       "one": "{{ count }} piece",
       "other": "{{ count }} pieces"
-    }
+    },
+    "products_heading": "Products"
   },
   "sections": {
     "featured_collection": {

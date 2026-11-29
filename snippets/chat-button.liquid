@@ -12,7 +12,7 @@
     assign encoded = message | url_encode
     assign href = 'https://wa.me/' | append: digits | append: '?text=' | append: encoded
   -%}
-  <a class="chat-float" href="{{ href }}" target="_blank" rel="noopener" data-chat-float aria-label="{{ settings.chat_label | escape }} ({{ 'general.opens_whatsapp' | t }})">
+  <a class="chat-float" href="{{ href }}" target="_blank" rel="noopener" data-chat-float>
     <span class="chat-float__mark" aria-hidden="true">
       <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
         <path d="M16 4.5c-6.6 0-11.5 4.5-11.5 10.2 0 3.1 1.5 5.9 3.9 7.8l-.9 4.4c-.1.5.4.9.9.6l4.6-2.4c1 .2 2 .3 3 .3 6.6 0 11.5-4.5 11.5-10.2S22.6 4.5 16 4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
@@ -22,6 +22,7 @@
     <span class="chat-float__text">
       <span class="chat-float__label">{{ settings.chat_label }}</span>
       {%- if settings.chat_subtext != blank -%}<span class="chat-float__sub">{{ settings.chat_subtext }}</span>{%- endif -%}
+      <span class="visually-hidden">({{ 'general.opens_whatsapp' | t }})</span>
     </span>
   </a>
 {%- endif -%}
