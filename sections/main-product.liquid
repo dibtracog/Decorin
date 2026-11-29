@@ -1,3 +1,5 @@
+{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'section-main-product.js' | asset_url }}" defer></script>
 <section class="product page-width" data-fly-scope>
   <nav class="breadcrumbs" aria-label="{{ 'general.breadcrumbs' | t }}">
     <a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a>
@@ -21,7 +23,7 @@
               assign media_priority = 'auto'
             endif
           -%}
-          <div class="product__media-item" data-fly-media data-gallery-item>
+          <div class="product__media-item" data-fly-media data-gallery-item style="--lqip: url('{{ media | image_url: width: 24 }}')">
             <button type="button" class="product__zoom" data-gallery-open="{{ forloop.index0 }}"
               data-zoom-src="{{ media | image_url: width: 2000 }}" data-zoom-alt="{{ media_alt | escape }}"
               aria-label="{{ 'products.zoom' | t: index: forloop.index, count: product.media.size }}">

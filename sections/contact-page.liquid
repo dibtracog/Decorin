@@ -2,6 +2,7 @@
   Contact page: WhatsApp + email cards (blocks), hours/delivery notes and Shopify's contact form.
   Used by templates/page.contact.json (the "Contact" page in Online Store > Pages).
 {%- endcomment -%}
+{{ 'section-contact-page.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign city = settings.area_city | default: 'Jaipur'
   assign area_state = settings.area_state | default: 'Rajasthan'

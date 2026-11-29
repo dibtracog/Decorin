@@ -20,6 +20,27 @@
     {%- render 'css-variables' -%}
     {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
     <script src="{{ 'theme.js' | asset_url }}" defer></script>
+    {%- comment -%}
+      Instant page loads (Chrome, Edge, Android): when a pointer rests on a link (or a finger starts a tap),
+      the browser fetches that page early so it opens almost instantly. Never for cart, checkout or account
+      links, which change things on the server. Other browsers use a small fallback in theme.js.
+    {%- endcomment -%}
+    <script type="speculationrules">
+      {
+        "prefetch": [
+          {
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": ["/cart", "/cart/*", "/checkout*", "/checkouts/*", "/account*", "/apps/*", "/services/*", "/password*", "/policies/*", "/*/cart*", "/*/checkout*"] } },
+                { "not": { "selector_matches": "[data-no-prefetch], [data-no-prefetch] a, [target=_blank], [download], [rel~=nofollow]" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
 
     {{ content_for_header }}
   </head>
@@ -43,5 +64,9 @@
     {%- render 'consent-banner' -%}
     {%- render 'chat-button' -%}
     <div class="nav-progress" aria-hidden="true" data-nav-progress></div>
+    <div class="net-status" role="status" aria-live="polite" data-net-status hidden
+      data-text-offline="{{ 'general.offline' | t }}" data-text-wait="{{ 'general.offline_wait' | t }}" data-text-online="{{ 'general.back_online' | t }}">
+      <span class="net-status__dot" aria-hidden="true"></span><span data-net-text></span>
+    </div>
   </body>
 </html>

@@ -29,7 +29,14 @@
     "404_contact": "Contact us",
     "404_about": "About us",
     "wishlist": "Wishlist",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "load_more": "Show more pieces",
+    "loading_more": "Loading more pieces…",
+    "loaded_more": "{{ count }} more pieces added",
+    "seen_all": "You’ve seen all {{ count }} pieces",
+    "offline": "You’re offline. We’ll pick up where you left off once you’re back.",
+    "offline_wait": "You’re offline. We’ll open that page as soon as you’re back online.",
+    "back_online": "You’re back online."
   },
   "countdown": {
     "days": "Days",

@@ -2,6 +2,7 @@
   About us page: story intro, founder cards (blocks), a "Built at BITS Pilani" panel and a closing call to action.
   Used by templates/page.about.json (the "About us" page in Online Store > Pages).
 {%- endcomment -%}
+{{ 'section-about-page.css' | asset_url | stylesheet_tag }}
 <section class="about page-width" id="AboutPage-{{ section.id }}">
   <header class="about__hero">
     <p class="eyebrow">{{ section.settings.eyebrow }}</p>

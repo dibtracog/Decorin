@@ -115,443 +115,6 @@
     update();
   };
 
-  /* ---------- Catalogue facets: filters, sort, drawer ---------- */
-  const desktop = window.matchMedia('(min-width: 990px)');
-
-  const setLoading = (on) => {
-    const root = document.querySelector('[data-results-root]');
-    root && root.classList.toggle('is-loading', on);
-  };
-
-  // Replace the results area (filters, grid, pagination) with freshly rendered HTML
-  const swapResults = (html, url) => {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const fresh = doc.querySelector('[data-results]');
-    const results = document.querySelector('[data-results]');
-    if (!fresh || !results) throw new Error('missing results');
-    results.innerHTML = fresh.innerHTML;
-    results.dataset.results = fresh.dataset.results;
-    const freshTitle = doc.querySelector('[data-results-title]');
-    const title = document.querySelector('[data-results-title]');
-    if (freshTitle && title) title.textContent = freshTitle.textContent.trim();
-    const intro = document.querySelector('.catalogue__intro');
-    if (intro) {
-      const freshIntro = doc.querySelector('.catalogue__intro');
-      intro.hidden = !freshIntro;
-      if (freshIntro) intro.innerHTML = freshIntro.innerHTML;
-    }
-    history.replaceState({}, '', url);
-    initFacets(results);
-  };
-
-  const initFacets = (root = document) => {
-    root.querySelectorAll('[data-facets]').forEach((facets) => {
-      if (facets.dataset.ready) return;
-      facets.dataset.ready = 'true';
-      const sectionId = facets.dataset.sectionId;
-      const form = facets.querySelector('[data-facets-form]');
-      const drawer = facets.querySelector('[data-facets-drawer]');
-      const openBtn = facets.querySelector('[data-facets-open]');
-      const closeBtn = facets.querySelector('[data-facets-close]');
-
-      const openDrawer = () => {
-        facets.classList.add('is-open'); document.body.classList.add('facets-open');
-        openBtn && openBtn.setAttribute('aria-expanded', 'true');
-        facets.querySelectorAll('[data-facet].is-active').forEach((d) => { d.open = true; });
-        closeBtn && closeBtn.focus();
-      };
-      const closeDrawer = () => {
-        facets.classList.remove('is-open'); document.body.classList.remove('facets-open');
-        openBtn && openBtn.setAttribute('aria-expanded', 'false');
-      };
-      openBtn && openBtn.addEventListener('click', openDrawer);
-      closeBtn && closeBtn.addEventListener('click', closeDrawer);
-      facets.addEventListener('click', (e) => { if (e.target === facets) closeDrawer(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeDropdowns(); } });
-
-      // Desktop: only one dropdown open at a time, close on outside click
-      const details = Array.from(facets.querySelectorAll('[data-facet]'));
-      const closeDropdowns = (except) => { if (desktop.matches) details.forEach((d) => { if (d !== except) d.open = false; }); };
-      details.forEach((d) => d.addEventListener('toggle', () => { if (d.open) closeDropdowns(d); }));
-      document.addEventListener('click', (e) => { if (desktop.matches && !e.target.closest('[data-facet]')) closeDropdowns(); });
-
-      // Apply instantly on every screen size: ticking a box re-renders the results without a reload.
-      // On phones the drawer stays open while the results update behind it.
-      let timer;
-      let lastApplied = urlFromForm(form);
-      const apply = (delay) => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          const url = urlFromForm(form);
-          if (url === lastApplied) return;
-          lastApplied = url;
-          render(url);
-        }, delay);
-      };
-      form.addEventListener('input', (e) => { apply(e.target.type === 'number' ? 800 : 0); });
-      // Price boxes: also apply the moment the visitor leaves the box (no Enter needed).
-      form.addEventListener('change', (e) => { if (e.target.type === 'number') apply(0); });
-      form.addEventListener('submit', (e) => { e.preventDefault(); closeDrawer(); apply(0); });
-      // Closing a dropdown applies anything still waiting (e.g. a half-typed price).
-      details.forEach((d) => d.addEventListener('toggle', () => { if (!d.open) apply(0); }));
-      facets.querySelectorAll('[data-facets-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); render(a.href); }));
-
-      function urlFromForm(f) {
-        const params = new URLSearchParams();
-        new FormData(f).forEach((v, k) => { if (v !== '') params.append(k, v); });
-        return `${f.getAttribute('action').split('?')[0]}?${params.toString()}`;
-      }
-
-      async function render(url) {
-        const results = facets.closest('[data-results]');
-        const sectionId = results ? results.dataset.results : facets.dataset.sectionId;
-        const token = (facets._renderToken = (facets._renderToken || 0) + 1);
-        setLoading(true);
-        facets.classList.add('is-applying');
-        try {
-          const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}section_id=${encodeURIComponent(sectionId)}`);
-          if (!res.ok) throw new Error(res.status);
-          const html = await res.text();
-          if (token !== facets._renderToken || !facets.isConnected) return; // a newer change is on its way
-          // Read what's open *now* (the visitor may have clicked away while results loaded).
-          const openNow = details.map((d) => d.open);
-          const drawerOpen = facets.classList.contains('is-open');
-          const body = facets.querySelector('.facets__body');
-          const bodyScroll = body ? body.scrollTop : 0;
-          swapResults(html, url);
-          const fresh = document.querySelector('[data-results] [data-facets]');
-          if (!fresh) return;
-          const freshDetails = Array.from(fresh.querySelectorAll('[data-facet]'));
-          openNow.forEach((open, i) => { if (open && freshDetails[i]) freshDetails[i].open = true; });
-          if (drawerOpen && !desktop.matches) {
-            fresh.classList.add('is-open', 'no-anim');
-            document.body.classList.add('facets-open');
-            const freshBody = fresh.querySelector('.facets__body');
-            if (freshBody) freshBody.scrollTop = bodyScroll;
-            const freshOpen = fresh.querySelector('[data-facets-open]');
-            if (freshOpen) freshOpen.setAttribute('aria-expanded', 'true');
-            requestAnimationFrame(() => requestAnimationFrame(() => fresh.classList.remove('no-anim')));
-          } else {
-            document.body.classList.remove('facets-open');
-          }
-        } catch (err) {
-          window.location.href = url; // fall back to a normal page load
-        } finally {
-          if (token === facets._renderToken) { setLoading(false); facets.classList.remove('is-applying'); }
-        }
-      }
-    });
-  };
-  initFacets();
-  document.addEventListener('shopify:section:load', () => initFacets());
-
-  /* ---------- Live search: instant, predictable filtering of the catalogue ----------
-     The whole catalogue is loaded once (section "search-index") and filtered in the
-     browser. Every word typed must match the start of a word in the product's title,
-     type or tags, so each extra letter can only narrow the results, never reshuffle
-     them. A trailing "s" is ignored (vases \u2192 vase). Order stays in catalogue order,
-     with title matches first. */
-  const normalizeText = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const stem = (t) => (t.length > 3 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t);
-  const queryTokens = (q) => normalizeText(q).split(' ').filter(Boolean).map(stem);
-  const matchesAll = (words, tokens) => tokens.every((t) => words.some((w) => w.startsWith(t)));
-
-  const initSearch = () => {
-    const form = document.querySelector('[data-facets-search]');
-    if (!form || form.dataset.ready) return;
-    form.dataset.ready = 'true';
-    const input = form.querySelector('[data-search-input]');
-    const clear = form.querySelector('[data-search-clear]');
-    const catalogue = form.dataset.catalogueUrl;
-    const results = document.querySelector('[data-results]');
-    const titleEl = document.querySelector('[data-results-title]');
-    const introEl = document.querySelector('.catalogue__intro');
-    const onSearchPage = window.location.pathname.startsWith(form.getAttribute('action'));
-    if (!results) return; // plain form fallback (normal submit)
-
-    // Snapshot of the page as it loaded, so clearing the search restores it instantly
-    const original = {
-      html: results.innerHTML,
-      title: titleEl ? titleEl.textContent : '',
-      introHidden: introEl ? introEl.hidden : true,
-    };
-    const basePath = onSearchPage ? catalogue : window.location.pathname;
-    const fill = (text, values) => String(text || '').replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
-    const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    // Build the search index. Preferred source: the theme's search-index section (same cards as
-    // the catalogue). Fallback: Shopify's public products.json feed, rendered with a simple card.
-    const toItem = (el, i) => ({
-      el, i,
-      words: normalizeText(el.dataset.search || '').split(' '),
-      titleWords: normalizeText(el.dataset.searchTitle || '').split(' '),
-      available: el.dataset.available === 'false' ? 0 : 1,
-    });
-    const fromSection = async () => {
-      const res = await fetch(`${catalogue}?section_id=search-index`, { headers: { Accept: 'text/html' } });
-      if (!res.ok) throw new Error(`search-index section: HTTP ${res.status}`);
-      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-      const items = Array.from(doc.querySelectorAll('[data-search-item]')).map(toItem);
-      if (!items.length) throw new Error('search-index section: no products in response');
-      return items;
-    };
-    const money = (value) => `\u20b9${Number(value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    const fromJson = async () => {
-      const res = await fetch(`${catalogue}/products.json?limit=250`, { headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(`products.json: HTTP ${res.status}`);
-      const { products = [] } = await res.json();
-      if (!products.length) throw new Error('products.json: no products');
-      return products.map((p, i) => {
-        const v = (p.variants && p.variants[0]) || {};
-        const img = p.images && p.images[0];
-        const tags = Array.isArray(p.tags) ? p.tags.join(' ') : (p.tags || '');
-        const li = document.createElement('li');
-        li.dataset.searchTitle = (p.title || '').toLowerCase();
-        li.dataset.available = String((p.variants || []).some((x) => x.available !== false));
-        li.dataset.search = `${p.title || ''} ${p.product_type || ''} ${tags}`.toLowerCase();
-        const compare = v.compare_at_price && Number(v.compare_at_price) > Number(v.price);
-        li.innerHTML = `
-          <div class="product-card"><a class="product-card__link" href="/products/${encodeURIComponent(p.handle)}">
-            <div class="product-card__media">${img ? `<img class="product-card__img" loading="lazy" src="${img.src}${img.src.includes('?') ? '&' : '?'}width=600" alt="${escapeHtml(p.title || '')}">` : ''}</div>
-            <div class="product-card__info">
-              <h3 class="product-card__title">${escapeHtml(p.title || '')}</h3>
-              <p class="product-card__price">${v.price ? money(v.price) : ''}${compare ? ` <s class="product-card__compare">${money(v.compare_at_price)}</s>` : ''}</p>
-            </div>
-          </a></div>`;
-        return toItem(li, i);
-      });
-    };
-
-    let indexPromise = null;
-    const loadIndex = () => {
-      if (!indexPromise) {
-        form.classList.add('is-searching');
-        indexPromise = fromSection()
-          .catch((err) => { console.warn('[DecorIn search] falling back to products.json:', err.message); return fromJson(); })
-          .finally(() => form.classList.remove('is-searching'));
-        indexPromise.catch((err) => { console.error('[DecorIn search] could not load catalogue:', err.message); indexPromise = null; });
-      }
-      return indexPromise;
-    };
-
-    // Keep the search box anchored while results swap: the page never shrinks under the visitor mid-search,
-    // and if the box would move, the scroll position follows it.
-    const gridOffset = () => {
-      const first = results.querySelector('.product-grid, .catalogue__empty');
-      return first ? first.getBoundingClientRect().top - input.getBoundingClientRect().bottom : null;
-    };
-    const anchored = (swap) => {
-      if (results._origOffset == null && !form.hasAttribute('data-has-results')) results._origOffset = gridOffset();
-      const before = input.getBoundingClientRect().top;
-      results.style.minHeight = Math.max(results.offsetHeight, Math.round(window.innerHeight * 0.75)) + 'px';
-      swap();
-      // The results bar is a different height from the filter bar it replaces; pad it so the
-      // product grid starts exactly where it did, instead of jumping on every keystroke.
-      const bar = results.querySelector('.search-live__bar');
-      if (bar && results._origOffset != null) {
-        bar.style.marginBottom = '';
-        const now = gridOffset();
-        if (now != null) bar.style.marginBottom = Math.round(results._origOffset - now) + 'px';
-      }
-      const delta = input.getBoundingClientRect().top - before;
-      if (Math.abs(delta) > 1) window.scrollBy(0, delta);
-      clearTimeout(results._releaseTimer);
-      results._releaseTimer = setTimeout(() => { results.style.minHeight = ''; }, 1500);
-    };
-    const restore = () => {
-      if (onSearchPage) { window.location.href = catalogue; return; }
-      anchored(() => { results.innerHTML = original.html; });
-      if (titleEl) titleEl.textContent = original.title;
-      if (introEl) introEl.hidden = original.introHidden;
-      history.replaceState({}, '', basePath);
-      form.removeAttribute('data-has-results');
-      initFacets(results);
-    };
-
-    const shopifySearch = (q) => {
-      if (onSearchPage) return; // already on Shopify's search page: never reload into a loop
-      window.location.href = `${form.getAttribute('action')}?q=${encodeURIComponent(q.toLowerCase())}&type=product&options%5Bprefix%5D=last`;
-    };
-    let renderToken = 0;
-    const render = (q) => renderResults(q).catch((err) => {
-      console.error('[DecorIn search] live search failed, using Shopify search:', err);
-      if (q.trim()) shopifySearch(q.trim());
-    });
-    const renderResults = async (q) => {
-      const tokens = queryTokens(q);
-      if (!tokens.length) { restore(); return; }
-      const current = ++renderToken;
-      let index;
-      try { index = await loadIndex(); } catch (e) { shopifySearch(q.trim()); return; }
-      if (current !== renderToken) return; // a newer keystroke already rendered
-
-      const hits = index.filter((item) => matchesAll(item.words, tokens));
-      const inTitle = (item) => matchesAll(item.titleWords, tokens);
-      hits.sort((a, b) => (b.available - a.available) || (inTitle(b) - inTitle(a)) || (a.i - b.i));
-
-      const terms = q.trim();
-      const count = fill((hits.length === 1 ? form.dataset.textOne : form.dataset.textOther) || '{count} pieces', { count: hits.length });
-      let grid = null;
-      anchored(() => {
-      results.innerHTML = `
-        <div class="search-live__bar">
-          <p class="facets__count" role="status">${escapeHtml(count)}</p>
-          <button type="button" class="facets__reset" data-live-clear>${escapeHtml(form.dataset.textClear || 'Clear search')}</button>
-        </div>
-        ${hits.length
-          ? '<ul class="product-grid" role="list"></ul>'
-          : `<div class="catalogue__empty"><span aria-hidden="true">\u2726</span><p>${escapeHtml(fill(form.dataset.textEmpty, { terms }))}</p></div>`}`;
-      grid = results.querySelector('.product-grid');
-      if (grid) hits.forEach((item) => grid.appendChild(item.el.cloneNode(true)));
-      });
-      if (grid) { markImages(grid); syncWishlist(); }
-      results.querySelector('[data-live-clear]').addEventListener('click', () => { input.value = ''; input.focus(); restore(); });
-
-      form.setAttribute('data-has-results', '');
-      history.replaceState({}, '', `${basePath}?q=${encodeURIComponent(terms)}`);
-    };
-
-    let timer;
-    input.addEventListener('input', () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => render(input.value), 120);
-    });
-    input.addEventListener('focus', () => { loadIndex().catch(() => {}); }, { once: true }); // warm up
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      clearTimeout(timer);
-      if (!window.matchMedia('(min-width: 990px)').matches) input.blur(); // reveal results on phones
-      render(input.value);
-    });
-    clear && clear.addEventListener('click', () => {
-      input.value = '';
-      input.focus();
-      clearTimeout(timer);
-      restore();
-    });
-
-    // Deep links: /collections/all?q=vase and the header search icon (#search)
-    const params = new URLSearchParams(window.location.search);
-    if (!onSearchPage && params.get('q')) { input.value = params.get('q'); render(input.value); }
-    // Shopify's search page found nothing (it needs whole words): fall back to the theme's live search.
-    else if (onSearchPage && params.get('q') && !document.querySelector('[data-results] .product-card')) { input.value = params.get('q'); render(input.value); }
-    if (window.location.hash === '#search') { input.focus({ preventScroll: false }); }
-  };
-  initSearch();
-
-  /* ---------- Cart page: quantity steppers & remove without reloading ---------- */
-  const initCart = () => {
-    const section = document.querySelector('[data-cart-section]');
-    if (!section || section.dataset.ready) return;
-    section.dataset.ready = 'true';
-    const sectionId = section.dataset.cartSection;
-    const changeUrl = `${section.dataset.changeUrl}.js`;
-    let busy = false;
-
-    const showError = (msg) => {
-      const el = section.querySelector('[data-cart-error]');
-      if (el) { el.textContent = msg; el.hidden = false; }
-    };
-
-    const update = async (line, quantity) => {
-      if (busy) return;
-      busy = true;
-      const form = section.querySelector('.cart-layout');
-      form && form.classList.add('is-loading');
-      try {
-        const res = await fetch(changeUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ line, quantity, sections: [sectionId], sections_url: window.location.pathname }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.description || data.message || '');
-        const html = data.sections && data.sections[sectionId];
-        if (html) {
-          const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-cart-section]');
-          if (fresh) section.innerHTML = fresh.innerHTML;
-          document.dispatchEvent(new CustomEvent('decorin:cart-updated'));
-        } else {
-          window.location.reload();
-        }
-        document.querySelectorAll('.cart-count').forEach((el) => {
-          el.textContent = data.item_count;
-          el.hidden = data.item_count === 0;
-        });
-      } catch (err) {
-        form && form.classList.remove('is-loading');
-        showError(err.message || section.dataset.errorText || 'Something went wrong.');
-      } finally {
-        busy = false;
-      }
-    };
-
-    section.addEventListener('click', (e) => {
-      const step = e.target.closest('[data-qty-change]');
-      const remove = e.target.closest('[data-cart-remove]');
-      const item = e.target.closest('[data-cart-line]');
-      if (!item) return;
-      const line = Number(item.dataset.cartLine);
-      if (step) {
-        const input = item.querySelector('[data-qty-input]');
-        const next = Math.max(0, Number(input.value || 0) + Number(step.dataset.qtyChange));
-        input.value = next;
-        update(line, next);
-      } else if (remove) {
-        e.preventDefault();
-        update(line, 0);
-      }
-    });
-
-    let timer;
-    section.addEventListener('input', (e) => {
-      if (!e.target.matches('[data-qty-input]')) return;
-      const line = Number(e.target.closest('[data-cart-line]').dataset.cartLine);
-      clearTimeout(timer);
-      timer = setTimeout(() => { if (e.target.value !== '') update(line, Math.max(0, Number(e.target.value))); }, 600);
-    });
-    // Enter in a quantity box updates instead of submitting to checkout
-    section.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && e.target.matches('[data-qty-input]')) { e.preventDefault(); e.target.blur(); e.target.dispatchEvent(new Event('input', { bubbles: true })); }
-    });
-  };
-  initCart();
-
-  /* ---------- UPI payment page: QR + copy UPI ID ---------- */
-  const initUpi = () => {
-    const box = document.querySelector('[data-upi-qr]');
-    if (box && !box.dataset.ready) {
-      const draw = () => {
-        if (typeof window.qrcode !== 'function') return false;
-        const qr = window.qrcode(0, 'M');
-        qr.addData(box.dataset.upi);
-        qr.make();
-        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-        box.dataset.ready = 'true';
-        return true;
-      };
-      if (!draw()) window.addEventListener('load', draw, { once: true });
-    }
-    // Save the payment reference on the cart so it carries over to the Shopify order later
-    const pay = document.querySelector('[data-upi-checkout][data-ref]');
-    if (pay && pay.dataset.ref && pay.dataset.cartUpdateUrl) {
-      fetch(`${pay.dataset.cartUpdateUrl}.js`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ attributes: { 'Payment reference': pay.dataset.ref, 'Payment amount': pay.dataset.amount, 'Payment method': 'UPI QR' } }),
-      }).catch(() => {});
-    }
-    document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(btn.dataset.copy); } catch (e) { return; }
-      const label = btn.querySelector('.pay__copy-label');
-      if (!label) return;
-      const original = label.textContent;
-      label.textContent = btn.dataset.copied;
-      setTimeout(() => { label.textContent = original; }, 1600);
-    }));
-  };
-  initUpi();
-
   // ---------- Product reviews (stored as blog comments) ----------
   // Approved reviews are comments on one blog post. The theme reads them from
   // that post via the Section Rendering API (sections/review-data.liquid).
@@ -998,136 +561,16 @@
   document.addEventListener('decorin:cart-updated', initDelivery);
   document.addEventListener('shopify:section:load', initDelivery);
 
-  /* ---------- "Interested in buying? Let us know" form (Shopify contact form) ---------- */
-  const normPhone = (v) => {
-    let d = String(v || '').replace(/\D/g, '');
-    if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
-    if (d.length === 11 && d[0] === '0') d = d.slice(1);
-    return /^[6-9]\d{9}$/.test(d) ? d : '';
-  };
-  const interestField = (form, name) => form.querySelector(`[data-interest-field="${name}"]`);
-  const interestProblems = (form) => {
-    const val = (n) => ((interestField(form, n) || {}).value || '').trim();
-    const out = [];
-    if (val('name').length < 2) out.push('name');
-    if (!normPhone(val('phone'))) out.push('phone');
-    if (val('city').length < 2) out.push('city');
-    if (!val('state')) out.push('state');
-    if (val('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))) out.push('email');
-    return out;
-  };
-  const interestShow = (form, problems, only) => {
-    ['name', 'phone', 'city', 'state', 'email'].forEach((n) => {
-      if (only && only !== n) return;
-      const bad = problems.indexOf(n) !== -1;
-      const err = form.querySelector(`[data-error-for="${n}"]`);
-      const field = interestField(form, n);
-      if (err) err.hidden = !bad;
-      if (field) { field.classList.toggle('is-invalid', bad); field.setAttribute('aria-invalid', bad ? 'true' : 'false'); }
-    });
-  };
-
-  const initInterest = () => {
-    document.querySelectorAll('[data-interest]').forEach((sec) => {
-      if (sec.dataset.ready) return;
-      sec.dataset.ready = 'true';
-      const thanks = sec.querySelector('[data-interest-thanks]');
-      if (thanks) { sec.scrollIntoView({ block: 'start' }); thanks.focus({ preventScroll: true }); return; }
-      const form = sec.querySelector('[data-interest-form]');
-      if (!form) return;
-      const wanted = new URLSearchParams(window.location.search).get('product');
-      const product = interestField(form, 'product');
-      if (wanted && product && !product.value) product.value = wanted.slice(0, 120);
-      const city = interestField(form, 'city');
-      const hint = form.querySelector('[data-interest-hint]');
-      const area = (sec.dataset.city || '').trim().toLowerCase();
-      // Fix each field as soon as the shopper corrects it; flag it once they leave it.
-      form.addEventListener('focusout', (e) => {
-        const n = e.target.dataset && e.target.dataset.interestField;
-        if (n && e.target.value.trim()) interestShow(form, interestProblems(form), n);
-      });
-      form.addEventListener('input', (e) => {
-        const n = e.target.dataset && e.target.dataset.interestField;
-        if (n && e.target.classList.contains('is-invalid')) interestShow(form, interestProblems(form), n);
-        if (e.target === city && hint) {
-          const here = area && city.value.trim().toLowerCase() === area;
-          hint.textContent = here ? sec.dataset.textInArea : '';
-          hint.hidden = !here;
-        }
-      });
-      form.addEventListener('change', (e) => {
-        if (e.target.dataset && e.target.dataset.interestField === 'state') interestShow(form, interestProblems(form), 'state');
-      });
-    });
-  };
-
-  // Capture phase: runs before Shopify's spam-protection listener; the button is never disabled
-  // so the CAPTCHA can re-submit the form after it gets its token.
-  document.addEventListener('submit', (e) => {
-    const form = e.target.closest && e.target.closest('[data-interest-form]');
-    if (!form || !form.querySelector('[data-interest-submit]')) return;
-    if (form.dataset.sending === 'true') return;
-    const problems = interestProblems(form);
-    if (problems.length) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      interestShow(form, problems);
-      const first = interestField(form, problems[0]);
-      if (first) first.focus();
-      return;
-    }
-    const sec = form.closest('[data-interest]');
-    const val = (n) => ((interestField(form, n) || {}).value || '').trim();
-    const digits = normPhone(val('phone'));
-    interestField(form, 'phone').value = `+91 ${digits}`;
-    const email = form.querySelector('[data-interest-email]');
-    if (email) email.value = val('email') || `91${digits}@example.com`;
-    const body = form.querySelector('[data-interest-body]');
-    if (body) {
-      body.value = [
-        'Interested in buying - outside the delivery area',
-        `Name: ${val('name')}`,
-        `Phone: +91 ${digits}`,
-        `City: ${val('city')}`,
-        `State: ${val('state')}`,
-        `Email: ${val('email') || 'not given'}`,
-        `Interested in: ${val('product') || '-'}`,
-        `Sent from: ${window.location.pathname}`,
-      ].join('\n');
-    }
-    form.dataset.sending = 'true';
-    const btn = form.querySelector('[data-interest-submit]');
-    const label = btn.dataset.label || btn.innerHTML;
-    btn.dataset.label = label;
-    btn.setAttribute('aria-disabled', 'true');
-    btn.textContent = (sec && sec.dataset.textSending) || 'Sending...';
-    const status = form.querySelector('[data-interest-status]');
-    setTimeout(() => {
-      if (form.dataset.sending !== 'true' || !document.body.contains(form)) return;
-      form.dataset.sending = '';
-      btn.innerHTML = label;
-      btn.setAttribute('aria-disabled', 'false');
-      if (status) { status.textContent = (sec && sec.dataset.textError) || ''; status.hidden = false; }
-    }, 30000);
-  }, true);
-  window.addEventListener('pageshow', (e) => {
-    if (!e.persisted) return;
-    document.querySelectorAll('[data-interest-form][data-sending="true"]').forEach((f) => {
-      f.dataset.sending = '';
-      const btn = f.querySelector('[data-interest-submit]');
-      if (btn && btn.dataset.label) { btn.innerHTML = btn.dataset.label; btn.setAttribute('aria-disabled', 'false'); }
-    });
-  });
-  initInterest();
-  document.addEventListener('shopify:section:load', initInterest);
-
-
   /* ---------- Add to cart without leaving the page: the product floats into the cart icon,
      the badge counts up, and a small toast offers "View cart". ---------- */
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cartRoot = () => ((window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/');
 
   const setCartCount = (count, animate) => {
+    const badge = document.querySelector('[data-cart-count]');
+    if (!badge || (parseInt(badge.textContent, 10) || 0) !== count) {
+      try { sessionStorage.setItem('decorin:cart-ts', String(Date.now())); } catch (e) {}
+    }
     document.querySelectorAll('[data-cart-count]').forEach((el) => {
       const old = parseInt(el.textContent, 10) || 0;
       const wasHidden = el.hidden;
@@ -1297,11 +740,23 @@
     }
   });
 
-  /* Back/forward cache: keep the badge honest when returning to a page. */
+  /* Back/forward cache, or a page fetched early on hover (see "Instant page loads"): the HTML may
+     predate a cart change made since, so re-check the badge (and refresh the drawer on next open). */
+  const fetchedEarly = () => {
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!nav || !nav.deliveryType) return false; // '' = fetched normally, just now
+    let ts = 0;
+    try { ts = Number(sessionStorage.getItem('decorin:cart-ts')) || 0; } catch (e) {}
+    return Date.now() - ts < 10 * 60 * 1000; // the cart changed recently (prefetches live ~5 min)
+  };
   window.addEventListener('pageshow', (e) => {
-    if (!e.persisted || !window.fetch) return;
+    if (!window.fetch || !(e.persisted || fetchedEarly())) return;
     fetch(cartRoot() + 'cart.js', { headers: { Accept: 'application/json' } })
-      .then((r) => r.json()).then((c) => setCartCount(c.item_count, false)).catch(() => {});
+      .then((r) => r.json()).then((c) => {
+        const shown = document.querySelector('[data-cart-count]');
+        if (shown && (parseInt(shown.textContent, 10) || 0) !== c.item_count) drawerStale = true;
+        setCartCount(c.item_count, false);
+      }).catch(() => {});
   });
 
 
@@ -1740,143 +1195,6 @@
   syncWishlist();
   renderWishlistPage();
 
-  /* ---------- Product gallery: swipe dots on mobile + full-screen zoom ---------- */
-  const initGallery = () => {
-    document.querySelectorAll('[data-gallery]').forEach((gallery) => {
-      if (gallery.dataset.ready) return;
-      gallery.dataset.ready = 'true';
-      const track = gallery.querySelector('[data-gallery-track]');
-      const dots = Array.from(gallery.querySelectorAll('[data-gallery-dots] > *'));
-      if (track && dots.length) {
-        let ticking = false;
-        track.addEventListener('scroll', () => {
-          if (ticking) return;
-          ticking = true;
-          requestAnimationFrame(() => {
-            const items = Array.from(track.children);
-            const mid = track.scrollLeft + track.clientWidth / 2;
-            let best = 0, dist = Infinity;
-            items.forEach((it, i) => { const c = it.offsetLeft + it.offsetWidth / 2; const d = Math.abs(c - mid); if (d < dist) { dist = d; best = i; } });
-            dots.forEach((dot, i) => dot.classList.toggle('is-active', i === best));
-            ticking = false;
-          });
-        }, { passive: true });
-      }
-    });
-  };
-
-  let lightbox = null;
-  const buildLightbox = (gallery) => {
-    const t = gallery.dataset;
-    const box = document.createElement('div');
-    box.className = 'lightbox';
-    box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-modal', 'true');
-    box.hidden = true;
-    box.innerHTML = '<div class="lightbox__stage" data-lb-stage><div class="lightbox__spinner" aria-hidden="true"></div><img class="lightbox__img" data-lb-img alt=""></div>'
-      + '<button type="button" class="lightbox__btn lightbox__close" data-lb-close aria-label="' + escHtml(t.textClose || 'Close') + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-      + '<button type="button" class="lightbox__btn lightbox__prev" data-lb-prev aria-label="' + escHtml(t.textPrev || 'Previous') + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'
-      + '<button type="button" class="lightbox__btn lightbox__next" data-lb-next aria-label="' + escHtml(t.textNext || 'Next') + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'
-      + '<p class="lightbox__count" data-lb-count aria-live="polite"></p>';
-    document.body.appendChild(box);
-    return box;
-  };
-
-  const openLightbox = (gallery, index) => {
-    const slides = Array.from(gallery.querySelectorAll('[data-gallery-open]')).map((b) => ({ src: b.dataset.zoomSrc, alt: b.dataset.zoomAlt || '', btn: b }));
-    if (!slides.length) return;
-    if (!lightbox) lightbox = buildLightbox(gallery);
-    const box = lightbox;
-    const stage = box.querySelector('[data-lb-stage]');
-    const img = box.querySelector('[data-lb-img]');
-    const count = box.querySelector('[data-lb-count]');
-    let current = index, zoomed = false, startX = 0, dx = 0, dragging = false, lastTap = 0;
-    const returnFocus = slides[index].btn;
-
-    const setZoom = (on, x, y) => {
-      zoomed = on;
-      box.classList.toggle('is-zoomed', on);
-      if (on && x !== undefined) { const r = img.getBoundingClientRect(); img.style.transformOrigin = ((x - r.left) / r.width * 100) + '% ' + ((y - r.top) / r.height * 100) + '%'; }
-      if (!on) img.style.transformOrigin = '50% 50%';
-    };
-    const show = (i, dir) => {
-      current = (i + slides.length) % slides.length;
-      setZoom(false);
-      box.classList.add('is-loading');
-      img.classList.remove('is-in');
-      img.style.setProperty('--from', dir ? (dir > 0 ? '40px' : '-40px') : '0px');
-      const next = new Image();
-      next.onload = next.onerror = () => {
-        img.src = next.src; img.alt = slides[current].alt;
-        box.classList.remove('is-loading');
-        requestAnimationFrame(() => img.classList.add('is-in'));
-      };
-      next.src = slides[current].src;
-      count.textContent = (current + 1) + ' / ' + slides.length;
-      box.classList.toggle('is-single', slides.length < 2);
-    };
-    const close = () => {
-      box.classList.remove('is-open');
-      document.documentElement.classList.remove('lightbox-open');
-      setTimeout(() => { box.hidden = true; img.removeAttribute('src'); }, 300);
-      document.removeEventListener('keydown', onKey);
-      if (returnFocus) returnFocus.focus({ preventScroll: true });
-    };
-    const onKey = (e) => {
-      if (e.key === 'Escape') close();
-      else if (e.key === 'ArrowRight') show(current + 1, 1);
-      else if (e.key === 'ArrowLeft') show(current - 1, -1);
-    };
-    box.onclick = (e) => {
-      if (e.target.closest('[data-lb-close]')) close();
-      else if (e.target.closest('[data-lb-next]')) show(current + 1, 1);
-      else if (e.target.closest('[data-lb-prev]')) show(current - 1, -1);
-      else if (e.target === stage && !zoomed) close();
-    };
-    img.onclick = (e) => { if (Math.abs(dx) > 8) return; setZoom(!zoomed, e.clientX, e.clientY); };
-    stage.onpointerdown = (e) => {
-      if (e.pointerType === 'touch') { const now = Date.now(); if (now - lastTap < 300) { setZoom(!zoomed, e.clientX, e.clientY); lastTap = 0; return; } lastTap = now; }
-      dragging = true; startX = e.clientX; dx = 0;
-      if (!zoomed) img.style.transition = 'none';
-    };
-    stage.onpointermove = (e) => {
-      if (zoomed) { if (e.pointerType === 'mouse' || dragging) { const r = img.getBoundingClientRect(); const ox = Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)); const oy = Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100)); img.style.transformOrigin = ox + '% ' + oy + '%'; } return; }
-      if (!dragging) return;
-      dx = e.clientX - startX;
-      img.style.transform = 'translateX(' + dx + 'px)';
-    };
-    const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      img.style.transition = '';
-      img.style.transform = '';
-      if (!zoomed && Math.abs(dx) > 60 && slides.length > 1) show(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-      setTimeout(() => { dx = 0; }, 0);
-    };
-    stage.onpointerup = endDrag;
-    stage.onpointercancel = endDrag;
-    stage.onpointerleave = endDrag;
-
-    box.hidden = false;
-    document.documentElement.classList.add('lightbox-open');
-    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-open')));
-    document.addEventListener('keydown', onKey);
-    show(index, 0);
-    setTimeout(() => box.querySelector('[data-lb-close]').focus({ preventScroll: true }), 50);
-  };
-
-  document.addEventListener('click', (e) => {
-    const opener = e.target.closest('[data-gallery-open]');
-    if (!opener) return;
-    const gallery = opener.closest('[data-gallery]');
-    const track = gallery && gallery.querySelector('[data-gallery-track]');
-    // On touch screens a swipe on the strip shouldn't open the zoom; only a tap does.
-    if (track && track.dataset.swiping === 'true') return;
-    openLightbox(gallery, Number(opener.dataset.galleryOpen) || 0);
-  });
-  initGallery();
-  document.addEventListener('shopify:section:load', () => { initGallery(); syncWishlist(); renderWishlistPage(); });
-
   /* ---------- Page-to-page: a slim progress bar + gentle fade while the next page loads ---------- */
   const navBar = document.querySelector('[data-nav-progress]');
   let navTimer;
@@ -1915,95 +1233,6 @@
     navStart();
   });
   window.addEventListener('pageshow', navDone);
-
-
-  /* ---------- Stock: keep the button, stock line and quantity limit in step with the chosen variant ---------- */
-  const applyVariantStock = (form) => {
-    const select = form.querySelector('select[name="id"]');
-    const opt = select && select.selectedOptions[0];
-    if (!opt) return;
-    const section = form.closest('.product') || document;
-    const available = opt.dataset.available === 'true';
-    const tracked = opt.dataset.tracked === 'true';
-    const qty = parseInt(opt.dataset.qty, 10) || 0;
-    const btn = form.querySelector('[data-add-to-cart]');
-    const label = form.querySelector('[data-add-label]');
-    const stock = section.querySelector('[data-stock]');
-    const soonText = stock ? stock.dataset.textSoon : (label && label.textContent);
-    if (btn) {
-      btn.disabled = !available;
-      btn.classList.toggle('is-soon', !available);
-      if (label) { label.textContent = available ? (label.dataset.textAdd || label.textContent) : soonText; btn.dataset.label = label.textContent; }
-    }
-    const qtyWrap = form.querySelector('.product__qty');
-    const qtyInput = form.querySelector('[data-qty-field]');
-    if (qtyWrap) qtyWrap.hidden = !available;
-    if (qtyInput) {
-      if (tracked && qty > 0) { qtyInput.max = qty; if (Number(qtyInput.value) > qty) qtyInput.value = qty; } else qtyInput.removeAttribute('max');
-    }
-    const note = form.querySelector('[data-soon-note]');
-    if (note) note.hidden = available;
-    if (stock) {
-      const text = stock.querySelector('[data-stock-text]');
-      const threshold = parseInt(stock.dataset.threshold, 10) || 5;
-      stock.classList.toggle('is-soon', !available);
-      stock.classList.toggle('is-low', available && tracked && qty <= threshold);
-      if (text) text.textContent = !available ? soonText : (tracked && qty <= threshold ? (stock.dataset.textLow || '').replace('[count]', qty) : stock.dataset.textIn);
-    }
-    syncSticky(section);
-  };
-  document.addEventListener('change', (e) => {
-    const select = e.target.matches && e.target.matches('[data-product-form] select[name="id"]') ? e.target : null;
-    if (select) applyVariantStock(select.closest('form'));
-  });
-
-  /* ---------- Mobile: sticky "Add to cart" bar once the main button scrolls out of view ---------- */
-  function syncSticky(section) {
-    const bar = section && section.querySelector('[data-sticky-atc]');
-    const main = section && section.querySelector('[data-product-form] [data-add-to-cart]');
-    if (!bar || !main) return;
-    const btn = bar.querySelector('[data-sticky-add]');
-    const label = bar.querySelector('[data-sticky-label]');
-    const mainLabel = main.querySelector('[data-add-label]');
-    btn.disabled = main.disabled;
-    btn.classList.toggle('is-soon', main.classList.contains('is-soon'));
-    btn.classList.toggle('is-adding', main.classList.contains('is-adding'));
-    btn.classList.toggle('is-added', main.classList.contains('is-added'));
-    if (label && mainLabel) label.textContent = mainLabel.textContent;
-  }
-  const initSticky = () => {
-    document.querySelectorAll('[data-sticky-atc]').forEach((bar) => {
-      if (bar.dataset.ready) return;
-      bar.dataset.ready = 'true';
-      const section = bar.closest('.product');
-      const form = section && section.querySelector('[data-product-form]');
-      const main = form && form.querySelector('[data-add-to-cart]');
-      if (!main) return;
-      const footer = document.querySelector('.site-footer');
-      let mainGone = false, footerNear = false;
-      const update = () => {
-        const show = mainGone && !footerNear;
-        bar.classList.toggle('is-visible', show);
-        bar.setAttribute('aria-hidden', show ? 'false' : 'true');
-        bar.querySelector('[data-sticky-add]').tabIndex = show ? 0 : -1;
-        document.documentElement.classList.toggle('sticky-atc-on', show);
-      };
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(([entry]) => { mainGone = !entry.isIntersecting && entry.boundingClientRect.top < 0; update(); }).observe(main);
-        if (footer) new IntersectionObserver(([entry]) => { footerNear = entry.isIntersecting; update(); }, { rootMargin: '0px 0px 80px 0px' }).observe(footer);
-      }
-      // mirror the main button's states (adding / added / coming soon)
-      new MutationObserver(() => syncSticky(section)).observe(main, { attributes: true, subtree: true, characterData: true, childList: true });
-      bar.querySelector('[data-sticky-add]').addEventListener('click', () => {
-        if (main.disabled) return;
-        form._flySource = bar.querySelector('[data-sticky-thumb]');
-        if (form.requestSubmit) form.requestSubmit(main); else main.click();
-      });
-      syncSticky(section);
-    });
-  };
-  initSticky();
-  document.addEventListener('shopify:section:load', initSticky);
 
 
   /* ---------- Live search panel (header search icon) ---------- */
@@ -2172,6 +1401,221 @@
       start();
     }
   }
+
+  /* ---------- Instant page loads: fetch the next page while the pointer rests on a link ----------
+     Chrome and Edge use the speculation rules in layout/theme.liquid. Other browsers get this
+     lighter fallback. Cart, checkout and account links are never fetched early. */
+  (() => {
+    if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) return;
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+    const done = new Set();
+    const skip = /^\/(cart|checkout|checkouts|account|apps|services|password|policies)(\/|$)/;
+    const ok = (a) => a && a.href && a.origin === location.origin && !a.hasAttribute('download') && a.target !== '_blank'
+      && !skip.test(a.pathname) && !a.closest('[data-no-prefetch]') && !(a.pathname === location.pathname && a.search === location.search);
+    const prefetch = (a) => {
+      if (done.has(a.href) || done.size > 30) return;
+      done.add(a.href);
+      const link = document.createElement('link');
+      link.rel = 'prefetch'; link.href = a.href;
+      document.head.appendChild(link);
+    };
+    let timer;
+    const linkOf = (e) => (e.target.closest ? e.target.closest('a[href]') : null);
+    document.addEventListener('mouseover', (e) => { const a = linkOf(e); if (!ok(a)) return; clearTimeout(timer); timer = setTimeout(() => prefetch(a), 80); }, { passive: true });
+    document.addEventListener('mouseout', () => clearTimeout(timer), { passive: true });
+    document.addEventListener('touchstart', (e) => { const a = linkOf(e); if (ok(a)) prefetch(a); }, { passive: true });
+  })();
+
+  /* ---------- Offline: a calm note instead of the browser's error page ---------- */
+  (() => {
+    const bar = document.querySelector('[data-net-status]');
+    if (!bar) return;
+    let pending = null;
+    let hideTimer;
+    const show = (text, mode) => {
+      clearTimeout(hideTimer);
+      bar.querySelector('[data-net-text]').textContent = text;
+      bar.dataset.mode = mode;
+      bar.hidden = false;
+      requestAnimationFrame(() => bar.classList.add('is-visible'));
+    };
+    const hide = () => { bar.classList.remove('is-visible'); hideTimer = setTimeout(() => { bar.hidden = true; }, 400); };
+    window.addEventListener('offline', () => show(bar.dataset.textOffline, 'offline'));
+    window.addEventListener('online', () => {
+      show(bar.dataset.textOnline, 'online');
+      if (pending) { const url = pending; pending = null; window.location.href = url; return; }
+      hideTimer = setTimeout(hide, 2500);
+    });
+    if (navigator.onLine === false) show(bar.dataset.textOffline, 'offline');
+    // A link tapped while offline is held, then opened the moment the connection returns.
+    document.addEventListener('click', (e) => {
+      if (navigator.onLine !== false || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank' || a.origin !== location.origin || a.hasAttribute('download')) return;
+      if (a.pathname === location.pathname && a.search === location.search) return; // same-page jump links still work
+      e.preventDefault();
+      pending = a.href;
+      show(bar.dataset.textWait, 'offline');
+    });
+  })();
+
+  /* ---------- Product cards: load the hover photo only on mouse/trackpad screens ---------- */
+  const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const loadHoverImg = (img) => {
+    if (!img.dataset.hoverSrc) return;
+    img.addEventListener('load', () => img.classList.add('is-ready'), { once: true });
+    if (img.dataset.hoverSrcset) img.srcset = img.dataset.hoverSrcset;
+    img.src = img.dataset.hoverSrc;
+    delete img.dataset.hoverSrc;
+  };
+  const hoverIO = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { hoverIO.unobserve(en.target); loadHoverImg(en.target); } }), { rootMargin: '300px' })
+    : null;
+  const prepHover = (root) => {
+    if (!fineHover.matches) return;
+    root.querySelectorAll('img[data-hover-src]').forEach((img) => (hoverIO ? hoverIO.observe(img) : loadHoverImg(img)));
+  };
+
+  /* ---------- Scroll reveals: content below the fold rises in gently, cards in a quick cascade ---------- */
+  const REVEAL = [
+    '.product-grid > li', '.product-grid > .product-card', '.features__head', '.feature', '.highlights__head', '.carousel',
+    '.featured-collection > h2', '.ny-banner__inner', '.rich-text', '.about__founders-head', '.about__founders > li',
+    '.about__section-head', '.about__step', '.about__value-list > li', '.faq__topic', '.faq__group', '.faq__cta',
+    '.reviews__head', '.reviews__layout', '.contact__lower', '.interest__intro', '.interest__panel',
+  ].join(', ');
+  const motionOK = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let revealBatch = [];
+  let revealFrame = 0;
+  const revealSeen = new WeakSet();
+  const finishReveal = (el) => { el.classList.remove('will-reveal', 'is-revealed'); el.style.removeProperty('--reveal-delay'); };
+  const revealIO = motionOK ? new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { revealIO.unobserve(en.target); revealBatch.push(en.target); } });
+    if (!revealBatch.length || revealFrame) return;
+    revealFrame = requestAnimationFrame(() => {
+      revealFrame = 0;
+      const batch = revealBatch.map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .sort((a, b) => (Math.round(a.r.top) - Math.round(b.r.top)) || (a.r.left - b.r.left));
+      revealBatch = [];
+      batch.forEach(({ el }, i) => {
+        el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 0.08}s`);
+        el.classList.add('is-revealed');
+        const done = (e) => {
+          if (e && (e.target !== el || e.propertyName !== 'transform')) return;
+          el.removeEventListener('transitionend', done);
+          finishReveal(el);
+        };
+        el.addEventListener('transitionend', done);
+        setTimeout(done, 2000);
+      });
+    });
+  }, { rootMargin: '0px 0px -6% 0px' }) : null;
+  const prepReveal = (root) => {
+    if (!revealIO) return;
+    const els = root.matches && root.matches(REVEAL) ? [root] : [];
+    root.querySelectorAll(REVEAL).forEach((el) => els.push(el));
+    if (!els.length) return;
+    const fold = window.innerHeight * 0.94;
+    els.forEach((el) => {
+      // Tracked per element (not with an attribute) so copies of old HTML, e.g. the catalogue
+      // restored after clearing a search, are handled afresh instead of staying hidden.
+      if (revealSeen.has(el)) return;
+      revealSeen.add(el);
+      const r = el.getBoundingClientRect();
+      if ((el.parentElement && el.parentElement.closest('.will-reveal')) // its parent already animates
+        || el.closest('[data-cart-drawer], .search-panel, [data-facets-drawer], [hidden]')
+        || r.top < fold || (!r.width && !r.height)) { // already on screen (or not shown): never hide it
+        finishReveal(el);
+        return;
+      }
+      el.classList.remove('is-revealed');
+      el.classList.add('will-reveal');
+      revealIO.observe(el);
+    });
+  };
+
+  /* ---------- Catalogue: the next page loads in by itself as the shopper nears the end ---------- */
+  const infiniteSeen = new WeakSet();
+  const initInfinite = (root) => {
+    const boxes = root.matches && root.matches('[data-infinite]') ? [root] : Array.from(root.querySelectorAll('[data-infinite]'));
+    boxes.forEach((box) => {
+      if (infiniteSeen.has(box) || !window.fetch) return;
+      infiniteSeen.add(box);
+      const scope = box.closest('[data-results]') || document;
+      const sectionId = scope.dataset ? scope.dataset.results : '';
+      const nav = box.previousElementSibling && box.previousElementSibling.matches('.pagination') ? box.previousElementSibling : null;
+      const status = box.querySelector('[data-infinite-status]');
+      const more = box.querySelector('[data-infinite-more]');
+      const end = box.querySelector('[data-infinite-end]');
+      let next = box.dataset.nextUrl;
+      let busy = false;
+      let failed = false;
+      if (nav) nav.hidden = true;
+      box.classList.add('is-active');
+      const near = () => box.isConnected && box.getBoundingClientRect().top < window.innerHeight + 900;
+      const load = async () => {
+        if (busy || !next || !box.isConnected) return;
+        busy = true; failed = false;
+        box.classList.add('is-loading'); more.hidden = true;
+        status.textContent = box.dataset.textLoading || '';
+        try {
+          const url = sectionId ? `${next}${next.includes('?') ? '&' : '?'}section_id=${encodeURIComponent(sectionId)}` : next;
+          const res = await fetch(url, { headers: { Accept: 'text/html' } });
+          if (!res.ok) throw new Error(res.status);
+          const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+          const grid = scope.querySelector('.product-grid');
+          const freshGrid = doc.querySelector('.product-grid');
+          if (!grid || !freshGrid || !box.isConnected) throw new Error('no grid');
+          const shown = new Set(Array.from(grid.querySelectorAll('.product-card__link')).map((a) => a.getAttribute('href')));
+          let added = 0;
+          Array.from(freshGrid.children).forEach((item) => {
+            const link = item.querySelector('.product-card__link');
+            if (link && shown.has(link.getAttribute('href'))) return; // the order shifted between pages
+            grid.appendChild(document.adoptNode(item));
+            added += 1;
+          });
+          fixTexts(grid); markImages(grid); syncWishlist();
+          const freshBox = doc.querySelector('[data-infinite]');
+          next = freshBox ? freshBox.dataset.nextUrl : null;
+          status.textContent = (box.dataset.textLoaded || '').replace('[count]', added);
+          if (!next) {
+            io.disconnect();
+            box.classList.add('is-done');
+            end.hidden = false;
+          }
+        } catch (err) {
+          failed = true;
+          status.textContent = '';
+          more.hidden = false; // tap to try again (e.g. after a dropped connection)
+        } finally {
+          busy = false;
+          box.classList.remove('is-loading');
+        }
+        if (next && !failed && near()) requestAnimationFrame(load); // short page: keep going
+      };
+      more.addEventListener('click', load);
+      const io = new IntersectionObserver(([en]) => { if (en.isIntersecting && !failed) load(); }, { rootMargin: '0px 0px 900px 0px' });
+      io.observe(box);
+    });
+  };
+
+  /* Run the above on the page now, and on anything added later (filters, live search, wishlist). */
+  const enhance = (root) => { prepHover(root); prepReveal(root); initInfinite(root); };
+  enhance(document);
+  let enhanceQueue = null;
+  new MutationObserver((muts) => {
+    muts.forEach((m) => m.addedNodes.forEach((n) => {
+      if (n.nodeType !== 1) return;
+      if (!enhanceQueue) { enhanceQueue = new Set(); queueMicrotask(() => { const q = enhanceQueue; enhanceQueue = null; q.forEach((el) => el.isConnected && enhance(el)); }); }
+      enhanceQueue.add(n);
+    }));
+  }).observe(document.body, { childList: true, subtree: true });
+
+  // Wishlist hearts and the wishlist page re-sync when a section is edited in the theme editor.
+  document.addEventListener('shopify:section:load', () => { syncWishlist(); renderWishlistPage(); });
+
+  // Shared helpers for the page-specific scripts (assets/section-*.js).
+  window.DecorIn = { markImages, syncWishlist, renderWishlistPage, escHtml, fixTexts };
 
   const initAll = () => document.querySelectorAll('.highlights').forEach(initCarousel);
   initAll();

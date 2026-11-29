@@ -1,6 +1,7 @@
 {%- comment -%}
   404 page: a friendly "this corner is empty" message with search and helpful links.
 {%- endcomment -%}
+{{ 'section-main-404.css' | asset_url | stylesheet_tag }}
 <section class="not-found page-width">
   <div class="not-found__card gradient-card">
     {%- render 'starfield', count: 22 -%}

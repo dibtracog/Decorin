@@ -13,12 +13,17 @@
   endif
 -%}
 <div class="product-card{% unless product.available %} product-card--soon{% endunless %}" data-fly-scope>
-  <div class="product-card__media{% if second_image %} product-card__media--hover{% endif %}" data-fly-media>
+  <div class="product-card__media{% if second_image %} product-card__media--hover{% endif %}" data-fly-media
+    {%- if product.featured_image %} style="--lqip: url('{{ product.featured_image | image_url: width: 24 }}')"{% endif %}>
     <a class="product-card__media-link" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
       {%- if product.featured_image -%}
         {{ product.featured_image | image_url: width: 800 | image_tag: loading: 'lazy', decoding: 'async', sizes: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw', widths: '300, 450, 600, 800', alt: image_alt, class: 'product-card__img skeleton-img' }}
         {%- if second_image -%}
-          {{ second_image | image_url: width: 800 | image_tag: loading: 'lazy', decoding: 'async', sizes: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw', widths: '300, 450, 600, 800', alt: '', class: 'product-card__img product-card__img--alt' }}
+          {%- comment -%} Second photo for the desktop hover swap. theme.js loads it only on mouse/trackpad screens, so phones never download it. {%- endcomment -%}
+          <img class="product-card__img product-card__img--alt" alt="" decoding="async" width="{{ second_image.width }}" height="{{ second_image.height }}"
+            data-hover-src="{{ second_image | image_url: width: 600 }}"
+            data-hover-srcset="{{ second_image | image_url: width: 450 }} 450w, {{ second_image | image_url: width: 600 }} 600w, {{ second_image | image_url: width: 800 }} 800w"
+            sizes="(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw">
         {%- endif -%}
       {%- else -%}
         {% render 'placeholder-decor', index: placeholder_index, class: 'product-card__placeholder' %}
