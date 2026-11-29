@@ -1699,7 +1699,7 @@
           if (priceEl) priceEl.textContent = (p.price_varies ? '' : '') + wishMoney(p.price);
           const slot = li.querySelector('[data-wish-slot]');
           const variants = p.variants || [];
-          if (!p.available) slot.innerHTML = '<span class="badge badge--muted">' + escHtml(page.dataset.textSold) + '</span>';
+          if (!p.available) slot.innerHTML = '<span class="badge badge--muted badge--soon">' + escHtml(page.dataset.textSold) + '</span>';
           else if (variants.length === 1) slot.innerHTML = quickFormHtml(variants[0].id, p.title, page);
           else slot.innerHTML = '<a class="quick-add quick-add--link" href="' + escHtml(item.url) + '"><span class="quick-add__label">' + escHtml(page.dataset.textOptions) + '</span></a>';
           decodeTexts(slot);
