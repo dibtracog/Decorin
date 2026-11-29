@@ -60,6 +60,9 @@
     assign same_as = settings.social_instagram
   endif
   assign chat_digits = settings.chat_number | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+  assign open_brace = '{'
+  assign close_brace = '}'
+  assign search_template = shop.url | append: routes.search_url | append: '?q=' | append: open_brace | append: 'search_term_string' | append: close_brace | append: '&type=product'
 -%}
 <script type="application/ld+json">
 {
@@ -86,7 +89,7 @@
       "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
       "potentialAction": {
         "@type": "SearchAction",
-        "target": { "@type": "EntryPoint", "urlTemplate": {{ shop.url | append: routes.search_url | append: '?q={search_term_string}&type=product' | json }} },
+        "target": { "@type": "EntryPoint", "urlTemplate": {{ search_template | json }} },
         "query-input": "required name=search_term_string"
       }
     }
