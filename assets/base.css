@@ -1687,3 +1687,14 @@ html.drawer-open, html.lightbox-open { overflow: hidden; }
 
 /* ---------- Speed: skip rendering work for the footer until it's near the screen ---------- */
 .site-footer { content-visibility: auto; contain-intrinsic-size: auto 560px; }
+
+/* ---------- Touch screens: no blue tap flash, no accidental text selection on buttons ---------- */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, summary, label, input, select, textarea, [role="button"] { -webkit-tap-highlight-color: transparent; }
+button, .button, summary, [role="button"], .qty__btn, .quick-add, .wish-btn, .lightbox__btn, .cart-drawer__close,
+.drawer-item__remove, .site-header__icon, .faq-item__q, .product__zoom, .chat-float, .insta-bubble, .contact-card__link {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+}
+.cart-drawer__head, .lightbox { -webkit-user-select: none; user-select: none; }
+/* Mouse/touch clicks don't leave a focus ring; keyboard users still get the gold outline. */
+:focus:not(:focus-visible) { outline: none; }
