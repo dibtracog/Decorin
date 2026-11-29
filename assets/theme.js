@@ -1168,11 +1168,13 @@
 
   const setCartCount = (count, animate) => {
     const badge = document.querySelector('[data-cart-count]');
-    if (!badge || (parseInt(badge.textContent, 10) || 0) !== count) {
+    if (!badge || (badge.dataset.count !== undefined ? Number(badge.dataset.count) : (parseInt(badge.textContent, 10) || 0)) !== count) {
       try { sessionStorage.setItem('decorin:cart-ts', String(Date.now())); } catch (e) {}
     }
     document.querySelectorAll('[data-cart-count]').forEach((el) => {
-      const old = parseInt(el.textContent, 10) || 0;
+      // The real count is kept in data-count, so a change landing mid-roll never reads the rolling digits.
+      const old = el.dataset.count !== undefined ? Number(el.dataset.count) : (parseInt(el.textContent, 10) || 0);
+      el.dataset.count = count;
       const wasHidden = el.hidden;
       el.hidden = count === 0;
       if (!animate || reduceMotion() || old === count) { el.textContent = count; return; }
@@ -1183,7 +1185,7 @@
       }
       el.innerHTML = '<span class="cart-count__roll"><span>' + old + '</span><span>' + count + '</span></span>';
       el.classList.remove('cart-count--rolling'); void el.offsetWidth; el.classList.add('cart-count--rolling');
-      setTimeout(() => { el.classList.remove('cart-count--rolling'); el.textContent = count; }, 560);
+      setTimeout(() => { el.classList.remove('cart-count--rolling'); el.textContent = el.dataset.count; }, 560);
     });
   };
 
@@ -1354,7 +1356,7 @@
     fetch(cartRoot() + 'cart.js', { headers: { Accept: 'application/json' } })
       .then((r) => r.json()).then((c) => {
         const shown = document.querySelector('[data-cart-count]');
-        if (shown && (parseInt(shown.textContent, 10) || 0) !== c.item_count) drawerStale = true;
+        if (shown && (shown.dataset.count !== undefined ? Number(shown.dataset.count) : (parseInt(shown.textContent, 10) || 0)) !== c.item_count) drawerStale = true;
         setCartCount(c.item_count, false);
       }).catch(() => {});
   });
@@ -1445,7 +1447,12 @@
       setCartCount(data.item_count, true);
       if (data.item_count === 0 || quantity === 0) bumpCartIcon();
     } catch (e) {
-      if (item) item.classList.remove('is-updating');
+      if (item) {
+        item.classList.remove('is-updating');
+        // The cart didn't change: put the quantity box back to what's really in the cart.
+        const box = item.querySelector('[data-drawer-qty-input]');
+        if (box) box.value = box.defaultValue;
+      }
       if (err) { err.textContent = e.message || d.dataset.errorText || ''; err.hidden = false; }
     } finally {
       drawerLoading(false);
@@ -2197,6 +2204,16 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !searchPanel.hidden) close();
+      // Keep Tab inside the open search panel (the page behind it is covered).
+      if (e.key === 'Tab' && !searchPanel.hidden) {
+        const f = Array.from(searchPanel.querySelectorAll('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null);
+        if (f.length) {
+          const first = f[0], last = f[f.length - 1];
+          if (!searchPanel.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+          else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      }
       // "/" opens search from anywhere (except while typing)
       if (e.key === '/' && searchPanel.hidden && !/input|textarea|select/i.test((e.target.tagName || '')) && !e.target.isContentEditable) { e.preventDefault(); open(); }
     });
@@ -2610,6 +2627,47 @@
   };
   document.querySelectorAll('[data-sleigh]').forEach(initSleigh);
   document.addEventListener('shopify:section:load', (e) => e.target.querySelectorAll('[data-sleigh]').forEach(initSleigh));
+
+  /* ---------- Forms with data-validate: friendly inline errors instead of the browser's pop-ups ---------- */
+  const fieldError = (field) => {
+    const box = field.getAttribute('aria-describedby') && document.getElementById(field.getAttribute('aria-describedby'));
+    if (!box || !box.classList.contains('field-error')) return null;
+    return box;
+  };
+  const checkField = (field) => {
+    const box = fieldError(field);
+    if (!box) return true;
+    const v = field.validity;
+    const msg = v.valueMissing || (field.required && !field.value.trim()) ? box.dataset.errorMissing : (!v.valid ? (box.dataset.errorInvalid || box.dataset.errorMissing) : '');
+    box.textContent = msg || '';
+    box.hidden = !msg;
+    if (msg) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid');
+    return !msg;
+  };
+  // Capture phase: runs before the loading spinner and Shopify's spam protection see the submit.
+  document.addEventListener('submit', (e) => {
+    const form = e.target.closest && e.target.closest('form[data-validate]');
+    if (!form) return;
+    const fields = Array.from(form.querySelectorAll('input, textarea, select')).filter((f) => fieldError(f));
+    const bad = fields.filter((f) => !checkField(f));
+    form.dataset.tried = 'true';
+    if (bad.length) { e.preventDefault(); e.stopImmediatePropagation(); bad[0].focus(); }
+  }, true);
+  document.addEventListener('input', (e) => {
+    const form = e.target.closest && e.target.closest('form[data-validate][data-tried]');
+    if (form && fieldError(e.target)) checkField(e.target);
+  });
+
+  /* ---------- Product quantity: whole numbers between 1 and the stock available ---------- */
+  const clampQty = (input) => {
+    if (!input || input.value === '') return;
+    const max = Number(input.max) || Infinity;
+    const n = Math.min(max, Math.max(1, Math.round(Number(input.value)) || 1));
+    if (String(n) !== input.value) input.value = n;
+  };
+  document.addEventListener('change', (e) => { if (e.target.matches && e.target.matches('[data-qty-field]')) clampQty(e.target); });
+  document.addEventListener('focusout', (e) => { if (e.target.matches && e.target.matches('[data-qty-field]')) { if (e.target.value === '') e.target.value = 1; clampQty(e.target); } });
+  document.addEventListener('submit', (e) => { const q = e.target.querySelector && e.target.querySelector('[data-qty-field]'); if (q) { if (q.value === '') q.value = 1; clampQty(q); } }, true);
 
   /* ---------- Lighter animations: pause decorative loops while they're off screen,
      and (Firefox) hold the stars still while scrolling ---------- */

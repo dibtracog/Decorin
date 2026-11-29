@@ -59,7 +59,7 @@
 
     <div class="contact__form-wrap">
       <h2 class="contact__form-title">{{ 'contact.form_title' | t }}</h2>
-      {%- form 'contact', class: 'contact__form' -%}
+      {%- form 'contact', class: 'contact__form', novalidate: 'novalidate', data-validate: '' -%}
         {%- if form.posted_successfully? -%}
           <p class="contact__success" role="status">{% render 'icon', name: 'check' %}{{ 'contact.success' | t }}</p>
         {%- else -%}
@@ -67,11 +67,13 @@
           <div class="contact__row">
             <div class="field">
               <label for="ContactName-{{ section.id }}">{{ 'contact.name' | t }}</label>
-              <input id="ContactName-{{ section.id }}" type="text" name="contact[name]" autocomplete="name" required>
+              <input id="ContactName-{{ section.id }}" type="text" name="contact[name]" autocomplete="name" required aria-describedby="ContactNameError-{{ section.id }}">
+              <p class="field-error" id="ContactNameError-{{ section.id }}" data-error-missing="{{ 'contact.name_missing' | t }}" hidden></p>
             </div>
             <div class="field">
               <label for="ContactEmail-{{ section.id }}">{{ 'contact.email' | t }}</label>
-              <input id="ContactEmail-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" required>
+              <input id="ContactEmail-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" required aria-describedby="ContactEmailError-{{ section.id }}">
+              <p class="field-error" id="ContactEmailError-{{ section.id }}" data-error-missing="{{ 'contact.email_missing' | t }}" data-error-invalid="{{ 'contact.email_invalid' | t }}" hidden></p>
             </div>
           </div>
           <div class="field">
@@ -80,7 +82,8 @@
           </div>
           <div class="field">
             <label for="ContactMessage-{{ section.id }}">{{ 'contact.message' | t }}</label>
-            <textarea id="ContactMessage-{{ section.id }}" name="contact[body]" rows="5" required></textarea>
+            <textarea id="ContactMessage-{{ section.id }}" name="contact[body]" rows="5" required aria-describedby="ContactMessageError-{{ section.id }}"></textarea>
+            <p class="field-error" id="ContactMessageError-{{ section.id }}" data-error-missing="{{ 'contact.message_missing' | t }}" hidden></p>
           </div>
           <button type="submit" class="button button--dark" data-loading-button data-text-loading="{{ 'contact.sending' | t }}"><span>{{ 'contact.send' | t }}</span>{% render 'icon', name: 'arrow-right' %}</button>
         {%- endif -%}

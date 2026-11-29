@@ -102,7 +102,7 @@
 
         <div class="field product__qty"{% unless product.available %} hidden{% endunless %}>
           <label for="Quantity-{{ section.id }}">{{ 'products.quantity' | t }}</label>
-          <input id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1"{% if tracked and current.inventory_quantity > 0 %} max="{{ current.inventory_quantity }}"{% endif %} data-qty-field>
+          <input id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" step="1" inputmode="numeric"{% if tracked and current.inventory_quantity > 0 %} max="{{ current.inventory_quantity }}"{% endif %} data-qty-field>
         </div>
 
         <button type="submit" class="button button--dark button--full product__add{% unless product.available %} is-soon{% endunless %}" data-add-to-cart

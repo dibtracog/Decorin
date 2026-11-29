@@ -2020,3 +2020,8 @@ html:not(.js) .infinite { display: none; }
   /* Santa's sleigh: no soft-edge mask (it forces a full redraw every frame in Firefox). */
   .announcement__sky { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* ---------- Inline form errors (forms with data-validate, e.g. the contact form) ---------- */
+.field-error { margin: 6px 0 0; font-size: 0.875rem; font-weight: 600; color: #b3261e; animation: field-error-in .25s ease; }
+@keyframes field-error-in { from { opacity: 0; transform: translateY(-3px); } }
+[data-validate] [aria-invalid="true"] { border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179, 38, 30, .14); }
