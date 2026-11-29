@@ -35,8 +35,8 @@
       <label class="visually-hidden" for="DeliveryPin-{{ mode }}">{{ 'area.check_label' | t }}</label>
       <input id="DeliveryPin-{{ mode }}" class="delivery-check__input" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6"
         placeholder="{{ placeholder | default: default_placeholder }}" aria-describedby="DeliveryResult-{{ mode }}" data-delivery-input>
+      <p class="delivery-check__result" id="DeliveryResult-{{ mode }}" role="status" aria-live="polite" data-delivery-result hidden></p>
     </div>
-    <p class="delivery-check__result" id="DeliveryResult-{{ mode }}" role="status" aria-live="polite" data-delivery-result hidden></p>
     <p class="delivery-check__more">
       {{ 'area.not_here' | t: city: city }}
       <a href="{{ interest_url | strip }}" data-interest-link>{{ 'area.let_us_know' | t }}{% render 'icon', name: 'arrow-right' %}</a>
