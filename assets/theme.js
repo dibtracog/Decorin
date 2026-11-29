@@ -305,9 +305,20 @@
       return indexPromise;
     };
 
+    // Keep the search box anchored while results swap: the page never shrinks under the visitor mid-search,
+    // and if the box would move, the scroll position follows it.
+    const anchored = (swap) => {
+      const before = input.getBoundingClientRect().top;
+      results.style.minHeight = Math.max(results.offsetHeight, Math.round(window.innerHeight * 0.75)) + 'px';
+      swap();
+      const delta = input.getBoundingClientRect().top - before;
+      if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+      clearTimeout(results._releaseTimer);
+      results._releaseTimer = setTimeout(() => { results.style.minHeight = ''; }, 1500);
+    };
     const restore = () => {
       if (onSearchPage) { window.location.href = catalogue; return; }
-      results.innerHTML = original.html;
+      anchored(() => { results.innerHTML = original.html; });
       if (titleEl) titleEl.textContent = original.title;
       if (introEl) introEl.hidden = original.introHidden;
       history.replaceState({}, '', basePath);
@@ -337,6 +348,8 @@
 
       const terms = q.trim();
       const count = fill((hits.length === 1 ? form.dataset.textOne : form.dataset.textOther) || '{count} pieces', { count: hits.length });
+      let grid = null;
+      anchored(() => {
       results.innerHTML = `
         <div class="search-live__bar">
           <p class="facets__count" role="status">${escapeHtml(count)}</p>
@@ -345,12 +358,14 @@
         ${hits.length
           ? '<ul class="product-grid" role="list"></ul>'
           : `<div class="catalogue__empty"><span aria-hidden="true">\u2726</span><p>${escapeHtml(fill(form.dataset.textEmpty, { terms }))}</p></div>`}`;
-      const grid = results.querySelector('.product-grid');
+      grid = results.querySelector('.product-grid');
       if (grid) hits.forEach((item) => grid.appendChild(item.el.cloneNode(true)));
+      if (titleEl) titleEl.textContent = fill(form.dataset.textTitle, { terms });
+      });
+      if (grid) { markImages(grid); syncWishlist(); }
       results.querySelector('[data-live-clear]').addEventListener('click', () => { input.value = ''; input.focus(); restore(); });
 
       if (titleEl) titleEl.textContent = fill(form.dataset.textTitle, { terms });
-      if (introEl) introEl.hidden = true;
       form.setAttribute('data-has-results', '');
       history.replaceState({}, '', `${basePath}?q=${encodeURIComponent(terms)}`);
     };
@@ -1958,8 +1973,9 @@
     let lastFocus = null, controller = null, timer = null, activeIndex = -1, lastQuery = '';
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const money = (v) => '\u20b9' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const searchUrl = (q) => (st.searchUrl || '/search') + '?q=' + encodeURIComponent(q) + '&type=product';
+    const searchUrl = (q) => (st.searchUrl || '/search') + '?q=' + encodeURIComponent(q) + '&type=product&options%5Bprefix%5D=last';
     const img = (src) => { if (!src) return ''; const u = String(src).replace(/^\/\//, 'https://'); return u + (u.indexOf('?') > -1 ? '&' : '?') + 'width=160'; };
+    const thumb = (p) => { const fi = p.featured_image; const u = p.image || (fi && typeof fi === 'object' ? fi.url : fi); return u && u !== 'null' ? u : ''; };
 
     const open = () => {
       lastFocus = document.activeElement;
@@ -1995,7 +2011,7 @@
         html += '<p class="search-panel__label">' + esc(st.textProducts) + '</p><div class="search-panel__list" role="listbox">' + products.map((p, i) => {
           const soon = p.available === false;
           return '<a class="search-hit' + (soon ? ' is-soon' : '') + '" href="' + esc(p.url) + '" role="option" data-search-hit style="--i:' + i + '">'
-            + '<span class="search-hit__img">' + (p.image || p.featured_image ? '<img src="' + esc(img(p.image || (p.featured_image && p.featured_image.url))) + '" alt="" loading="lazy">' : '<span class="search-hit__ph">\u2726</span>') + '</span>'
+            + '<span class="search-hit__img">' + (thumb(p) ? '<img src="' + esc(img(thumb(p))) + '" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'search-hit__ph\',textContent:\'\\u2726\'}))">' : '<span class="search-hit__ph">\u2726</span>') + '</span>'
             + '<span class="search-hit__text"><span class="search-hit__title">' + esc(p.title) + '</span>'
             + '<span class="search-hit__price">' + (soon ? '<em>' + esc(st.textSoon) + '</em>' : esc(money(p.price))) + '</span></span>'
             + '<span class="search-hit__arrow" aria-hidden="true">\u2192</span></a>';

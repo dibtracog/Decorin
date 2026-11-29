@@ -1835,3 +1835,11 @@ html.search-open { overflow: hidden; }
 html.consent-on .chat-float { opacity: 0; pointer-events: none; }
 @media (max-width: 599px) { .consent { left: 10px; right: 10px; bottom: 10px; width: auto; } }
 @media (prefers-reduced-motion: reduce) { .consent { transition: none; } }
+
+/* ---------- Card badges never collide with the wishlist heart ---------- */
+.product-card .badge { max-width: calc(100% - 70px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.product-card .badge--soon { top: auto; bottom: 12px; max-width: calc(100% - 24px); }
+@media (max-width: 749px) {
+  .product-card .badge { top: 10px; left: 10px; padding: 4px 10px; font-size: 0.625rem; letter-spacing: 0.1em; }
+  .product-card .badge--soon { top: auto; bottom: 10px; }
+}
