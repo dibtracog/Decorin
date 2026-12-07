@@ -95,6 +95,14 @@
     }
     {%- if request.page_type == 'product' -%}
       {%- assign v = product.selected_or_first_available_variant -%}
+      {%- if product.featured_image -%}
+        {%- assign product_image_url = product.featured_image | image_url: width: 1200 -%}
+        {%- if product_image_url contains '//' -%}
+          {%- unless product_image_url contains 'http' -%}
+            {%- assign product_image_url = 'https:' | append: product_image_url -%}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endif -%}
     ,
     {
       "@type": "Product",
@@ -102,7 +110,7 @@
       "url": {{ shop.url | append: product.url | json }},
       "description": {{ product.description | strip_html | strip_newlines | truncate: 500 | json }},
       {%- if product.featured_image -%}
-      "image": [{{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }}],
+      "image": [{{ product_image_url | json }}],
       {%- endif -%}
       {%- if v.sku != blank -%}"sku": {{ v.sku | json }},{%- endif -%}
       "brand": { "@type": "Brand", "name": {{ product.vendor | default: brand | json }} },

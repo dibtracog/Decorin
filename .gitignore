@@ -1,0 +1,29 @@
+# Shopify CLI & app build artifacts
+.shopify/
+**/dist/
+
+# Node / npm (upi-qr-app)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python (catalogue scripts)
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
