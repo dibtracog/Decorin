@@ -2715,7 +2715,9 @@
   function lineInfo(item) {
     if (!item || !item.dataset.variantId) return null;
     let props = {};
-    try { props = JSON.parse(item.dataset.props || '{}') || {}; } catch (e) { props = {}; }
+    try { props = JSON.parse(item.dataset.props || '{}'); } catch (e) { props = null; }
+    // Shopify prints empty line properties as [], but cart/add.js only accepts an object ("expected Array to be a Hash").
+    if (!props || Array.isArray(props) || typeof props !== 'object' || !Object.keys(props).length) props = null;
     return { id: Number(item.dataset.variantId), quantity: Number(item.dataset.qty) || 1, properties: props, title: item.dataset.title || '' };
   }
   let undoEl = null, undoTimer = 0;
@@ -2758,7 +2760,7 @@
         const res = await fetch(cartRoot() + 'cart/add.js', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ items: [{ id: info.id, quantity: info.quantity, properties: info.properties }] }),
+          body: JSON.stringify({ items: [Object.assign({ id: info.id, quantity: info.quantity }, info.properties ? { properties: info.properties } : {})] }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.description || data.message || '');
