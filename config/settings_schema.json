@@ -301,6 +301,34 @@
     ]
   },
   {
+    "name": "Cart & checkout",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Shared by both the slide-out cart drawer and the full cart page."
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_use_upi_page",
+        "label": "Send checkout to the theme's UPI payment page",
+        "default": false,
+        "info": "Off (recommended): customers use Shopify checkout, choose the UPI payment method, and see the QR on the Thank you page. On: skip Shopify checkout and show the theme's QR page (no Shopify order is created)."
+      },
+      {
+        "type": "page",
+        "id": "cart_payment_page",
+        "label": "UPI payment page",
+        "info": "Optional. Leave empty to use the built-in payment page (/cart?view=payment)."
+      },
+      {
+        "type": "url",
+        "id": "cart_return_policy_link",
+        "label": "Return policy link",
+        "info": "Optional. Defaults to /pages/return-policy."
+      }
+    ]
+  },
+  {
     "name": "Privacy",
     "settings": [
       {

@@ -107,9 +107,14 @@
 
         {%- render 'delivery-check', mode: 'cart' -%}
 
-        {%- if section.settings.use_upi_page -%}
+        {%- assign use_upi_page = false -%}
+        {%- if section.settings.use_upi_page or settings.cart_use_upi_page -%}
+          {%- assign use_upi_page = true -%}
+        {%- endif -%}
+        {%- if use_upi_page -%}
           {%- assign payment_url = routes.cart_url | append: '?view=payment' -%}
-          {%- if section.settings.payment_page != blank -%}{%- assign payment_url = section.settings.payment_page.url -%}{%- endif -%}
+          {%- assign configured_payment_page = section.settings.payment_page | default: settings.cart_payment_page -%}
+          {%- if configured_payment_page != blank -%}{%- assign payment_url = configured_payment_page.url -%}{%- endif -%}
           <a class="button button--gold button--full cart-summary__checkout" href="{{ payment_url }}" data-checkout-guard data-loading-button data-text-loading="{{ 'cart.checkout_loading' | t }}">
             {% render 'icon', name: 'lock' %}<span>{{ 'cart.checkout' | t }}</span>
           </a>
@@ -119,7 +124,7 @@
           </button>
         {%- endif -%}
         <p class="cart-summary__guard" data-checkout-hint hidden></p>
-        <p class="cart-summary__policy">{{ 'cart.no_returns' | t }} <a href="{{ section.settings.return_policy_link | default: '/pages/return-policy' }}">{{ 'cart.return_policy' | t }}</a></p>
+        <p class="cart-summary__policy">{{ 'cart.no_returns' | t }} <a href="{{ section.settings.return_policy_link | default: settings.cart_return_policy_link | default: '/pages/return-policy' }}">{{ 'cart.return_policy' | t }}</a></p>
         <noscript>
           <button type="submit" name="update" class="button button--secondary button--full">{{ 'cart.update' | t }}</button>
         </noscript>
