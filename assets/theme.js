@@ -460,6 +460,8 @@
       if (busy) return;
       busy = true;
       const form = section.querySelector('.cart-layout');
+      const item = section.querySelector('[data-cart-line="' + line + '"]');
+      const removed = quantity === 0 ? lineInfo(item) : null;
       form && form.classList.add('is-loading');
       try {
         const res = await fetch(changeUrl, {
@@ -470,6 +472,14 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.description || data.message || '');
         const html = data.sections && data.sections[sectionId];
+        if (removed && item && html && !reduceMotion()) {
+          // Same soft exit as the wishlist: fade and shrink, then the rows below glide up.
+          item.style.height = item.offsetHeight + 'px';
+          void item.offsetHeight;
+          item.classList.add('is-removing');
+          item.style.height = '0px';
+          await new Promise((r) => setTimeout(r, 340));
+        }
         if (html) {
           const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-cart-section]');
           if (fresh) section.innerHTML = fresh.innerHTML;
@@ -481,6 +491,7 @@
           el.textContent = data.item_count;
           el.hidden = data.item_count === 0;
         });
+        if (removed) showUndo(removed, section);
       } catch (err) {
         form && form.classList.remove('is-loading');
         showError(err.message || section.dataset.errorText || 'Something went wrong.');
@@ -512,6 +523,15 @@
       const line = Number(e.target.closest('[data-cart-line]').dataset.cartLine);
       clearTimeout(timer);
       timer = setTimeout(() => { if (e.target.value !== '') update(line, Math.max(0, Number(e.target.value))); }, 600);
+    });
+    // "Undo" put a removed line back: redraw the cart from Shopify.
+    section.addEventListener('decorin:cart-restored', async () => {
+      try {
+        const res = await fetch(window.location.pathname + '?sections=' + sectionId, { headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        const fresh = new DOMParser().parseFromString(data[sectionId], 'text/html').querySelector('[data-cart-section]');
+        if (fresh) { section.innerHTML = fresh.innerHTML; document.dispatchEvent(new CustomEvent('decorin:cart-updated')); }
+      } catch (e) { window.location.reload(); }
     });
     // Enter in a quantity box updates instead of submitting to checkout
     section.addEventListener('keydown', (e) => {
@@ -1421,9 +1441,11 @@
   let drawerBusy = false;
   const changeDrawerLine = async (line, quantity) => {
     const d = getDrawer();
-    if (!d || drawerBusy) return;
+    if (!d || drawerBusy) return false;
     drawerBusy = true;
     const item = d.querySelector('[data-drawer-line="' + line + '"]');
+    const removed = quantity === 0 ? lineInfo(item) : null;
+    let ok = false;
     const err = d.querySelector('[data-drawer-error]');
     if (err) err.hidden = true;
     if (item) item.classList.add('is-updating');
@@ -1446,6 +1468,8 @@
       swapDrawer(data.sections && data.sections['cart-drawer']);
       setCartCount(data.item_count, true);
       if (data.item_count === 0 || quantity === 0) bumpCartIcon();
+      ok = true;
+      if (removed) showUndo(removed, d);
     } catch (e) {
       if (item) {
         item.classList.remove('is-updating');
@@ -1458,6 +1482,7 @@
       drawerLoading(false);
       drawerBusy = false;
     }
+    return ok;
   };
 
   document.addEventListener('click', (e) => {
@@ -2684,6 +2709,188 @@
       clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => { scrollTimer = 0; document.documentElement.classList.remove('is-scrolling'); }, 160);
     }, { passive: true });
+  }
+
+  /* ---------- Cart: "Undo" for 5 seconds after removing a line (drawer and cart page) ---------- */
+  function lineInfo(item) {
+    if (!item || !item.dataset.variantId) return null;
+    let props = {};
+    try { props = JSON.parse(item.dataset.props || '{}') || {}; } catch (e) { props = {}; }
+    return { id: Number(item.dataset.variantId), quantity: Number(item.dataset.qty) || 1, properties: props, title: item.dataset.title || '' };
+  }
+  let undoEl = null, undoTimer = 0;
+  const hideUndo = () => {
+    clearTimeout(undoTimer);
+    if (!undoEl) return;
+    undoEl.classList.remove('is-visible');
+    const el = undoEl;
+    setTimeout(() => { if (!el.classList.contains('is-visible')) el.hidden = true; }, 300);
+  };
+  function showUndo(info, host) {
+    if (!info) return;
+    if (!undoEl) {
+      undoEl = document.createElement('div');
+      undoEl.className = 'cart-undo';
+      undoEl.setAttribute('role', 'status');
+      undoEl.innerHTML = '<span class="cart-undo__msg"></span><button type="button" class="cart-undo__btn"></button><span class="cart-undo__bar" aria-hidden="true"></span>';
+      undoEl.hidden = true;
+    }
+    const drawer = host && host.matches('[data-cart-drawer]') ? host : null;
+    const panel = drawer && drawer.querySelector('.cart-drawer__panel');
+    (panel || document.body).appendChild(undoEl);
+    undoEl.classList.toggle('cart-undo--drawer', !!panel);
+    if (panel) {
+      // Float just above the totals and checkout button, so neither is covered.
+      const foot = panel.querySelector('.cart-drawer__foot');
+      undoEl.style.bottom = ((foot && foot.offsetParent ? foot.offsetHeight : 0) + 14) + 'px';
+    } else undoEl.style.bottom = '';
+    const msg = undoEl.querySelector('.cart-undo__msg');
+    const btn = undoEl.querySelector('.cart-undo__btn');
+    const t = host.dataset;
+    msg.textContent = (t.textRemoved || 'Removed [product]').replace('[product]', info.title);
+    btn.textContent = t.textUndo || 'Undo';
+    btn.disabled = false;
+    btn.onclick = async () => {
+      clearTimeout(undoTimer);
+      btn.disabled = true;
+      undoEl.classList.add('is-restoring');
+      try {
+        const res = await fetch(cartRoot() + 'cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ items: [{ id: info.id, quantity: info.quantity, properties: info.properties }] }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.description || data.message || '');
+        const cart = await (await fetch(cartRoot() + 'cart.js', { headers: { Accept: 'application/json' } })).json();
+        setCartCount(cart.item_count, true);
+        if (getDrawer()) await refreshDrawer();
+        const page = document.querySelector('[data-cart-section]');
+        if (page) page.dispatchEvent(new CustomEvent('decorin:cart-restored'));
+        document.dispatchEvent(new CustomEvent('decorin:cart-updated', { detail: cart }));
+        undoEl.classList.remove('is-restoring');
+        hideUndo();
+      } catch (e) {
+        undoEl.classList.remove('is-restoring');
+        msg.textContent = e.message || host.dataset.errorText || '';
+        btn.hidden = true;
+        undoTimer = setTimeout(() => { hideUndo(); btn.hidden = false; }, 3500);
+      }
+    };
+    btn.hidden = false;
+    undoEl.hidden = false;
+    undoEl.classList.remove('is-visible', 'is-restoring');
+    void undoEl.offsetWidth; // restart the countdown bar
+    undoEl.classList.add('is-visible');
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(hideUndo, 5000);
+  }
+  // Closing the drawer ends the chance to undo.
+  document.addEventListener('click', (e) => { if (undoEl && e.target.closest('[data-drawer-close]') && undoEl.classList.contains('cart-undo--drawer')) hideUndo(); });
+
+  /* ---------- Product page: − / + quantity buttons and the line total on "Add to cart" ---------- */
+  const rupees = (cents) => {
+    const n = Number(cents) / 100;
+    return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  };
+  const syncStepper = (box) => {
+    if (!box) return;
+    const input = box.querySelector('[data-qty-field]');
+    const n = parseInt(input.value, 10) || 1;
+    const max = Number(input.max) || Infinity;
+    const down = box.querySelector('[data-qty-step="-1"]');
+    const up = box.querySelector('[data-qty-step="1"]');
+    if (down) down.setAttribute('aria-disabled', n <= 1 ? 'true' : 'false');
+    if (up) up.setAttribute('aria-disabled', n >= max ? 'true' : 'false');
+  };
+  const updateTotal = (form) => {
+    if (!form) return;
+    const btn = form.querySelector('[data-add-to-cart]');
+    const total = form.querySelector('[data-add-total]');
+    if (!btn || !total) return;
+    const select = form.querySelector('select[name="id"]');
+    const opt = select && select.selectedOptions[0];
+    const price = Number(opt ? opt.dataset.price : btn.dataset.price);
+    const input = form.querySelector('[data-qty-field]');
+    const qty = Math.max(1, parseInt(input && input.value, 10) || 1);
+    total.textContent = btn.disabled || !price ? '' : ' · ' + rupees(price * qty);
+  };
+  document.addEventListener('click', (e) => {
+    const step = e.target.closest && e.target.closest('[data-qty-step]');
+    if (!step) return;
+    const box = step.closest('[data-qty-stepper]');
+    const input = box && box.querySelector('[data-qty-field]');
+    if (!input || step.getAttribute('aria-disabled') === 'true') return;
+    const max = Number(input.max) || Infinity;
+    input.value = Math.min(max, Math.max(1, (parseInt(input.value, 10) || 1) + Number(step.dataset.qtyStep)));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  ['input', 'change'].forEach((type) => document.addEventListener(type, (e) => {
+    if (!e.target.matches) return;
+    if (e.target.matches('[data-qty-field]')) { syncStepper(e.target.closest('[data-qty-stepper]')); updateTotal(e.target.form); }
+    else if (e.target.matches('[data-product-form] select[name="id"]')) {
+      const form = e.target.form;
+      syncStepper(form.querySelector('[data-qty-stepper]'));
+      updateTotal(form);
+    }
+  }));
+  const initProductForms = (root) => root.querySelectorAll('[data-product-form]').forEach((form) => { syncStepper(form.querySelector('[data-qty-stepper]')); updateTotal(form); });
+  initProductForms(document);
+  document.addEventListener('shopify:section:load', (e) => initProductForms(e.target));
+  window.addEventListener('pageshow', (e) => { if (e.persisted) initProductForms(document); });
+
+  /* ---------- Phone numbers: fixed +91 in the box, digits spaced as 98765 43210 ---------- */
+  const phoneDigits10 = (v) => {
+    let d = String(v || '').replace(/\D/g, '');
+    if (d.length > 10 && d.indexOf('91') === 0) d = d.slice(2);
+    if (d.length > 10 && d[0] === '0') d = d.slice(1);
+    return d.slice(0, 10);
+  };
+  const spacedPhone = (d) => (d.length > 5 ? d.slice(0, 5) + ' ' + d.slice(5) : d);
+  document.addEventListener('input', (e) => {
+    const f = e.target;
+    if (!f.matches || !f.matches('[data-phone]')) return;
+    const caret = f.selectionStart == null ? f.value.length : f.selectionStart;
+    const before = phoneDigits10(f.value.slice(0, caret)).length;
+    const next = spacedPhone(phoneDigits10(f.value));
+    if (next === f.value) return;
+    f.value = next;
+    let pos = 0, seen = 0;
+    while (pos < next.length && seen < before) { if (/\d/.test(next[pos])) seen++; pos++; }
+    if (document.activeElement === f) { try { f.setSelectionRange(pos, pos); } catch (err) { /* some input types don't allow it */ } }
+  }, true);
+  // The contact form emails the number as typed, so send it with the country code.
+  document.addEventListener('submit', (e) => {
+    const f = e.target.querySelector && e.target.querySelector('[data-phone-submit]');
+    if (f && phoneDigits10(f.value)) f.value = '+91 ' + spacedPhone(phoneDigits10(f.value));
+  });
+
+  /* ---------- Back to top: appears after scrolling well down; the gold ring shows how far you've come ---------- */
+  const toTop = document.querySelector('[data-to-top]');
+  if (toTop) {
+    let ticking = false, shown = false;
+    const sync = () => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = window.scrollY;
+      const show = y > window.innerHeight * 0.9 && max > window.innerHeight;
+      toTop.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(3) : 0);
+      if (show !== shown) {
+        shown = show;
+        toTop.classList.toggle('is-visible', show);
+        toTop.tabIndex = show ? 0 : -1;
+        toTop.setAttribute('aria-hidden', show ? 'false' : 'true');
+      }
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
+    window.addEventListener('resize', sync);
+    toTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+      const main = document.getElementById('MainContent');
+      if (main) main.focus({ preventScroll: true });
+    });
+    sync();
   }
 
   const initAll = () => document.querySelectorAll('.highlights').forEach(initCarousel);

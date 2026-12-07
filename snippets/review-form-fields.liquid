@@ -27,7 +27,7 @@
   </div>
   <div class="field">
     <label for="ReviewPhone-{{ section.id }}">{{ 'reviews.phone' | t }}</label>
-    <input id="ReviewPhone-{{ section.id }}" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required data-review-phone placeholder="98765 43210">
+    <div class="phone-field"><span class="phone-field__prefix" aria-hidden="true">+91</span><input id="ReviewPhone-{{ section.id }}" type="tel" inputmode="numeric" autocomplete="tel-national" required data-review-phone placeholder="98765 43210" data-phone></div>
     <input type="hidden" name="comment[email]" value="" data-review-email>
     <p class="review-form__error" data-error-for="phone" hidden>{{ 'reviews.phone_invalid' | t }}</p>
     <small>{{ 'reviews.phone_note' | t }}</small>

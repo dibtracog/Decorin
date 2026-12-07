@@ -1,4 +1,4 @@
-<section class="cart-page page-width" data-cart-section="{{ section.id }}" data-change-url="{{ routes.cart_change_url }}" data-error-text="{{ 'cart.error' | t | escape }}">
+<section class="cart-page page-width" data-cart-section="{{ section.id }}" data-change-url="{{ routes.cart_change_url }}" data-error-text="{{ 'cart.error' | t | escape }}" data-text-removed="{{ 'cart.removed' | t | escape }}" data-text-undo="{{ 'cart.undo' | t | escape }}">
   <div class="cart-page__head">
     <div>
       <p class="eyebrow">{{ section.settings.eyebrow }}</p>
@@ -27,7 +27,7 @@
 
         <ul class="cart-items" role="list">
           {%- for item in cart.items -%}
-            <li class="cart-item" data-cart-line="{{ forloop.index }}">
+            <li class="cart-item" data-cart-line="{{ forloop.index }}" data-variant-id="{{ item.variant_id }}" data-qty="{{ item.quantity }}" data-title="{{ item.product.title | escape }}" data-props="{{ item.properties | json | escape }}">
               <a class="cart-item__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
                 {%- if item.image -%}
                   {{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 300', sizes: '120px', alt: '', class: 'skeleton-img' }}

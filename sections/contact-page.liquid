@@ -78,7 +78,7 @@
           </div>
           <div class="field">
             <label for="ContactPhone-{{ section.id }}">{{ 'contact.phone' | t }}</label>
-            <input id="ContactPhone-{{ section.id }}" type="tel" name="contact[phone]" autocomplete="tel" placeholder="98765 43210">
+            <div class="phone-field"><span class="phone-field__prefix" aria-hidden="true">+91</span><input id="ContactPhone-{{ section.id }}" type="tel" name="contact[phone]" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" data-phone data-phone-submit></div>
           </div>
           <div class="field">
             <label for="ContactMessage-{{ section.id }}">{{ 'contact.message' | t }}</label>
