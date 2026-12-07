@@ -139,6 +139,21 @@
             <p>{{ section.settings.after_text }}</p>
           </div>
         {%- endif -%}
+
+        {%- liquid
+          assign proof_digits = settings.chat_number | remove: ' ' | remove: '+' | remove: '-' | remove: '(' | remove: ')'
+          assign proof_amount = 'Rs ' | append: upi_amount
+          assign proof_msg = 'pay.proof_message' | t: reference: ref, amount: proof_amount, note: note
+        -%}
+        {%- if vpa != blank and proof_digits != blank -%}
+          <div class="pay__proof">
+            <p class="pay__proof-title">{{ 'pay.proof_title' | t }}</p>
+            <p class="pay__proof-body">{{ 'pay.proof_body' | t }}</p>
+            <a class="button button--secondary button--full pay__proof-btn" href="https://wa.me/{{ proof_digits }}?text={{ proof_msg | url_encode | replace: '+', '%20' }}" target="_blank" rel="noopener">
+              {% render 'icon', name: 'whatsapp' %}<span>{{ 'pay.proof_button' | t }}</span>
+            </a>
+          </div>
+        {%- endif -%}
       </aside>
     </div>
   {%- endif -%}

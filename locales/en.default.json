@@ -37,7 +37,8 @@
     "seen_all": "You’ve seen all {{ count }} pieces",
     "offline": "You’re offline. We’ll pick up where you left off once you’re back.",
     "offline_wait": "You’re offline. We’ll open that page as soon as you’re back online.",
-    "back_online": "You’re back online."
+    "back_online": "You’re back online.",
+    "submenu": "Toggle {{ title }} menu"
   },
   "countdown": {
     "days": "Days",
@@ -73,6 +74,7 @@
     "gallery_prev": "Previous image",
     "gallery_next": "Next image",
     "gallery_close": "Close gallery",
+    "gallery_goto": "View image {{ index }} of {{ count }}",
     "added_short": "Added",
     "choose_options": "Choose options",
     "ask_whatsapp": "Ask on WhatsApp",
@@ -186,7 +188,11 @@
     "reference": "Payment reference",
     "not_configured": "UPI payments are being set up. Please check back shortly.",
     "product_cost": "Product cost",
-    "handling": "Handling fee"
+    "handling": "Handling fee",
+    "proof_title": "Paid? Send us your payment screenshot",
+    "proof_body": "Tap below to open WhatsApp with your order details filled in, then attach the screenshot from your UPI app. We'll confirm your order faster.",
+    "proof_button": "Send payment proof on WhatsApp",
+    "proof_message": "Hi DecorIn! I've paid for my order.\nPayment reference: {{ reference }}\nAmount: {{ amount }}\nPayment note: {{ note }}\nI'm attaching my payment screenshot."
   },
   "reviews": {
     "write": "Write a review",

@@ -26,6 +26,45 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  /* ---------- Shared keyboard focus trap for modal dialogs ---------- */
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  const trapFocus = (container, e) => {
+    if (e.key !== 'Tab' || !container) return;
+    const list = Array.from(container.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null && !el.closest('[hidden]'));
+    if (!list.length) return;
+    const first = list[0], last = list[list.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault(); first.focus();
+    }
+  };
+
+  /* ---------- Desktop header dropdown menus ---------- */
+  const closeNavDropdowns = (except) => {
+    document.querySelectorAll('[data-nav-dropdown].is-open').forEach((li) => {
+      if (li === except) return;
+      li.classList.remove('is-open');
+      const btn = li.querySelector('[data-nav-toggle]');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  };
+  document.addEventListener('click', (e) => {
+    const toggle = e.target.closest && e.target.closest('[data-nav-toggle]');
+    if (toggle) {
+      const li = toggle.closest('[data-nav-dropdown]');
+      const opening = !li.classList.contains('is-open');
+      closeNavDropdowns(li);
+      li.classList.toggle('is-open', opening);
+      toggle.setAttribute('aria-expanded', String(opening));
+      return;
+    }
+    if (!e.target.closest || !e.target.closest('[data-nav-dropdown]')) closeNavDropdowns();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeNavDropdowns();
+  });
+
   /* ---------- Mobile menu ---------- */
   const menu = document.querySelector('[data-menu]');
   const openBtn = document.querySelector('[data-menu-open]');
@@ -34,6 +73,7 @@
     // header bar, so it lives directly under <body>.
     if (menu.parentElement !== document.body) document.body.appendChild(menu);
     const closeBtn = menu.querySelector('[data-menu-close]');
+    const panel = menu.querySelector('.mobile-menu__panel') || menu;
     const open = () => {
       menu.hidden = false;
       requestAnimationFrame(() => menu.classList.add('is-open'));
@@ -51,7 +91,11 @@
     openBtn.addEventListener('click', open);
     closeBtn && closeBtn.addEventListener('click', close);
     menu.addEventListener('click', (e) => { if (e.target === menu) close(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) close(); });
+    document.addEventListener('keydown', (e) => {
+      if (!menu.classList.contains('is-open')) return;
+      if (e.key === 'Escape') close();
+      else trapFocus(panel, e);
+    });
   }
 
   /* ---------- Countdown ---------- */
@@ -1000,6 +1044,16 @@
     if (state === 'ok' || state === 'no') {
       areaSet(pin);
       if (opts.save !== false) saveArea(box, pin, state === 'ok');
+      if (opts.sync !== false) {
+        document.querySelectorAll('[data-delivery-check]').forEach((other) => {
+          if (other === box) return;
+          const otherInput = other.querySelector('[data-delivery-input]');
+          if (otherInput && otherInput.value !== pin) {
+            otherInput.value = pin;
+            runCheck(other, { quiet: true, save: false, sync: false });
+          }
+        });
+      }
     }
     updateGuard();
     return state;
@@ -1428,6 +1482,11 @@
     setTimeout(() => panel && panel.focus({ preventScroll: true }), 60);
     if (drawerStale) refreshDrawer();
   };
+  document.addEventListener('keydown', (e) => {
+    const d = getDrawer();
+    if (!d || !d.classList.contains('is-open')) return;
+    trapFocus(d.querySelector('.cart-drawer__panel') || d, e);
+  });
 
   const closeDrawer = () => {
     const d = getDrawer();
@@ -1849,28 +1908,71 @@
   syncWishlist();
   renderWishlistPage();
 
-  /* ---------- Product gallery: swipe dots on mobile + full-screen zoom ---------- */
+  /* ---------- Product gallery: swipe dots, arrows, desktop thumbnails + full-screen zoom ---------- */
   const initGallery = () => {
     document.querySelectorAll('[data-gallery]').forEach((gallery) => {
       if (gallery.dataset.ready) return;
       gallery.dataset.ready = 'true';
       const track = gallery.querySelector('[data-gallery-track]');
-      const dots = Array.from(gallery.querySelectorAll('[data-gallery-dots] > *'));
-      if (track && dots.length) {
-        let ticking = false;
-        track.addEventListener('scroll', () => {
-          if (ticking) return;
-          ticking = true;
-          requestAnimationFrame(() => {
-            const items = Array.from(track.children);
-            const mid = track.scrollLeft + track.clientWidth / 2;
-            let best = 0, dist = Infinity;
-            items.forEach((it, i) => { const c = it.offsetLeft + it.offsetWidth / 2; const d = Math.abs(c - mid); if (d < dist) { dist = d; best = i; } });
-            dots.forEach((dot, i) => dot.classList.toggle('is-active', i === best));
-            ticking = false;
-          });
-        }, { passive: true });
-      }
+      const items = track ? Array.from(track.querySelectorAll('[data-gallery-item]')) : [];
+      const dots = Array.from(gallery.querySelectorAll('[data-gallery-dot]'));
+      const thumbs = Array.from(gallery.querySelectorAll('[data-gallery-thumb]'));
+      const prevBtn = gallery.querySelector('[data-gallery-prev]');
+      const nextBtn = gallery.querySelector('[data-gallery-next]');
+      if (!track || items.length < 2) return;
+
+      let active = 0;
+      const setActive = (idx) => {
+        active = Math.max(0, Math.min(items.length - 1, idx));
+        dots.forEach((d, i) => {
+          d.classList.toggle('is-active', i === active);
+          if (i === active) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+        });
+        thumbs.forEach((t, i) => {
+          t.classList.toggle('is-active', i === active);
+          if (i === active) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+        });
+        if (prevBtn) prevBtn.disabled = active === 0;
+        if (nextBtn) nextBtn.disabled = active === items.length - 1;
+      };
+
+      const goTo = (idx) => {
+        const target = items[Math.max(0, Math.min(items.length - 1, idx))];
+        if (!target) return;
+        setActive(idx);
+        const horizontal = track.scrollWidth > track.clientWidth + 4;
+        if (horizontal) {
+          track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+        } else {
+          target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      };
+
+      gallery._goTo = goTo;
+      gallery._goToMedia = (mediaId) => {
+        if (!mediaId) return;
+        const idx = items.findIndex((it) => it.dataset.mediaId === String(mediaId));
+        if (idx >= 0) goTo(idx);
+      };
+
+      dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+      thumbs.forEach((t, i) => t.addEventListener('click', () => goTo(i)));
+      prevBtn && prevBtn.addEventListener('click', () => goTo(active - 1));
+      nextBtn && nextBtn.addEventListener('click', () => goTo(active + 1));
+
+      let ticking = false;
+      track.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const mid = track.scrollLeft + track.clientWidth / 2;
+          let best = 0, dist = Infinity;
+          items.forEach((it, i) => { const c = it.offsetLeft + it.offsetWidth / 2; const d = Math.abs(c - mid); if (d < dist) { dist = d; best = i; } });
+          setActive(best);
+          ticking = false;
+        });
+      }, { passive: true });
+      setActive(0);
     });
   };
 
@@ -2805,7 +2907,7 @@
     if (down) down.setAttribute('aria-disabled', n <= 1 ? 'true' : 'false');
     if (up) up.setAttribute('aria-disabled', n >= max ? 'true' : 'false');
   };
-  const updateTotal = (form) => {
+  const updateTotal = (form, opts = {}) => {
     if (!form) return;
     const btn = form.querySelector('[data-add-to-cart]');
     const total = form.querySelector('[data-add-total]');
@@ -2813,9 +2915,56 @@
     const select = form.querySelector('select[name="id"]');
     const opt = select && select.selectedOptions[0];
     const price = Number(opt ? opt.dataset.price : btn.dataset.price);
+    const comparePrice = Number(opt ? opt.dataset.comparePrice : 0);
+    const variantTitle = opt ? (opt.dataset.variantTitle || '') : '';
     const input = form.querySelector('[data-qty-field]');
     const qty = Math.max(1, parseInt(input && input.value, 10) || 1);
     total.textContent = btn.disabled || !price ? '' : ' · ' + rupees(price * qty);
+
+    const section = form.closest('.product');
+    if (!section) return;
+
+    // Update main headline price (and compare-at price) on variant change
+    if (opt && price) {
+      const priceEl = section.querySelector('[data-product-price]');
+      if (priceEl) {
+        priceEl.innerHTML = escHtml(rupees(price)) + (comparePrice > price ? ' <s>' + escHtml(rupees(comparePrice)) + '</s>' : '');
+      }
+    }
+
+    // Keep mobile sticky Add-to-Cart bar synced with variant, quantity & live total
+    const stickyPrice = section.querySelector('[data-sticky-price]');
+    if (stickyPrice && price) stickyPrice.textContent = rupees(price * qty);
+    const stickyMeta = section.querySelector('[data-sticky-meta]');
+    if (stickyMeta) {
+      const parts = [];
+      if (variantTitle && variantTitle !== 'Default Title') parts.push(variantTitle);
+      if (qty > 1) parts.push('×' + qty);
+      stickyMeta.textContent = parts.join(' · ');
+      stickyMeta.hidden = !parts.length;
+    }
+
+    // Update URL (?variant=), share links, and variant photo when the user picks a variant
+    if (opts.variantChanged && opt) {
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('variant', opt.value);
+        history.replaceState(null, '', u.toString());
+      } catch (e) {}
+      const shareScope = section.querySelector('[data-share-scope]');
+      if (shareScope && price) {
+        const variantUrl = (shareScope.dataset.baseUrl || location.href.split('?')[0]) + '?variant=' + encodeURIComponent(opt.value);
+        const wa = shareScope.querySelector('[data-share-wa]');
+        if (wa && shareScope.dataset.shareTemplate) {
+          const msg = shareScope.dataset.shareTemplate.replace('__PRICE__', rupees(price)).replace('__URL__', variantUrl);
+          wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+        }
+        const copyBtn = shareScope.querySelector('[data-copy-link]');
+        if (copyBtn) copyBtn.dataset.copyLink = variantUrl;
+      }
+      const gallery = section.querySelector('[data-gallery]');
+      if (gallery && gallery._goToMedia && opt.dataset.mediaId) gallery._goToMedia(opt.dataset.mediaId);
+    }
   };
   document.addEventListener('click', (e) => {
     const step = e.target.closest && e.target.closest('[data-qty-step]');
@@ -2834,7 +2983,7 @@
     else if (e.target.matches('[data-product-form] select[name="id"]')) {
       const form = e.target.form;
       syncStepper(form.querySelector('[data-qty-stepper]'));
-      updateTotal(form);
+      updateTotal(form, { variantChanged: type === 'change' });
     }
   }));
   const initProductForms = (root) => root.querySelectorAll('[data-product-form]').forEach((form) => { syncStepper(form.querySelector('[data-qty-stepper]')); updateTotal(form); });

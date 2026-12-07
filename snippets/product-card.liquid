@@ -54,6 +54,12 @@
         <p class="quick-add__error" role="alert" data-add-error hidden></p>
         <p class="visually-hidden" role="status" aria-live="polite" data-add-status></p>
       </form>
+    {%- elsif product.available -%}
+      <div class="product-card__quick">
+        <a class="quick-add quick-add--link" href="{{ product.url }}">
+          <span class="quick-add__label">{{ 'products.choose_options' | t }}</span>
+        </a>
+      </div>
     {%- endif -%}
   </div>
 

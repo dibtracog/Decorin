@@ -33,10 +33,18 @@
                 <div class="drawer-item__info">
                   <a class="drawer-item__title" href="{{ item.url }}">{{ item.product.title }}</a>
                   {%- unless item.product.has_only_default_variant -%}<p class="drawer-item__variant">{{ item.variant.title }}</p>{%- endunless -%}
+                  {%- for property in item.properties -%}
+                    {%- unless property.last == blank or property.first contains '_' -%}
+                      <p class="drawer-item__variant">{{ property.first }}: {{ property.last }}</p>
+                    {%- endunless -%}
+                  {%- endfor -%}
                   <p class="drawer-item__price">
                     {{ item.final_line_price | money | replace: 'Rs. ', '₹' }}
                     {%- if item.original_line_price > item.final_line_price -%}<s>{{ item.original_line_price | money | replace: 'Rs. ', '₹' }}</s>{%- endif -%}
                   </p>
+                  {%- for discount in item.line_level_discount_allocations -%}
+                    <p class="drawer-item__discount">✦ {{ discount.discount_application.title }} (−{{ discount.amount | money | replace: 'Rs. ', '₹' }})</p>
+                  {%- endfor -%}
                   <div class="drawer-item__row">
                     <div class="qty qty--sm">
                       <button type="button" class="qty__btn" data-drawer-qty="-1" aria-label="{{ 'cart.decrease' | t: product: item.product.title | escape }}">{% render 'icon', name: 'minus' %}</button>
