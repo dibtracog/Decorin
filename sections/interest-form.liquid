@@ -44,7 +44,7 @@
             </div>
             <div class="field">
               <label for="InterestPhone-{{ section.id }}">{{ 'interest.phone' | t }}</label>
-              <input id="InterestPhone-{{ section.id }}" type="tel" name="contact[Phone]" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="98765 43210" required data-interest-field="phone">
+              <div class="phone-field"><span class="phone-field__prefix" aria-hidden="true">+91</span><input id="InterestPhone-{{ section.id }}" type="tel" name="contact[Phone]" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" required data-interest-field="phone" data-phone></div>
               <p class="interest__error" data-error-for="phone" hidden>{{ 'interest.error_phone' | t }}</p>
             </div>
           </div>

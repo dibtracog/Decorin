@@ -3,7 +3,7 @@
   theme.js re-renders [data-drawer-content] through the Section Rendering API (?sections=cart-drawer)
   after adds and quantity changes, so the drawer never needs a page reload.
 {%- endcomment -%}
-<div class="cart-drawer" data-cart-drawer data-change-url="{{ routes.cart_change_url }}" data-error-text="{{ 'cart.error' | t | escape }}" hidden>
+<div class="cart-drawer" data-cart-drawer data-change-url="{{ routes.cart_change_url }}" data-error-text="{{ 'cart.error' | t | escape }}" data-text-removed="{{ 'cart.removed' | t | escape }}" data-text-undo="{{ 'cart.undo' | t | escape }}" hidden>
   <div class="cart-drawer__overlay" data-drawer-close></div>
   <div class="cart-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="CartDrawerTitle" tabindex="-1">
     <div class="cart-drawer__progress" aria-hidden="true"></div>
@@ -22,7 +22,7 @@
         <form action="{{ routes.cart_url }}" method="post" class="cart-drawer__form" novalidate>
           <ul class="cart-drawer__items" role="list">
             {%- for item in cart.items -%}
-              <li class="drawer-item" data-drawer-line="{{ forloop.index }}" style="--i: {{ forloop.index0 }}">
+              <li class="drawer-item" data-drawer-line="{{ forloop.index }}" data-variant-id="{{ item.variant_id }}" data-qty="{{ item.quantity }}" data-title="{{ item.product.title | escape }}" data-props="{{ item.properties | json | escape }}" style="--i: {{ forloop.index0 }}">
                 <a class="drawer-item__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
                   {%- if item.image -%}
                     {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', sizes: '88px', alt: '', class: 'skeleton-img' }}
