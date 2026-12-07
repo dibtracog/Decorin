@@ -2194,3 +2194,18 @@ html.sticky-atc-on .to-top { bottom: 98px; }
 .pay__proof-body { margin: 0; font-size: 0.875rem; color: color-mix(in srgb, var(--c-text) 74%, transparent); line-height: 1.5; }
 .pay__proof-btn { margin-top: 4px; gap: 8px; }
 .pay__proof-btn svg { width: 18px; height: 18px; }
+
+/* ---------- Hero gold text: a soft mirror-like reflection that follows the cursor ----------
+   theme.js adds .is-mirror (pointer devices only) and sets --mx/--my (cursor, px inside the text),
+   --mp (cursor's place along the 105° streak) and --ma (0–1 fade). */
+.text-shimmer.is-mirror {
+  --mx: -999px; --my: -999px; --mp: -999px; --ma: 0;
+  background-image:
+    radial-gradient(circle 3.2em at var(--mx) var(--my), rgba(255, 251, 236, var(--ma)) 0%, rgba(255, 236, 180, calc(.85 * var(--ma))) 24%, rgba(246, 210, 120, calc(.45 * var(--ma))) 52%, rgba(240, 200, 110, 0) 80%),
+    linear-gradient(105deg, rgba(255, 248, 230, 0) calc(var(--mp) - 2.6em), rgba(255, 246, 218, calc(.6 * var(--ma))) var(--mp), rgba(255, 248, 230, 0) calc(var(--mp) + 2.6em)),
+    linear-gradient(105deg, rgba(255, 248, 230, 0) calc(var(--mp) + 2.6em), rgba(255, 248, 230, calc(.38 * var(--ma))) calc(var(--mp) + 3.5em), rgba(255, 248, 230, 0) calc(var(--mp) + 4.6em)),
+    radial-gradient(circle 9em at var(--mx) var(--my), rgba(80, 50, 14, 0) 35%, rgba(80, 50, 14, calc(.32 * var(--ma))) 100%),
+    linear-gradient(110deg, var(--c-gold-dark) 0%, var(--c-gold-light) 25%, #fff6e0 40%, var(--c-gold) 55%, var(--c-gold-dark) 75%, var(--c-gold-light) 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 250% 100%;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}

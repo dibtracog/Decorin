@@ -3044,6 +3044,70 @@
     sync();
   }
 
+  /* ---------- Hero gold text: mirror-like reflection that follows the cursor ---------- */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const ANGLE = 105 * Math.PI / 180; // matches the streak gradient in base.css
+    const SIN = Math.sin(ANGLE), COS = Math.cos(ANGLE);
+    const mirrors = new WeakSet();
+    const initMirror = (text) => {
+      if (mirrors.has(text)) return;
+      mirrors.add(text);
+      const hero = text.closest('.hero') || text.parentElement;
+      text.classList.add('is-mirror');
+      const cur = { x: 0, y: 0, a: 0 }, tgt = { x: 0, y: 0, a: 0 };
+      let raf = 0, primed = false;
+      let px = 0, py = 0, pw = 1, ph = 1; // cursor inside the text's background box
+      const locate = () => {
+        // An inline phrase that wraps paints its background as one strip, line after line,
+        // so find the line nearest the cursor and add the widths of the lines before it.
+        const rects = [...text.getClientRects()];
+        if (!rects.length) return;
+        let best = 0, bestD = Infinity, before = 0, offset = 0;
+        rects.forEach((r, i) => {
+          const d = Math.max(r.top - cur.y, 0, cur.y - r.bottom) * 4 + Math.max(r.left - cur.x, 0, cur.x - r.right);
+          if (d < bestD) { bestD = d; best = i; offset = before; }
+          before += r.width;
+        });
+        const r = rects[best];
+        px = offset + (cur.x - r.left); py = cur.y - r.top;
+        pw = before; ph = Math.max(...rects.map((q) => q.height));
+      };
+      const paint = () => {
+        locate();
+        const len = Math.abs(pw * SIN) + Math.abs(ph * COS);
+        const along = (px - pw / 2) * SIN - (py - ph / 2) * COS + len / 2;
+        text.style.setProperty('--mx', px.toFixed(1) + 'px');
+        text.style.setProperty('--my', py.toFixed(1) + 'px');
+        text.style.setProperty('--mp', along.toFixed(1) + 'px');
+        text.style.setProperty('--ma', cur.a.toFixed(3));
+      };
+      const step = () => {
+        const k = reduceMotion() ? 1 : 0.14; // gentle trailing, like light sliding over metal
+        cur.x += (tgt.x - cur.x) * k; cur.y += (tgt.y - cur.y) * k; cur.a += (tgt.a - cur.a) * (k * 0.8 || 1);
+        paint();
+        const settled = Math.abs(tgt.x - cur.x) < 0.3 && Math.abs(tgt.y - cur.y) < 0.3 && Math.abs(tgt.a - cur.a) < 0.004;
+        if (settled) { cur.x = tgt.x; cur.y = tgt.y; cur.a = tgt.a; paint(); raf = 0; } else raf = requestAnimationFrame(step);
+      };
+      const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+      hero.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        tgt.x = e.clientX; tgt.y = e.clientY;
+        // brightest right over the words, softer as the cursor wanders away
+        const r = text.getBoundingClientRect();
+        const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
+        const dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+        tgt.a = Math.max(0.35, 1 - Math.hypot(dx, dy) / 420);
+        if (!primed) { primed = true; cur.x = tgt.x; cur.y = tgt.y; }
+        kick();
+      }, { passive: true });
+      hero.addEventListener('pointerleave', () => { tgt.a = 0; kick(); });
+      window.addEventListener('scroll', () => { if (cur.a > 0.004) paint(); }, { passive: true });
+    };
+    const initMirrors = (root) => root.querySelectorAll('.hero .text-shimmer').forEach(initMirror);
+    initMirrors(document);
+    document.addEventListener('shopify:section:load', (e) => initMirrors(e.target));
+  }
+
   const initAll = () => document.querySelectorAll('.highlights').forEach(initCarousel);
   initAll();
   // Re-init when sections are edited in the Shopify theme editor
