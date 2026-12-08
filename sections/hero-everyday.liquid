@@ -1,7 +1,7 @@
 {%- comment -%}
   Everyday home-page hero (no festive content). Shown when Theme settings → Seasonal look is "Everyday";
   the New Year hero takes over in festive mode. Same midnight-and-gold look, with a gold arch outline
-  in place of the big year, and a row of shop promises in place of the countdown.
+  around the hero content in place of the big year, and a row of shop promises in place of the countdown.
 {%- endcomment -%}
 {%- if settings.site_mode == 'everyday' -%}
 {%- assign city = settings.area_city | default: 'Jaipur' -%}
@@ -14,24 +14,13 @@
 
   {% render 'starfield', count: 32 %}
 
-  {%- if section.settings.show_arch -%}
-    <svg class="hero__arch" viewBox="0 0 600 760" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="HeroArch-{{ section.id }}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="currentColor" stop-opacity=".55"/>
-          <stop offset=".7" stop-color="currentColor" stop-opacity=".16"/>
-          <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <g fill="none" stroke="url(#HeroArch-{{ section.id }})">
-        <path d="M30 760 V300 A270 270 0 0 1 570 300 V760" stroke-width="1.4"/>
-        <path d="M62 760 V304 A238 238 0 0 1 538 304 V760" stroke-width=".8"/>
-      </g>
-      <path class="hero__arch-star" d="M300 24 l5 15 15 5 -15 5 -5 15 -5 -15 -15 -5 15 -5z" fill="currentColor"/>
-    </svg>
-  {%- endif -%}
 
   <div class="hero__content page-width">
+    {%- if section.settings.show_arch -%}
+      <div class="hero__arch" aria-hidden="true">
+        <svg class="hero__arch-star" viewBox="0 0 24 24" focusable="false"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" fill="currentColor"/></svg>
+      </div>
+    {%- endif -%}
     {%- if section.settings.eyebrow != blank -%}
       <p class="hero__eyebrow reveal" style="--delay: 0.1s">
         <span class="hero__eyebrow-line"></span>
