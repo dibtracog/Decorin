@@ -20,6 +20,31 @@
     ]
   },
   {
+    "name": "Seasonal look",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Switch the whole store between the everyday look and the New Year look. Colours and fonts stay the same; the festive hero, Santa's sleigh, the countdown, the New Year banner and the festive wording only appear in New Year mode."
+      },
+      {
+        "type": "select",
+        "id": "site_mode",
+        "label": "Look",
+        "options": [
+          {
+            "value": "everyday",
+            "label": "Everyday"
+          },
+          {
+            "value": "festive",
+            "label": "New Year (festive)"
+          }
+        ],
+        "default": "everyday"
+      }
+    ]
+  },
+  {
     "name": "Colors",
     "settings": [
       {

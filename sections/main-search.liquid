@@ -2,7 +2,7 @@
   <div class="catalogue__hero catalogue__hero--compact">
     {% render 'starfield', count: 24 %}
     <div class="page-width catalogue__hero-content">
-      <p class="eyebrow eyebrow--light">{{ section.settings.eyebrow }}</p>
+      <p class="eyebrow eyebrow--light">{% if settings.site_mode == 'everyday' %}{{ section.settings.eyebrow_everyday }}{% else %}{{ section.settings.eyebrow }}{% endif %}</p>
       <h1 class="catalogue__title" data-results-title>
         {%- if search.performed and search.terms != blank -%}
           {{ 'search.results_for' | t: terms: search.terms }}
@@ -67,7 +67,8 @@
 {
   "name": "Search results",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The New Year Collection" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (New Year look)", "default": "The New Year Collection" },
+    { "type": "text", "id": "eyebrow_everyday", "label": "Eyebrow (everyday look)", "default": "The DecorIn Collection" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Search the catalogue" },
     { "type": "range", "id": "products_per_page", "label": "Results per page", "min": 8, "max": 48, "step": 4, "default": 48 }
   ]

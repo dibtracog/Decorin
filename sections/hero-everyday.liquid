@@ -1,0 +1,106 @@
+{%- comment -%}
+  Everyday home-page hero (no festive content). Shown when Theme settings → Seasonal look is "Everyday";
+  the New Year hero takes over in festive mode. Same midnight-and-gold look, with a gold arch outline
+  in place of the big year, and a row of shop promises in place of the countdown.
+{%- endcomment -%}
+{%- if settings.site_mode == 'everyday' -%}
+{%- assign city = settings.area_city | default: 'Jaipur' -%}
+<section class="hero hero--everyday{% if section.settings.image %} hero--has-image{% endif %}" id="Hero-{{ section.id }}">
+  {%- if section.settings.image -%}
+    <div class="hero__media" aria-hidden="true">
+      {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '750, 1100, 1500, 2000, 2400', alt: '' }}
+    </div>
+  {%- endif -%}
+
+  {% render 'starfield', count: 32 %}
+
+  {%- if section.settings.show_arch -%}
+    <svg class="hero__arch" viewBox="0 0 600 760" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="HeroArch-{{ section.id }}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="currentColor" stop-opacity=".55"/>
+          <stop offset=".7" stop-color="currentColor" stop-opacity=".16"/>
+          <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#HeroArch-{{ section.id }})">
+        <path d="M30 760 V300 A270 270 0 0 1 570 300 V760" stroke-width="1.4"/>
+        <path d="M62 760 V304 A238 238 0 0 1 538 304 V760" stroke-width=".8"/>
+      </g>
+      <path class="hero__arch-star" d="M300 24 l5 15 15 5 -15 5 -5 15 -5 -15 -15 -5 15 -5z" fill="currentColor"/>
+    </svg>
+  {%- endif -%}
+
+  <div class="hero__content page-width">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="hero__eyebrow reveal" style="--delay: 0.1s">
+        <span class="hero__eyebrow-line"></span>
+        {{ section.settings.eyebrow }}
+        <span class="hero__eyebrow-line"></span>
+      </p>
+    {%- endif -%}
+
+    <h1 class="hero__title reveal" style="--delay: 0.25s">
+      {{ section.settings.heading }}
+      {%- if section.settings.heading_emphasis != blank %}
+        <em class="text-shimmer">{{ section.settings.heading_emphasis }}</em>
+      {%- endif -%}
+    </h1>
+
+    {%- if section.settings.text != blank -%}
+      <p class="hero__text reveal" style="--delay: 0.4s">{{ section.settings.text }}</p>
+    {%- endif -%}
+
+    <div class="hero__actions reveal" style="--delay: 0.55s">
+      <a class="button button--gold" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+        {{ section.settings.button_label }}
+        {% render 'icon', name: 'arrow-right' %}
+      </a>
+      {%- if section.settings.secondary_label != blank -%}
+        <a class="button button--ghost" href="#highlights">{{ section.settings.secondary_label }}</a>
+      {%- endif -%}
+    </div>
+
+    {%- liquid
+      assign p1 = section.settings.promise_1
+      assign p2 = section.settings.promise_2
+      assign p3 = section.settings.promise_3 | replace: '[city]', city
+    -%}
+    {%- if p1 != blank or p2 != blank or p3 != blank -%}
+      <ul class="hero__promises reveal" style="--delay: 0.7s" role="list">
+        {%- if p1 != blank -%}<li>{% render 'icon', name: 'sparkle' %}<span>{{ p1 }}</span></li>{%- endif -%}
+        {%- if p2 != blank -%}<li>{% render 'icon', name: 'gift' %}<span>{{ p2 }}</span></li>{%- endif -%}
+        {%- if p3 != blank -%}<li>{% render 'icon', name: 'truck' %}<span>{{ p3 }}</span></li>{%- endif -%}
+      </ul>
+    {%- endif -%}
+  </div>
+
+  <a class="hero__scroll" href="#highlights">
+    <span class="visually-hidden">{{ 'general.scroll_down' | t }}</span>
+    <span class="hero__scroll-line" aria-hidden="true"></span>
+  </a>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Hero – everyday look",
+  "settings": [
+    { "type": "paragraph", "content": "Shown when Theme settings → Seasonal look is set to Everyday. In New Year mode the New Year hero is shown instead." },
+    { "type": "image_picker", "id": "image", "label": "Background image (optional)", "info": "Shown under a dark overlay. Leave empty for the starry night design." },
+    { "type": "checkbox", "id": "show_arch", "label": "Show gold arch outline", "default": true },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Handpicked home decor" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Thoughtful decor for" },
+    { "type": "text", "id": "heading_emphasis", "label": "Heading (highlighted ending)", "default": "a home you'll love." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Fountains, vases, wall art and cosy textiles, chosen piece by piece to bring warmth and character to every room." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the collection" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Defaults to the full catalogue." },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button label", "default": "See the highlights" },
+    { "type": "header", "content": "Promises" },
+    { "type": "text", "id": "promise_1", "label": "Promise 1", "default": "Handpicked pieces" },
+    { "type": "text", "id": "promise_2", "label": "Promise 2", "default": "Gift-ready packing" },
+    { "type": "text", "id": "promise_3", "label": "Promise 3", "default": "Delivered across [city]", "info": "[city] becomes the delivery city from Theme settings." }
+  ],
+  "presets": [{ "name": "Hero – everyday look" }]
+}
+{% endschema %}

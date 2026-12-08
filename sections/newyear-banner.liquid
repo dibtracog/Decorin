@@ -1,3 +1,4 @@
+{%- unless settings.site_mode == 'everyday' -%}
 <section class="ny-banner">
   <div class="page-width">
     <div class="ny-banner__inner">
@@ -19,9 +20,11 @@
   </div>
 </section>
 
+{%- endunless -%}
+
 {% schema %}
 {
-  "name": "New Year banner",
+  "name": "Banner – New Year look",
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "New year, new corners" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Start the year in a home that feels brand new." },

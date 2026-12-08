@@ -1,16 +1,24 @@
 {%- comment -%}
-  Announcement bar: Santa's sleigh flies across the top of the page towing a waving banner with the
+  Announcement bar.
+  New Year look: Santa's sleigh flies across the top of the page towing a waving banner with the
   messages. One sleigh at a time: once the end of the banner has left the screen there is a short
   pause, then the next run starts. theme.js builds the banner (it measures the text) and runs the flight.
+  Everyday look (Theme settings → Seasonal look): a calm bar that fades from one message to the next.
   People who prefer reduced motion (and browsers without JavaScript) see the first message, still.
 {%- endcomment -%}
 {%- liquid
+  assign everyday = false
+  assign prefix = 'text_'
+  if settings.site_mode == 'everyday'
+    assign everyday = true
+    assign prefix = 'everyday_'
+  endif
   assign messages = ''
   if settings.area_limit and settings.area_message != blank
     assign messages = settings.area_message | append: '|||'
   endif
   for i in (1..5)
-    assign key = 'text_' | append: i
+    assign key = prefix | append: i
     assign msg = section.settings[key]
     if msg != blank
       assign messages = messages | append: msg | append: '|||'
@@ -18,7 +26,16 @@
   endfor
   assign messages = messages | split: '|||'
 -%}
-{%- if messages.size > 0 -%}
+{%- if everyday and messages.size > 0 -%}
+  <div class="announcement announcement--everyday" role="region" aria-label="{{ 'general.announcement' | t }}" data-announce-rotate data-interval="{{ section.settings.everyday_interval }}">
+    <p class="visually-hidden">{{ messages | join: ' · ' }}</p>
+    <div class="announcement__rotator" aria-hidden="true">
+      {%- for msg in messages -%}
+        <p class="announcement__msg{% if forloop.first %} is-active{% endif %}" data-announce-msg><span class="announcement__mark">✦</span>{{ msg }}<span class="announcement__mark">✦</span></p>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- elsif messages.size > 0 -%}
   <div class="announcement" role="region" aria-label="{{ 'general.announcement' | t }}"
     data-sleigh data-speed="{{ section.settings.flight_speed }}" data-pause="{{ section.settings.pause }}"
     data-messages="{{ messages | json | escape }}">
@@ -37,9 +54,17 @@
 
 {% schema %}
 {
-  "name": "Santa's sleigh banner",
+  "name": "Announcement bar",
   "settings": [
-    { "type": "paragraph", "content": "Santa's sleigh flies across the top of every page, towing a banner with these messages. The delivery-area message from Theme settings is added first." },
+    { "type": "paragraph", "content": "The delivery-area message from Theme settings is always shown first. Theme settings → Seasonal look picks which set of messages below is used." },
+    { "type": "header", "content": "Everyday look", "info": "A calm bar that fades from one message to the next." },
+    { "type": "text", "id": "everyday_1", "label": "Message 1", "default": "Handpicked decor for every room" },
+    { "type": "text", "id": "everyday_2", "label": "Message 2", "default": "Beautifully packed, ready to gift" },
+    { "type": "text", "id": "everyday_3", "label": "Message 3", "default": "Questions? Chat with us on WhatsApp" },
+    { "type": "text", "id": "everyday_4", "label": "Message 4" },
+    { "type": "text", "id": "everyday_5", "label": "Message 5" },
+    { "type": "range", "id": "everyday_interval", "label": "Time per message", "min": 3, "max": 10, "step": 0.5, "unit": "s", "default": 4.5 },
+    { "type": "header", "content": "New Year look", "info": "Santa's sleigh flies across the top of every page, towing a banner with these messages." },
     { "type": "text", "id": "text_1", "label": "Message 1", "default": "The New Year Edit is here" },
     { "type": "text", "id": "text_2", "label": "Message 2", "default": "Fresh decor for a fresh start" },
     { "type": "text", "id": "text_3", "label": "Message 3", "default": "Handpicked for every room" },

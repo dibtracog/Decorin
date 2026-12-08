@@ -53,7 +53,7 @@
 
     <div class="site-footer__wish">
       <span class="site-footer__wish-mark" aria-hidden="true">✦</span>
-      <p>{{ section.settings.wish }}</p>
+      <p>{% if settings.site_mode == 'everyday' %}{{ section.settings.wish_everyday }}{% else %}{{ section.settings.wish }}{% endif %}</p>
     </div>
   </div>
 
@@ -69,7 +69,8 @@
   "settings": [
     { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" },
     { "type": "textarea", "id": "tagline", "label": "Tagline", "default": "Thoughtfully chosen decor to make every corner of your home feel new." },
-    { "type": "text", "id": "wish", "label": "Closing message", "default": "Here's to a new year in a home you love." }
+    { "type": "text", "id": "wish", "label": "Closing message (New Year look)", "default": "Here's to a new year in a home you love." },
+    { "type": "text", "id": "wish_everyday", "label": "Closing message (everyday look)", "default": "Here's to a home you love, every single day." }
   ]
 }
 {% endschema %}

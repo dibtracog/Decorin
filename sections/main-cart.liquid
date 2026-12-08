@@ -136,7 +136,7 @@
         {% render 'icon', name: 'cart' %}
       </div>
       <h2 class="cart-empty__title">{{ 'cart.empty' | t }}</h2>
-      <p class="cart-empty__text">{{ section.settings.empty_text }}</p>
+      <p class="cart-empty__text">{% if settings.site_mode == 'everyday' %}{{ section.settings.empty_text_everyday }}{% else %}{{ section.settings.empty_text }}{% endif %}</p>
       <a class="button button--dark" href="{{ routes.all_products_collection_url }}">
         {{ 'cart.start_shopping' | t }}{% render 'icon', name: 'arrow-right' %}
       </a>
@@ -152,7 +152,8 @@
     { "type": "checkbox", "id": "use_upi_page", "label": "Send checkout to the theme's UPI payment page", "default": false, "info": "Off (recommended): customers use Shopify checkout, choose the UPI payment method, and see the QR on the Thank you page. On: skip Shopify checkout and show the theme's QR page (no Shopify order is created)." },
     { "type": "page", "id": "payment_page", "label": "UPI payment page", "info": "Optional. Leave empty to use the built-in payment page (/cart?view=payment)." },
     { "type": "url", "id": "return_policy_link", "label": "Return policy link", "info": "Optional. Defaults to /pages/return-policy." },
-    { "type": "textarea", "id": "empty_text", "label": "Empty cart message", "default": "This new year, find something that makes your home feel brand new." }
+    { "type": "textarea", "id": "empty_text", "label": "Empty cart message (New Year look)", "default": "This new year, find something that makes your home feel brand new." },
+    { "type": "textarea", "id": "empty_text_everyday", "label": "Empty cart message (everyday look)", "default": "Find something that makes your home feel more like you." }
   ]
 }
 {% endschema %}

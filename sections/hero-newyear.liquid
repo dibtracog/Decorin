@@ -1,3 +1,4 @@
+{%- unless settings.site_mode == 'everyday' -%}
 <section class="hero{% if section.settings.image %} hero--has-image{% endif %}" id="Hero-{{ section.id }}">
   {%- if section.settings.image -%}
     <div class="hero__media" aria-hidden="true">
@@ -58,9 +59,11 @@
   </a>
 </section>
 
+{%- endunless -%}
+
 {% schema %}
 {
-  "name": "New Year hero",
+  "name": "Hero – New Year look",
   "settings": [
     { "type": "image_picker", "id": "image", "label": "Background image (optional)", "info": "Shown under a dark overlay. Leave empty for the starry night design." },
     { "type": "text", "id": "year", "label": "Large background year", "default": "2027" },

@@ -64,7 +64,7 @@
     </div>
 
     <div class="product__info">
-      <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      <p class="eyebrow">{% if settings.site_mode == 'everyday' %}{{ section.settings.eyebrow_everyday }}{% else %}{{ section.settings.eyebrow }}{% endif %}</p>
       <h1 class="product__title">{{ product.title }}</h1>
       {% render 'review-summary', product: product %}
       <p class="product__price" data-product-price>
@@ -203,7 +203,8 @@
 {
   "name": "Product information",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "New Year Collection" }
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (New Year look)", "default": "New Year Collection" },
+    { "type": "text", "id": "eyebrow_everyday", "label": "Eyebrow (everyday look)", "default": "The DecorIn Collection" }
   ]
 }
 {% endschema %}

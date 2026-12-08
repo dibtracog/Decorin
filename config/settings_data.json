@@ -9,7 +9,8 @@
       "type_heading_font": "playfair_display_n4",
       "type_body_font": "assistant_n4",
       "page_width": 1300,
-      "brand_name": "DecorIn"
+      "brand_name": "DecorIn",
+      "site_mode": "everyday"
     }
   }
 }

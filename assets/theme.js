@@ -2755,6 +2755,32 @@
   document.querySelectorAll('[data-sleigh]').forEach(initSleigh);
   document.addEventListener('shopify:section:load', (e) => e.target.querySelectorAll('[data-sleigh]').forEach(initSleigh));
 
+  /* ---------- Announcement (everyday look): fade from one message to the next ----------
+     Pauses while hovered or focused, and while the tab is hidden. */
+  const initRotate = (bar) => {
+    if (!bar || bar._rotate) return;
+    bar._rotate = true;
+    const msgs = Array.from(bar.querySelectorAll('[data-announce-msg]'));
+    if (msgs.length < 2) return;
+    const wait = Math.max(3, Number(bar.dataset.interval) || 4.5) * 1000;
+    let i = 0, timer = 0, held = false;
+    const next = () => {
+      const out = msgs[i];
+      i = (i + 1) % msgs.length;
+      out.classList.remove('is-active'); out.classList.add('is-leaving');
+      setTimeout(() => out.classList.remove('is-leaving'), 650);
+      msgs[i].classList.add('is-active');
+      schedule();
+    };
+    const schedule = () => { clearTimeout(timer); if (!held && !document.hidden) timer = setTimeout(next, wait); };
+    bar.addEventListener('mouseenter', () => { held = true; clearTimeout(timer); });
+    bar.addEventListener('mouseleave', () => { held = false; schedule(); });
+    document.addEventListener('visibilitychange', schedule);
+    schedule();
+  };
+  document.querySelectorAll('[data-announce-rotate]').forEach(initRotate);
+  document.addEventListener('shopify:section:load', (e) => e.target.querySelectorAll('[data-announce-rotate]').forEach(initRotate));
+
   /* ---------- Forms with data-validate: friendly inline errors instead of the browser's pop-ups ---------- */
   const fieldError = (field) => {
     const box = field.getAttribute('aria-describedby') && document.getElementById(field.getAttribute('aria-describedby'));

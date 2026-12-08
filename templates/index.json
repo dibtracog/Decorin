@@ -21,7 +21,8 @@
           "settings": {
             "title": "Vases & Planters",
             "text": "Fresh stems and greenery for a fresh beginning.",
-            "tag": "New Year Pick"
+            "tag": "New Year Pick",
+            "text_everyday": "Fresh stems and greenery to bring a room to life."
           }
         },
         "item-3": {
@@ -29,7 +30,8 @@
           "settings": {
             "title": "Wall Art & Mirrors",
             "text": "Give your walls a brand-new story to tell.",
-            "tag": "New Year Pick"
+            "tag": "New Year Pick",
+            "text_everyday": "Give your walls a story worth telling."
           }
         },
         "item-4": {
@@ -37,7 +39,8 @@
           "settings": {
             "title": "Cushions & Throws",
             "text": "Layer in comfort for slow winter mornings.",
-            "tag": "New Year Pick"
+            "tag": "New Year Pick",
+            "text_everyday": "Layer in comfort, all year round."
           }
         }
       },
@@ -100,13 +103,23 @@
     "interest": {
       "type": "interest-form",
       "settings": {}
+    },
+    "hero_everyday": {
+      "type": "hero-everyday",
+      "settings": {}
+    },
+    "banner_everyday": {
+      "type": "banner-everyday",
+      "settings": {}
     }
   },
   "order": [
+    "hero_everyday",
     "hero",
     "highlights",
     "features",
     "interest",
+    "banner_everyday",
     "banner"
   ]
 }

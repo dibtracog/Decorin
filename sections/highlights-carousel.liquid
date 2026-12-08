@@ -1,12 +1,26 @@
+{%- liquid
+  assign everyday = false
+  if settings.site_mode == 'everyday'
+    assign everyday = true
+  endif
+  assign hl_eyebrow = section.settings.eyebrow
+  assign hl_heading = section.settings.heading
+  assign hl_text = section.settings.text
+  if everyday
+    assign hl_eyebrow = section.settings.eyebrow_everyday | default: section.settings.eyebrow
+    assign hl_heading = section.settings.heading_everyday | default: section.settings.heading
+    assign hl_text = section.settings.text_everyday | default: section.settings.text
+  endif
+-%}
 <section class="highlights" id="highlights" aria-labelledby="Highlights-{{ section.id }}">
   <div class="page-width highlights__head">
     <div>
-      {%- if section.settings.eyebrow != blank -%}
-        <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- if hl_eyebrow != blank -%}
+        <p class="eyebrow">{{ hl_eyebrow }}</p>
       {%- endif -%}
-      <h2 class="section-title" id="Highlights-{{ section.id }}">{{ section.settings.heading }}</h2>
-      {%- if section.settings.text != blank -%}
-        <p class="section-text">{{ section.settings.text }}</p>
+      <h2 class="section-title" id="Highlights-{{ section.id }}">{{ hl_heading }}</h2>
+      {%- if hl_text != blank -%}
+        <p class="section-text">{{ hl_text }}</p>
       {%- endif -%}
     </div>
     <div class="carousel-arrows" data-carousel-controls="Carousel-{{ section.id }}">
@@ -20,7 +34,7 @@
   </div>
 
   <div class="carousel" data-carousel>
-    <ul class="carousel__track" id="Carousel-{{ section.id }}" role="list" tabindex="0" aria-label="{{ section.settings.heading | escape }}" data-carousel-track>
+    <ul class="carousel__track" id="Carousel-{{ section.id }}" role="list" tabindex="0" aria-label="{{ hl_heading | escape }}" data-carousel-track>
       {%- for block in section.blocks -%}
         {%- liquid
           assign p = block.settings.product
@@ -40,14 +54,22 @@
                 {% render 'placeholder-decor', index: forloop.index, class: 'showcase-card__placeholder' %}
               {%- endif -%}
             </div>
-            {%- if block.settings.tag != blank -%}
-              <span class="showcase-card__tag">{{ block.settings.tag }}</span>
+            {%- liquid
+              assign card_tag = block.settings.tag
+              assign card_text = block.settings.text
+              if everyday
+                assign card_tag = block.settings.tag_everyday | default: section.settings.tag_everyday
+                assign card_text = block.settings.text_everyday | default: block.settings.text
+              endif
+            -%}
+            {%- if card_tag != blank -%}
+              <span class="showcase-card__tag">{{ card_tag }}</span>
             {%- endif -%}
             <div class="showcase-card__body">
               <span class="showcase-card__index">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
               <h3 class="showcase-card__title">{{ title }}</h3>
-              {%- if block.settings.text != blank -%}
-                <p class="showcase-card__text">{{ block.settings.text }}</p>
+              {%- if card_text != blank -%}
+                <p class="showcase-card__text">{{ card_text }}</p>
               {%- endif -%}
               <span class="showcase-card__cta">
                 {%- if p != blank -%}
@@ -87,7 +109,12 @@
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "A glimpse inside" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Fresh starts, beautiful spaces" },
     { "type": "textarea", "id": "text", "label": "Text", "default": "From warm candlelight to statement walls — a taste of what you'll find in our collection." },
-    { "type": "text", "id": "button_label", "label": "Catalogue button label", "default": "Browse the full catalogue" }
+    { "type": "text", "id": "button_label", "label": "Catalogue button label", "default": "Browse the full catalogue" },
+    { "type": "header", "content": "Everyday look", "info": "Used when Theme settings → Seasonal look is Everyday. Leave a field empty to reuse the text above." },
+    { "type": "text", "id": "eyebrow_everyday", "label": "Eyebrow (everyday)", "default": "A glimpse inside" },
+    { "type": "text", "id": "heading_everyday", "label": "Heading (everyday)", "default": "Pieces for every corner" },
+    { "type": "textarea", "id": "text_everyday", "label": "Text (everyday)" },
+    { "type": "text", "id": "tag_everyday", "label": "Card tag (everyday)", "default": "Handpicked" }
   ],
   "blocks": [
     {
@@ -98,7 +125,9 @@
         { "type": "image_picker", "id": "image", "label": "Image (overrides product image)" },
         { "type": "text", "id": "title", "label": "Title (overrides product title)" },
         { "type": "text", "id": "text", "label": "Short description" },
-        { "type": "text", "id": "tag", "label": "Tag", "default": "New Year Pick" },
+        { "type": "text", "id": "tag", "label": "Tag (New Year look)", "default": "New Year Pick" },
+        { "type": "text", "id": "tag_everyday", "label": "Tag (everyday look)", "info": "Leave empty to use the section's everyday tag." },
+        { "type": "text", "id": "text_everyday", "label": "Short description (everyday look)", "info": "Leave empty to reuse the description above." },
         { "type": "url", "id": "link", "label": "Link (overrides product link)" }
       ]
     }

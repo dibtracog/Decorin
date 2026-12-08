@@ -2241,3 +2241,51 @@ html.has-cursor .cursor.is-on { opacity: 1; }
 /* typing fields keep the normal text cursor */
 .cursor.is-text { opacity: 0 !important; }
 
+
+/* ---------- Everyday look (Theme settings → Seasonal look: Everyday) ---------- */
+/* Announcement: a calm bar that fades between messages */
+.announcement__rotator { position: relative; height: 100%; }
+.announcement__msg {
+  position: absolute; inset: 0; margin: 0; padding: 0 16px;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: 0; transform: translateY(6px); transition: opacity .6s ease, transform .6s ease; pointer-events: none;
+}
+.announcement__msg.is-active { opacity: 1; transform: none; }
+.announcement__msg.is-leaving { opacity: 0; transform: translateY(-6px); }
+.announcement__mark { font-size: 0.85em; color: var(--c-gold); letter-spacing: 0; }
+@media (max-width: 749px) { .announcement__msg { font-size: 0.625rem; letter-spacing: 0.16em; gap: 8px; } }
+@media (max-width: 380px) { .announcement__mark { display: none; } }
+@media (prefers-reduced-motion: reduce) { .announcement__msg { transition: none; transform: none; } }
+
+/* Hero: gold arch outline instead of the big year; promises instead of the countdown */
+.hero__arch {
+  position: absolute; left: 50%; bottom: 0; z-index: -1; transform: translateX(-50%);
+  width: min(88vw, 640px); height: min(86%, 780px);
+  color: var(--c-gold); pointer-events: none;
+}
+.hero__arch-star { opacity: .7; transform-origin: 300px 44px; animation: arch-star 4.5s ease-in-out infinite; }
+@keyframes arch-star { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: .9; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .hero__arch-star { animation: none; } }
+.hero--everyday::before { /* soft warm glow behind the heading */
+  content: ""; position: absolute; left: 50%; top: 46%; z-index: -1; width: min(90vw, 760px); aspect-ratio: 1.6;
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-gold) 13%, transparent), transparent);
+}
+.hero__promises {
+  list-style: none; margin: 44px 0 0; padding: 14px 22px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 999px;
+  background: rgba(255,255,255,.04); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.hero__promises li { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; letter-spacing: 0.04em; color: rgba(255,255,255,.82); }
+.hero__promises svg { width: 16px; height: 16px; color: var(--c-gold-light); flex: none; }
+@media (max-width: 599px) {
+  .hero__promises { flex-direction: column; align-items: flex-start; gap: 10px; border-radius: 20px; padding: 16px 20px; }
+}
+.ny-banner--everyday .ny-banner__inner {
+  background:
+    radial-gradient(60% 80% at 50% -10%, color-mix(in srgb, var(--c-gold) 24%, transparent), transparent 70%),
+    linear-gradient(200deg, var(--c-midnight-soft), var(--c-midnight-deep));
+}
