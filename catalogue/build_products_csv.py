@@ -29,7 +29,7 @@ PRODUCTS = [
         body=(
             "<p>Water spills gently from bowl to bowl down a sweeping, sandstone-textured curve, "
             "coming to rest in a softly glowing diya-style basin. The quiet sound of flowing water and "
-            "warm LED light bring a calm, grounding presence to any room. A serene way to welcome the new year.</p>"
+            "warm LED light bring a calm, grounding presence to any room. A serene touch of calm for every day.</p>"
             + highlights([
                 "Four-tier cascading water flow",
                 "Built-in warm LED light",
