@@ -3082,7 +3082,7 @@
         text.style.setProperty('--ma', cur.a.toFixed(3));
       };
       const step = () => {
-        const k = reduceMotion() ? 1 : 0.14; // gentle trailing, like light sliding over metal
+        const k = reduceMotion() ? 1 : 0.24; // a light trail, like light sliding over metal
         cur.x += (tgt.x - cur.x) * k; cur.y += (tgt.y - cur.y) * k; cur.a += (tgt.a - cur.a) * (k * 0.8 || 1);
         paint();
         const settled = Math.abs(tgt.x - cur.x) < 0.3 && Math.abs(tgt.y - cur.y) < 0.3 && Math.abs(tgt.a - cur.a) < 0.004;
@@ -3106,6 +3106,42 @@
     const initMirrors = (root) => root.querySelectorAll('.hero .text-shimmer').forEach(initMirror);
     initMirrors(document);
     document.addEventListener('shopify:section:load', (e) => initMirrors(e.target));
+  }
+
+  /* ---------- Custom cursor: gold dot with a trailing ring (mouse/trackpad only) ---------- */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.Shopify?.designMode) {
+    const root = document.documentElement;
+    const cur = document.createElement('div');
+    cur.className = 'cursor';
+    cur.setAttribute('aria-hidden', 'true');
+    cur.innerHTML = '<span class="cursor__ring"></span><span class="cursor__dot"></span>';
+    document.body.appendChild(cur);
+    const dot = cur.firstChild.nextSibling, ring = cur.firstChild;
+    const LINKS = 'a[href], button:not(:disabled), [role="button"], label[for], select, summary, input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"], [data-gallery-open]';
+    const TEXT = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]';
+    let x = -100, y = -100, rx = -100, ry = -100, raf = 0;
+    const move = () => {
+      const k = reduceMotion() ? 1 : 0.2;
+      rx += (x - rx) * k; ry += (y - ry) * k;
+      dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+      raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(move) : 0;
+    };
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') { root.classList.remove('has-cursor'); cur.classList.remove('is-on'); return; }
+      if (!root.classList.contains('has-cursor')) { root.classList.add('has-cursor'); rx = e.clientX; ry = e.clientY; }
+      x = e.clientX; y = e.clientY;
+      cur.classList.add('is-on');
+      const t = e.target instanceof Element ? e.target : null;
+      cur.classList.toggle('is-text', !!(t && t.closest(TEXT)));
+      cur.classList.toggle('is-gold', !!(t && t.closest('.text-shimmer.is-mirror')));
+      cur.classList.toggle('is-link', !!(t && t.closest(LINKS)) && !cur.classList.contains('is-gold'));
+      if (!raf) raf = requestAnimationFrame(move);
+    }, { passive: true });
+    document.addEventListener('pointerdown', () => cur.classList.add('is-down'));
+    document.addEventListener('pointerup', () => cur.classList.remove('is-down'));
+    document.documentElement.addEventListener('mouseleave', () => cur.classList.remove('is-on'));
+    window.addEventListener('blur', () => cur.classList.remove('is-on'));
   }
 
   const initAll = () => document.querySelectorAll('.highlights').forEach(initCarousel);

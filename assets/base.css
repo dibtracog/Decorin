@@ -2201,11 +2201,43 @@ html.sticky-atc-on .to-top { bottom: 98px; }
 .text-shimmer.is-mirror {
   --mx: -999px; --my: -999px; --mp: -999px; --ma: 0;
   background-image:
-    radial-gradient(circle 3.2em at var(--mx) var(--my), rgba(255, 251, 236, var(--ma)) 0%, rgba(255, 236, 180, calc(.85 * var(--ma))) 24%, rgba(246, 210, 120, calc(.45 * var(--ma))) 52%, rgba(240, 200, 110, 0) 80%),
-    linear-gradient(105deg, rgba(255, 248, 230, 0) calc(var(--mp) - 2.6em), rgba(255, 246, 218, calc(.6 * var(--ma))) var(--mp), rgba(255, 248, 230, 0) calc(var(--mp) + 2.6em)),
-    linear-gradient(105deg, rgba(255, 248, 230, 0) calc(var(--mp) + 2.6em), rgba(255, 248, 230, calc(.38 * var(--ma))) calc(var(--mp) + 3.5em), rgba(255, 248, 230, 0) calc(var(--mp) + 4.6em)),
-    radial-gradient(circle 9em at var(--mx) var(--my), rgba(80, 50, 14, 0) 35%, rgba(80, 50, 14, calc(.32 * var(--ma))) 100%),
+    radial-gradient(circle 2.1em at var(--mx) var(--my), rgba(255, 253, 244, var(--ma)) 0%, rgba(255, 249, 228, var(--ma)) 20%, rgba(255, 228, 160, calc(.7 * var(--ma))) 32%, rgba(240, 200, 110, 0) 50%),
+    linear-gradient(105deg, rgba(255, 250, 232, 0) calc(var(--mp) - 1em), rgba(255, 250, 232, calc(.8 * var(--ma))) calc(var(--mp) - .3em), rgba(255, 250, 232, calc(.8 * var(--ma))) calc(var(--mp) + .3em), rgba(255, 250, 232, 0) calc(var(--mp) + 1em)),
+    linear-gradient(105deg, rgba(255, 250, 232, 0) calc(var(--mp) + 1.55em), rgba(255, 250, 232, calc(.55 * var(--ma))) calc(var(--mp) + 1.7em), rgba(255, 250, 232, calc(.55 * var(--ma))) calc(var(--mp) + 1.85em), rgba(255, 250, 232, 0) calc(var(--mp) + 2em)),
+    radial-gradient(circle 8em at var(--mx) var(--my), rgba(80, 50, 14, 0) 30%, rgba(80, 50, 14, calc(.36 * var(--ma))) 100%),
     linear-gradient(110deg, var(--c-gold-dark) 0%, var(--c-gold-light) 25%, #fff6e0 40%, var(--c-gold) 55%, var(--c-gold-dark) 75%, var(--c-gold-light) 100%);
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 250% 100%;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
 }
+/* The self-running shimmer holds still while the cursor is on the words, so only the reflection moves. */
+.text-shimmer.is-mirror:hover { animation-play-state: paused; }
+
+/* ---------- Custom cursor (mouse/trackpad only; theme.js adds html.has-cursor) ---------- */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]),
+html.has-cursor textarea, html.has-cursor [contenteditable="true"] { cursor: text !important; }
+.cursor { position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+html.has-cursor .cursor.is-on { opacity: 1; }
+.cursor__dot, .cursor__ring { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; }
+.cursor__dot {
+  width: 8px; height: 8px; margin: -4px 0 0 -4px;
+  background: var(--c-gold); box-shadow: 0 0 0 1.5px rgba(10, 14, 38, .55), 0 0 10px color-mix(in srgb, var(--c-gold) 60%, transparent);
+  transition: width .2s ease, height .2s ease, margin .2s ease, opacity .2s ease;
+}
+.cursor__ring {
+  width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border: 1.5px solid color-mix(in srgb, var(--c-gold) 85%, transparent);
+  box-shadow: 0 0 0 1px rgba(10, 14, 38, .18), inset 0 0 0 1px rgba(10, 14, 38, .12);
+  transition: width .28s cubic-bezier(.2,.8,.2,1), height .28s cubic-bezier(.2,.8,.2,1), margin .28s cubic-bezier(.2,.8,.2,1), background-color .28s ease, border-color .28s ease, opacity .2s ease;
+}
+/* over links and buttons: the ring opens up and fills softly, the dot shrinks */
+.cursor.is-link .cursor__ring { width: 54px; height: 54px; margin: -27px 0 0 -27px; background: color-mix(in srgb, var(--c-gold) 14%, transparent); border-color: var(--c-gold-dark); box-shadow: 0 0 0 1px rgba(255, 255, 255, .45); }
+.cursor.is-link .cursor__dot { width: 4px; height: 4px; margin: -2px 0 0 -2px; }
+/* over the gold hero words: a thin ring frames the reflection */
+.cursor.is-gold .cursor__ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-color: rgba(255, 246, 220, .7); border-width: 1px; }
+.cursor.is-gold .cursor__dot { opacity: 0; }
+.cursor.is-down .cursor__ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+.cursor.is-link.is-down .cursor__ring { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+/* typing fields keep the normal text cursor */
+.cursor.is-text { opacity: 0 !important; }
+
