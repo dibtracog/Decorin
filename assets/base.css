@@ -187,7 +187,7 @@ html:not(.js) .announcement__sky, .announcement.is-static .announcement__sky { d
     padding-block: 6px;
   }
   .site-header__nav a::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--c-gold);
+    content: ""; position: absolute; left: 0; right: 0.14em; bottom: 0; /* letter-spacing leaves a gap after the last letter */ height: 1px; background: var(--c-gold);
     transform: scaleX(0); transform-origin: right; transition: transform .35s ease;
   }
   .site-header__nav a:hover::after, .site-header__nav a[aria-current]::after { transform: scaleX(1); transform-origin: left; }
@@ -2465,7 +2465,7 @@ html.has-cursor .cursor.is-on { opacity: 1; }
   .site-header__logo .wordmark { font-size: 2.15rem; }
   .site-header__nav ul { gap: 52px; }
   .site-header__nav a { font-size: 0.9375rem; letter-spacing: 0.16em; padding-block: 10px; }
-  .site-header__nav a::after { bottom: 2px; }
+  .site-header__nav a::after { bottom: 2px; right: 0.16em; }
 }
 
 /* ---------- Header on phones and tablets: logo truly centred ----------
