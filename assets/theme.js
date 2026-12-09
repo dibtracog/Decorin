@@ -1965,7 +1965,7 @@
   syncWishlist();
   renderWishlistPage();
 
-  /* ---------- Product gallery: swipe dots, arrows, desktop thumbnails + full-screen zoom ---------- */
+  /* ---------- Product gallery: swipe dots, arrows + full-screen zoom ---------- */
   const initGallery = () => {
     document.querySelectorAll('[data-gallery]').forEach((gallery) => {
       if (gallery.dataset.ready) return;
@@ -1973,7 +1973,6 @@
       const track = gallery.querySelector('[data-gallery-track]');
       const items = track ? Array.from(track.querySelectorAll('[data-gallery-item]')) : [];
       const dots = Array.from(gallery.querySelectorAll('[data-gallery-dot]'));
-      const thumbs = Array.from(gallery.querySelectorAll('[data-gallery-thumb]'));
       const prevBtn = gallery.querySelector('[data-gallery-prev]');
       const nextBtn = gallery.querySelector('[data-gallery-next]');
       if (!track || items.length < 2) return;
@@ -1984,10 +1983,6 @@
         dots.forEach((d, i) => {
           d.classList.toggle('is-active', i === active);
           if (i === active) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
-        });
-        thumbs.forEach((t, i) => {
-          t.classList.toggle('is-active', i === active);
-          if (i === active) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
         });
         if (prevBtn) prevBtn.disabled = active === 0;
         if (nextBtn) nextBtn.disabled = active === items.length - 1;
@@ -2013,7 +2008,6 @@
       };
 
       dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
-      thumbs.forEach((t, i) => t.addEventListener('click', () => goTo(i)));
       prevBtn && prevBtn.addEventListener('click', () => goTo(active - 1));
       nextBtn && nextBtn.addEventListener('click', () => goTo(active + 1));
 

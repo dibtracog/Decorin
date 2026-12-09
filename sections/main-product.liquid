@@ -51,15 +51,6 @@
               {% if forloop.first %}aria-current="true"{% endif %}></button>
           {%- endfor -%}
         </div>
-        <div class="product__thumbs" data-gallery-thumbs>
-          {%- for media in product.media -%}
-            <button type="button" class="product__thumb{% if forloop.first %} is-active{% endif %}" data-gallery-thumb="{{ forloop.index0 }}"
-              aria-label="{{ 'products.gallery_goto' | t: index: forloop.index, count: product.media.size }}"
-              {% if forloop.first %}aria-current="true"{% endif %}>
-              {{ media | image_url: width: 180 | image_tag: loading: 'lazy', decoding: 'async', alt: '', widths: '90, 180', sizes: '72px' }}
-            </button>
-          {%- endfor -%}
-        </div>
       {%- endif -%}
     </div>
 

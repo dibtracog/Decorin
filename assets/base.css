@@ -1806,19 +1806,6 @@ html.drawer-open, html.lightbox-open { overflow: hidden; }
 .product__dot.is-active::after { width: 18px; background: var(--c-gold); }
 @media (min-width: 750px) { .product__dots { display: none; } }
 
-.product__thumbs { display: none; }
-@media (min-width: 750px) {
-  .product__thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  .product__thumb {
-    width: 68px; height: 68px; padding: 0; border: 2px solid transparent; border-radius: 12px;
-    overflow: hidden; background: #efe6d6; cursor: pointer; opacity: .72;
-    transition: opacity .2s ease, border-color .2s ease, transform .2s ease;
-  }
-  .product__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .product__thumb:hover { opacity: 1; transform: translateY(-1px); }
-  .product__thumb.is-active { opacity: 1; border-color: var(--c-gold); }
-}
-
 .lightbox { position: fixed; inset: 0; z-index: 1500; background: rgba(7, 11, 31, .94); opacity: 0; transition: opacity .3s ease; touch-action: none; }
 .lightbox[hidden] { display: none; }
 .lightbox.is-open { opacity: 1; }
