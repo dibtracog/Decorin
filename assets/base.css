@@ -2511,3 +2511,15 @@ html.has-cursor .cursor.is-on { opacity: 1; }
   .header-overlay .catalogue__hero { padding-top: calc(var(--header-h, 128px) + 48px); }
   .header-overlay .catalogue__hero--compact { padding-top: calc(var(--header-h, 128px) + 36px); }
 }
+
+/* ---------- Interest card: fuller, balanced intro ---------- */
+
+.interest__keep { display: block; white-space: nowrap; }
+.interest__steps { list-style: none; margin: 6px 0 4px; padding: 16px 0 0; display: grid; gap: 12px; border-top: 1px solid rgba(255,255,255,.12); max-width: 32rem; }
+.interest__steps li { display: flex; align-items: flex-start; gap: 12px; color: rgba(255,255,255,.85); font-size: 0.9375rem; line-height: 1.5; }
+.interest__step-num {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-top: -1px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--c-gold) 60%, transparent); color: var(--c-gold-light);
+  font-family: var(--font-heading); font-style: italic; font-size: 0.875rem;
+}
+@media (min-width: 990px) { .interest__intro { padding: 40px 40px; gap: 16px; } }
