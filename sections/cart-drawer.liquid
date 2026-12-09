@@ -85,7 +85,7 @@
             {%- endif -%}
             <p class="cart-summary__guard" data-checkout-hint hidden></p>
             <a class="cart-drawer__view" href="{{ routes.cart_url }}">{{ 'cart.view_full' | t }}</a>
-            <p class="cart-summary__policy">{{ 'cart.no_returns' | t }} <a href="{{ settings.cart_return_policy_link | default: '/pages/return-policy' }}">{{ 'cart.return_policy' | t }}</a></p>
+            <p class="cart-summary__policy">{{ 'cart.no_returns' | t }} <a href="{{ settings.cart_return_policy_link | default: '/policies/refund-policy' }}">{{ 'cart.return_policy' | t }}</a></p>
           </div>
         </form>
       {%- else -%}

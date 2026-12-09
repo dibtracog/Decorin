@@ -88,7 +88,7 @@
           "settings": {
             "topic": "Orders",
             "question": "Can I cancel or return my order?",
-            "answer": "<p>You can cancel any time <strong>before</strong> your payment is confirmed: simply don't pay, or message us. Once payment is confirmed, all sales are final: we don't accept returns, exchanges or cancellations, and we will deliver the product you ordered. See our <a href=\"/pages/return-policy\">Return policy</a>.</p>"
+            "answer": "<p>You can cancel any time <strong>before</strong> your payment is confirmed: simply don't pay, or message us. Once payment is confirmed, all sales are final: we don't accept returns, exchanges or cancellations, and we will deliver the product you ordered. See our <a href=\"/policies/refund-policy\">Return policy</a>.</p>"
           }
         },
         "q12": {

@@ -349,7 +349,7 @@
         "type": "url",
         "id": "cart_return_policy_link",
         "label": "Return policy link",
-        "info": "Optional. Defaults to /pages/return-policy."
+        "info": "Optional. Defaults to /policies/refund-policy."
       }
     ]
   },

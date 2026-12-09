@@ -5,6 +5,11 @@
 {%- liquid
   assign brand = settings.brand_name | default: shop.name
   assign description = page_description | default: settings.seo_description | default: shop.description | strip_newlines | strip
+  # The store-level description (Online Store > Preferences) still says "free shipping across India";
+  # wherever a page only inherits that, use the theme's Jaipur-accurate default instead.
+  if settings.seo_description != blank and description == shop.description
+    assign description = settings.seo_description | strip_newlines | strip
+  endif
   assign og_type = 'website'
   if request.page_type == 'product'
     assign og_type = 'product'
@@ -52,6 +57,10 @@
 {%- if settings.favicon -%}
   <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 96, height: 96 }}">
   <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+{%- else -%}
+  <link rel="icon" type="image/svg+xml" href="{{ 'favicon.svg' | asset_url }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ 'favicon-32.png' | asset_url }}">
+  <link rel="apple-touch-icon" href="{{ 'apple-touch-icon.png' | asset_url }}">
 {%- endif -%}
 
 {%- liquid
