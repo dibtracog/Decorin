@@ -353,7 +353,7 @@
       introHidden: introEl ? introEl.hidden : true,
     };
     const basePath = onSearchPage ? catalogue : window.location.pathname;
-    const fill = (text, values) => String(text || '').replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
+    const fill = (text, values) => String(text || '').replace(/\{(\w+)\}|%(\w+)%/g, (_, a, b) => values[a || b] ?? '');
     const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     // Build the search index. Preferred source: the theme's search-index section (same cards as
