@@ -219,6 +219,7 @@
     }
     history.replaceState({}, '', url);
     initFacets(results);
+    if (typeof syncWishlist === 'function') syncWishlist();
   };
 
   const initFacets = (root = document) => {
@@ -1148,8 +1149,28 @@
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !e.target.matches || !e.target.matches('[data-delivery-input]')) return;
     e.preventDefault(); // inside the cart form, Enter would otherwise go to checkout
+    e.stopPropagation();
     runCheck(e.target.closest('[data-delivery-check]'));
-  });
+  }, true);
+  // Also guard form submit if Enter was pressed in the pincode box or checkout is still locked.
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!form || !form.querySelector || !form.querySelector('[data-checkout-guard]')) return;
+    const active = document.activeElement;
+    if (active && active.matches && active.matches('[data-delivery-input]')) {
+      e.preventDefault();
+      runCheck(active.closest('[data-delivery-check]'));
+      return;
+    }
+    const box = form.querySelector('[data-delivery-check][data-guard="true"]') || guardBox();
+    if (box && box.dataset.state !== 'ok' && runCheck(box) !== 'ok') {
+      e.preventDefault();
+      const hint = form.querySelector('[data-checkout-hint]') || document.querySelector('[data-checkout-hint]');
+      if (hint && box.dataset.state !== 'no') { hint.textContent = box.dataset.textNeeded; hint.hidden = false; }
+      const input = box.querySelector('[data-delivery-input]');
+      if (input) input.focus();
+    }
+  }, true);
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-checkout-guard]');
     const box = btn && guardBox();
@@ -1988,13 +2009,18 @@
         if (nextBtn) nextBtn.disabled = active === items.length - 1;
       };
 
+      let lockedUntil = 0;
       const goTo = (idx) => {
-        const target = items[Math.max(0, Math.min(items.length - 1, idx))];
+        const clamped = Math.max(0, Math.min(items.length - 1, idx));
+        const target = items[clamped];
         if (!target) return;
-        setActive(idx);
+        setActive(clamped);
+        lockedUntil = Date.now() + 500;
         const horizontal = track.scrollWidth > track.clientWidth + 4;
         if (horizontal) {
-          track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+          const trackRect = track.getBoundingClientRect();
+          const itemRect = target.getBoundingClientRect();
+          track.scrollTo({ left: track.scrollLeft + (itemRect.left - trackRect.left), behavior: 'smooth' });
         } else {
           target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
@@ -2013,12 +2039,17 @@
 
       let ticking = false;
       track.addEventListener('scroll', () => {
-        if (ticking) return;
+        if (ticking || Date.now() < lockedUntil) return;
         ticking = true;
         requestAnimationFrame(() => {
-          const mid = track.scrollLeft + track.clientWidth / 2;
+          const tr = track.getBoundingClientRect();
+          const mid = tr.left + tr.width / 2;
           let best = 0, dist = Infinity;
-          items.forEach((it, i) => { const c = it.offsetLeft + it.offsetWidth / 2; const d = Math.abs(c - mid); if (d < dist) { dist = d; best = i; } });
+          items.forEach((it, i) => {
+            const ir = it.getBoundingClientRect();
+            const d = Math.abs((ir.left + ir.width / 2) - mid);
+            if (d < dist) { dist = d; best = i; }
+          });
           setActive(best);
           ticking = false;
         });
@@ -2673,9 +2704,11 @@
       return node;
     };
     const fillText = (text) => {
+      text.setAttribute('xml:space', 'preserve');
       messages.forEach((m, i) => {
-        if (i) make('tspan', { class: 'sleigh__sep' }, text).textContent = '\u2002\u2002\u2726\u2002\u2002';
-        text.appendChild(document.createTextNode(m));
+        if (i) make('tspan', { class: 'sleigh__sep', dx: '8' }, text).textContent = '\u00A0\u00A0\u2726\u00A0\u00A0';
+        const span = make('tspan', i ? { dx: '8' } : {}, text);
+        span.textContent = m;
       });
     };
 
@@ -3223,8 +3256,10 @@
       ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
       raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(move) : 0;
     };
+    const desktopCursor = window.matchMedia('(min-width: 990px) and (hover: hover) and (pointer: fine)');
+    const disableCursor = () => { root.classList.remove('has-cursor'); cur.classList.remove('is-on', 'is-down'); };
     document.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') { root.classList.remove('has-cursor'); cur.classList.remove('is-on'); return; }
+      if (!desktopCursor.matches || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) { disableCursor(); return; }
       if (!root.classList.contains('has-cursor')) { root.classList.add('has-cursor'); rx = e.clientX; ry = e.clientY; }
       x = e.clientX; y = e.clientY;
       cur.classList.add('is-on');
@@ -3234,7 +3269,9 @@
       cur.classList.toggle('is-link', !!(t && t.closest(LINKS)) && !cur.classList.contains('is-gold'));
       if (!raf) raf = requestAnimationFrame(move);
     }, { passive: true });
-    document.addEventListener('pointerdown', () => cur.classList.add('is-down'));
+    document.addEventListener('touchstart', disableCursor, { passive: true });
+    window.addEventListener('resize', () => { if (!desktopCursor.matches) disableCursor(); }, { passive: true });
+    document.addEventListener('pointerdown', (e) => { if (desktopCursor.matches && e.pointerType === 'mouse') cur.classList.add('is-down'); else disableCursor(); });
     document.addEventListener('pointerup', () => cur.classList.remove('is-down'));
     document.documentElement.addEventListener('mouseleave', () => cur.classList.remove('is-on'));
     window.addEventListener('blur', () => cur.classList.remove('is-on'));

@@ -160,7 +160,7 @@ html:not(.js) .announcement__sky, .announcement.is-static .announcement__sky { d
 .header-overlay .header-wrapper { position: fixed; top: 0; left: 0; right: 0; }
 
 .site-header {
-  background: color-mix(in srgb, var(--c-ivory) 92%, transparent);
+  background: color-mix(in srgb, var(--c-ivory) 97%, transparent);
   backdrop-filter: saturate(1.4) blur(12px);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid rgba(0,0,0,.06);
@@ -171,7 +171,10 @@ html:not(.js) .announcement__sky, .announcement.is-static .announcement__sky { d
   background: transparent; color: #fff; border-color: transparent;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.header-scrolled .site-header { box-shadow: 0 8px 30px -18px rgba(13, 19, 48, .35); }
+.header-scrolled .site-header { background: var(--c-ivory); color: var(--c-midnight-deep); box-shadow: 0 8px 30px -18px rgba(13, 19, 48, .35); }
+.header-scrolled .site-header .wordmark__decor,
+body:not(.header-overlay) .site-header .wordmark__decor { color: var(--c-midnight-deep); }
+.header-overlay:not(.header-scrolled) .site-header .wordmark__decor { color: #fff; }
 
 .site-header__inner {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
@@ -412,19 +415,19 @@ html:not(.js) .announcement__sky, .announcement.is-static .announcement__sky { d
 .showcase-card__placeholder { color: rgba(255,255,255,.34); padding: 14% 20% 42%; }
 .showcase-card__media::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(8,11,30,.25) 0%, rgba(8,11,30,0) 22%, rgba(8,11,30,.15) 38%, rgba(8,11,30,.7) 62%, rgba(8,11,30,.94) 100%);
+  background: linear-gradient(180deg, rgba(8,11,30,.28) 0%, rgba(8,11,30,.04) 22%, rgba(8,11,30,.26) 42%, rgba(8,11,30,.82) 66%, rgba(8,11,30,.97) 100%);
 }
 .showcase-card__tag {
   position: absolute; top: 16px; left: 16px; z-index: 1;
   padding: 7px 14px; border-radius: 999px;
-  background: rgba(13,19,48,.5); border: 1px solid rgba(255,255,255,.28); color: #fff;
+  background: rgba(13,19,48,.68); border: 1px solid rgba(255,255,255,.3); color: #fff;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
 }
 .showcase-card__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 24px; }
-.showcase-card__index { font-family: var(--font-heading); font-style: italic; color: var(--c-gold-light); font-size: 1rem; }
-.showcase-card__title { font-size: clamp(1.6rem, 5vw, 2rem); margin-top: 4px; text-shadow: 0 2px 18px rgba(8,11,30,.45); }
-.showcase-card__text { margin-top: 8px; font-size: 0.9375rem; color: rgba(255,255,255,.78); }
+.showcase-card__index { font-family: var(--font-heading); font-style: italic; color: var(--c-gold-light); font-size: 1rem; text-shadow: 0 1px 10px rgba(8,11,30,.55); }
+.showcase-card__title { font-size: clamp(1.6rem, 5vw, 2rem); margin-top: 4px; text-shadow: 0 2px 18px rgba(8,11,30,.65); }
+.showcase-card__text { margin-top: 8px; font-size: 0.9375rem; color: rgba(255,255,255,.92); text-shadow: 0 1px 12px rgba(8,11,30,.55); }
 .showcase-card__cta {
   display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
   font-size: 0.75rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--c-gold-light);
@@ -1967,7 +1970,7 @@ html.search-open { overflow: hidden; }
 
 /* ---------- Cookie consent banner ---------- */
 .consent {
-  position: fixed; left: 16px; bottom: 16px; z-index: 960; display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: start;
+  position: fixed; left: 16px; bottom: 16px; z-index: 80; display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: start;
   width: min(440px, calc(100% - 32px)); padding: 18px; border-radius: 20px; background: var(--c-midnight-deep); color: #fff;
   box-shadow: 0 24px 60px -18px rgba(0,0,0,.55); border: 1px solid color-mix(in srgb, var(--c-gold) 30%, transparent);
   opacity: 0; transform: translateY(20px); transition: opacity .4s ease, transform .5s cubic-bezier(.2,.8,.2,1);
@@ -2555,3 +2558,32 @@ html { scrollbar-gutter: stable; }
 ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--c-gold) 70%, transparent); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: var(--c-gold-dark); }
 ::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---------- QA bug fixes: select arrows, mobile cursor, floating button clearances, empty cart undo ---------- */
+.facets__select select,
+.interest__select select {
+  appearance: none; -webkit-appearance: none; -moz-appearance: none;
+  background-image: none;
+}
+.facets__select select::-ms-expand,
+.interest__select select::-ms-expand { display: none; }
+
+@media (max-width: 989px), (hover: none), (pointer: coarse) {
+  .cursor { display: none !important; }
+  html.has-cursor, html.has-cursor * { cursor: auto !important; }
+}
+
+/* Lift floating WhatsApp pill above mobile sticky Add-to-Cart bar (matching .to-top) */
+html.sticky-atc-on .chat-float { bottom: 98px; }
+@media (min-width: 750px) { html.sticky-atc-on .chat-float { bottom: 20px; } }
+
+/* Give footer bottom bar breathing room away from fixed corner buttons (.to-top / .chat-float) */
+.site-footer__bottom { padding-bottom: 76px; }
+@media (min-width: 750px) { .site-footer__bottom { padding-bottom: 24px; padding-inline: 88px; } }
+
+/* Keep cart empty-state CTA clear of the bottom Undo toast */
+.cart-empty { padding-bottom: 88px; }
+
+/* Improve contrast of subtle section subtitles on light backgrounds */
+.highlights__sub,
+.section-head__sub { color: color-mix(in srgb, var(--c-text) 78%, transparent); }

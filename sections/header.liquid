@@ -105,6 +105,9 @@
         {%- unless has_catalogue -%}
           <li style="--i: {{ section.settings.menu.links.size | plus: 1 }}"><a href="{{ routes.all_products_collection_url }}">{{ 'general.catalogue' | t }}</a></li>
         {%- endunless -%}
+        {%- if shop.customer_accounts_enabled -%}
+          <li style="--i: {{ section.settings.menu.links.size | plus: 2 }}"><a href="{{ routes.account_url }}">{{ 'general.my_orders' | t }}</a></li>
+        {%- endif -%}
       </ul>
       <p class="mobile-menu__note">✦ {% if settings.site_mode == 'everyday' %}{{ section.settings.menu_note_everyday }}{% else %}{{ section.settings.menu_note }}{% endif %}</p>
     </div>

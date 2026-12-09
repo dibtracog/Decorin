@@ -9,13 +9,23 @@
     {%- if section.settings.intro != blank -%}<div class="about__intro rte">{{ section.settings.intro }}</div>{%- endif -%}
   </header>
 
-  {%- if section.blocks.size > 0 -%}
+  {%- liquid
+    assign has_founders = false
+    for block in section.blocks
+      if block.settings.name != blank
+        assign has_founders = true
+        break
+      endif
+    endfor
+  -%}
+  {%- if has_founders -%}
     <div class="about__founders-head">
       <p class="eyebrow">{{ section.settings.founders_eyebrow }}</p>
       <h2 class="about__h2">{{ section.settings.founders_heading }}</h2>
     </div>
     <ul class="about__founders" role="list">
       {%- for block in section.blocks -%}
+        {%- if block.settings.name == blank -%}{%- continue -%}{%- endif -%}
         {%- liquid
           assign words = block.settings.name | split: ' '
           assign first_initial = words.first | slice: 0
@@ -48,48 +58,72 @@
     </ul>
   {%- endif -%}
 
-  <div class="about__picks">
-    <div class="about__section-head">
-      <p class="eyebrow">{{ section.settings.picks_eyebrow }}</p>
-      <h2 class="about__h2">{{ section.settings.picks_heading }}</h2>
-      {%- if section.settings.picks_text != blank -%}<p class="about__section-text">{{ section.settings.picks_text }}</p>{%- endif -%}
+  {%- liquid
+    assign has_picks = false
+    for i in (1..4)
+      assign t = 'pick_' | append: i | append: '_title'
+      if section.settings[t] != blank
+        assign has_picks = true
+        break
+      endif
+    endfor
+  -%}
+  {%- if has_picks -%}
+    <div class="about__picks">
+      <div class="about__section-head">
+        <p class="eyebrow">{{ section.settings.picks_eyebrow }}</p>
+        <h2 class="about__h2">{{ section.settings.picks_heading }}</h2>
+        {%- if section.settings.picks_text != blank -%}<p class="about__section-text">{{ section.settings.picks_text }}</p>{%- endif -%}
+      </div>
+      <ol class="about__steps" role="list">
+        {%- for i in (1..4) -%}
+          {%- assign t = 'pick_' | append: i | append: '_title' -%}
+          {%- assign x = 'pick_' | append: i | append: '_text' -%}
+          {%- if section.settings[t] != blank -%}
+            <li class="about__step">
+              <span class="about__step-num">{{ i | prepend: '0' }}</span>
+              <h3 class="about__step-title">{{ section.settings[t] }}</h3>
+              <p class="about__step-text">{{ section.settings[x] }}</p>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ol>
     </div>
-    <ol class="about__steps" role="list">
-      {%- for i in (1..4) -%}
-        {%- assign t = 'pick_' | append: i | append: '_title' -%}
-        {%- assign x = 'pick_' | append: i | append: '_text' -%}
-        {%- if section.settings[t] != blank -%}
-          <li class="about__step">
-            <span class="about__step-num">{{ i | prepend: '0' }}</span>
-            <h3 class="about__step-title">{{ section.settings[t] }}</h3>
-            <p class="about__step-text">{{ section.settings[x] }}</p>
-          </li>
-        {%- endif -%}
-      {%- endfor -%}
-    </ol>
-  </div>
+  {%- endif -%}
 
-  <div class="about__values">
-    <div class="about__section-head">
-      <p class="eyebrow">{{ section.settings.values_eyebrow }}</p>
-      <h2 class="about__h2">{{ section.settings.values_heading }}</h2>
+  {%- liquid
+    assign has_values = false
+    for i in (1..3)
+      assign t = 'value_' | append: i | append: '_title'
+      if section.settings[t] != blank
+        assign has_values = true
+        break
+      endif
+    endfor
+  -%}
+  {%- if has_values -%}
+    <div class="about__values">
+      <div class="about__section-head">
+        <p class="eyebrow">{{ section.settings.values_eyebrow }}</p>
+        <h2 class="about__h2">{{ section.settings.values_heading }}</h2>
+      </div>
+      <ul class="about__value-list" role="list">
+        {%- for i in (1..3) -%}
+          {%- assign t = 'value_' | append: i | append: '_title' -%}
+          {%- assign x = 'value_' | append: i | append: '_text' -%}
+          {%- assign ic = 'value_' | append: i | append: '_icon' -%}
+          {%- assign uid = section.id | append: '-v' | append: i -%}
+          {%- if section.settings[t] != blank -%}
+            <li class="about__value">
+              <span class="about__value-art">{% render 'feature-art', name: section.settings[ic], uid: uid %}</span>
+              <h3 class="about__value-title">{{ section.settings[t] }}</h3>
+              <p class="about__value-text">{{ section.settings[x] }}</p>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
     </div>
-    <ul class="about__value-list" role="list">
-      {%- for i in (1..3) -%}
-        {%- assign t = 'value_' | append: i | append: '_title' -%}
-        {%- assign x = 'value_' | append: i | append: '_text' -%}
-        {%- assign ic = 'value_' | append: i | append: '_icon' -%}
-        {%- assign uid = section.id | append: '-v' | append: i -%}
-        {%- if section.settings[t] != blank -%}
-          <li class="about__value">
-            <span class="about__value-art">{% render 'feature-art', name: section.settings[ic], uid: uid %}</span>
-            <h3 class="about__value-title">{{ section.settings[t] }}</h3>
-            <p class="about__value-text">{{ section.settings[x] }}</p>
-          </li>
-        {%- endif -%}
-      {%- endfor -%}
-    </ul>
-  </div>
+  {%- endif -%}
 
   <div class="about__campus gradient-card">
     {%- render 'starfield', count: 18 -%}

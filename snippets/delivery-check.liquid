@@ -14,7 +14,7 @@
     endif
     assign default_placeholder = 'area.check_placeholder' | t
     capture interest_url
-      render 'interest-url', product: product_title
+      render 'interest-url', product_title: product_title
     endcapture
   -%}
   <div class="delivery-check delivery-check--{{ mode | default: 'product' }}" data-delivery-check
