@@ -2524,3 +2524,11 @@ html.has-cursor .cursor.is-on { opacity: 1; }
 @media (min-width: 990px) {
   .embroidery-corner { display: block; width: min(46vw, 680px); height: auto; opacity: .9; }
 }
+
+/* ---------- Footer: gold lace band waving along its top edge (every page) ----------
+   The SVG is 150 units tall; its wave dips no lower than y=92, and everything below the wave is filled
+   with the footer colour. It's placed so that lowest point meets the footer's top, so the footer's
+   edge becomes the wave. margin-top keeps the stitching clear of the content above. */
+.site-footer { position: relative; margin-top: 48px; padding-top: 64px; }
+.footer-lace { position: absolute; left: 0; top: -86px; width: 100%; height: 140px; pointer-events: none; z-index: 1; }
+@media (max-width: 749px) { .footer-lace { top: -67px; height: 110px; } .site-footer { margin-top: 36px; padding-top: 52px; } }
