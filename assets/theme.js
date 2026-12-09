@@ -417,11 +417,27 @@
       const first = results.querySelector('.product-grid, .catalogue__empty');
       return first ? first.getBoundingClientRect().top - input.getBoundingClientRect().bottom : null;
     };
+    // New results fade and rise in (first rows only); old ones dim while the next set is worked out.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const animateIn = () => {
+      if (calm.matches) return;
+      const empty = results.querySelector('.catalogue__empty');
+      const items = empty ? [empty] : Array.from(results.querySelectorAll('.product-grid > li')).slice(0, 12);
+      items.forEach((el, i) => {
+        el.style.setProperty('--i', i);
+        el.classList.add('search-in');
+        el.addEventListener('animationend', () => { el.classList.remove('search-in'); el.style.removeProperty('--i'); }, { once: true });
+      });
+    };
+    let lastSig = null;
     const anchored = (swap) => {
       if (results._origOffset == null && !form.hasAttribute('data-has-results')) results._origOffset = gridOffset();
       const before = input.getBoundingClientRect().top;
       results.style.minHeight = Math.max(results.offsetHeight, Math.round(window.innerHeight * 0.75)) + 'px';
       swap();
+      results.classList.remove('is-pending');
+      form.classList.remove('is-searching');
+      animateIn();
       // The results bar is a different height from the filter bar it replaces; pad it so the
       // product grid starts exactly where it did, instead of jumping on every keystroke.
       const bar = results.querySelector('.search-live__bar');
@@ -437,6 +453,7 @@
     };
     const restore = () => {
       if (onSearchPage) { window.location.href = catalogue; return; }
+      lastSig = null;
       anchored(() => { results.innerHTML = original.html; });
       if (titleEl) titleEl.textContent = original.title;
       if (introEl) introEl.hidden = original.introHidden;
@@ -467,6 +484,15 @@
       hits.sort((a, b) => (b.available - a.available) || (inTitle(b) - inTitle(a)) || (a.i - b.i));
 
       const terms = q.trim();
+      // Same pieces as already shown (e.g. "vas" -> "vase"): keep them, no re-animation.
+      const sig = hits.map((h) => h.i).join(',');
+      if (sig === lastSig && results.querySelector('.search-live__bar')) {
+        results.classList.remove('is-pending');
+        form.classList.remove('is-searching');
+        history.replaceState({}, '', `${basePath}?q=${encodeURIComponent(terms)}`);
+        return;
+      }
+      lastSig = sig;
       const count = fill((hits.length === 1 ? (form.dataset.textOne || '{count} piece') : form.dataset.textOther) || '{count} pieces', { count: hits.length });
       let grid = null;
       anchored(() => {
@@ -491,6 +517,7 @@
     let timer;
     input.addEventListener('input', () => {
       clearTimeout(timer);
+      if (input.value.trim()) { results.classList.add('is-pending'); form.classList.add('is-searching'); }
       timer = setTimeout(() => render(input.value), 120);
     });
     input.addEventListener('focus', () => { loadIndex().catch(() => {}); }, { once: true }); // warm up

@@ -2523,3 +2523,27 @@ html.has-cursor .cursor.is-on { opacity: 1; }
   font-family: var(--font-heading); font-style: italic; font-size: 0.875rem;
 }
 @media (min-width: 990px) { .interest__intro { padding: 40px 40px; gap: 16px; } }
+
+/* ---------- Catalogue live search: soft hand-over between result sets ---------- */
+[data-results] .product-grid, [data-results] .catalogue__empty { transition: opacity .2s ease; }
+[data-results].is-pending .product-grid, [data-results].is-pending .catalogue__empty { opacity: .45; }
+.search-in { animation: search-in .5s cubic-bezier(.2,.7,.2,1) calc(var(--i, 0) * 45ms) both; }
+@keyframes search-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .search-in { animation: none; } }
+
+/* ---------- Logo hover: says "this goes home" ---------- */
+.site-header__logo { position: relative; }
+.site-header__logo .wordmark__decor, .site-header__logo .wordmark__in { transition: color .35s ease, transform .5s cubic-bezier(.3,1.6,.5,1); }
+.site-header__logo .wordmark__in { display: inline-block; transform-origin: 20% 85%; }
+.site-header__logo::after {
+  content: "Home"; position: absolute; left: 50%; top: calc(100% + 4px);
+  font-family: var(--font-body); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.24em; margin-left: 0.12em;
+  text-transform: uppercase; color: var(--c-gold); white-space: nowrap; pointer-events: none;
+  opacity: 0; transform: translate(-50%, -4px); transition: opacity .3s ease, transform .3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-header__logo:hover .wordmark__in { transform: rotate(-10deg) translateY(-3px) scale(1.06); }
+  .site-header__logo:hover::after { opacity: 1; transform: translate(-50%, 0); }
+}
+.site-header__logo:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .site-header__logo .wordmark__in { transition: color .35s ease; } }
