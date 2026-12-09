@@ -2,6 +2,7 @@
   <div class="catalogue__hero catalogue__hero--compact">
     {% render 'starfield', count: 24 %}
     <div class="page-width catalogue__hero-content">
+      <div class="catalogue__hero-text">
       <p class="eyebrow eyebrow--light">{% if settings.site_mode == 'everyday' %}{{ section.settings.eyebrow_everyday }}{% else %}{{ section.settings.eyebrow }}{% endif %}</p>
       <h1 class="catalogue__title" data-results-title>
         {%- if search.performed and search.terms != blank -%}
@@ -10,11 +11,12 @@
           {{ section.settings.heading }}
         {%- endif -%}
       </h1>
+      </div>
+      {% render 'catalogue-search', terms: search.terms %}
     </div>
   </div>
 
   <div class="page-width catalogue__results" data-results-root>
-    {% render 'catalogue-search', terms: search.terms %}
     <div class="catalogue__body" data-results="{{ section.id }}">
     {%- paginate search.results by section.settings.products_per_page -%}
       {% render 'facets', results: search, section_id: section.id, action_url: routes.search_url, count: search.results_count, terms: search.terms %}

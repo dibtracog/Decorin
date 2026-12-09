@@ -6,7 +6,7 @@
   Usage:
   {% render 'facets', results: collection, section_id: section.id, action_url: collection.url, count: collection.products_count %}
   {% render 'facets', results: search, section_id: section.id, action_url: routes.search_url, count: search.results_count, terms: search.terms %}
-  Pair with {% render 'catalogue-search', terms: search.terms %} placed outside [data-results].
+  Pair with the catalogue-search snippet (rendered in the hero, outside [data-results]).
 {%- endcomment -%}
 {%- liquid
   assign sort_by = results.sort_by | default: results.default_sort_by

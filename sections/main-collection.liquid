@@ -9,6 +9,7 @@
   <div class="catalogue__hero">
     {% render 'starfield', count: 30 %}
     <div class="page-width catalogue__hero-content">
+      <div class="catalogue__hero-text">
       {%- liquid
         assign eyebrow = section.settings.eyebrow
         assign intro = section.settings.intro
@@ -28,11 +29,12 @@
           <p>{{ intro }}</p>
         {%- endif -%}
       </div>
+      </div>
+      {% render 'catalogue-search' %}
     </div>
   </div>
 
   <div class="page-width catalogue__results" data-results-root>
-    {% render 'catalogue-search' %}
     <div class="catalogue__body" data-results="{{ section.id }}">
     {%- paginate collection.products by section.settings.products_per_page -%}
       {% render 'facets', results: collection, section_id: section.id, action_url: collection.url, count: collection.products_count %}

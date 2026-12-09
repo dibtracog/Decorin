@@ -1,7 +1,8 @@
 {%- comment -%}
   Catalogue search box with live results.
   Usage: {% render 'catalogue-search', terms: search.terms %}
-  Must sit outside the [data-results] container so typing never loses focus.
+  Rendered inside the catalogue hero; it must stay outside the [data-results]
+  container so typing never loses focus.
 {%- endcomment -%}
 <form class="facets__search" action="{{ routes.search_url }}" method="get" role="search" data-facets-search data-live-search data-catalogue-url="{{ routes.all_products_collection_url }}"
   data-text-one="{{ 'search.live_count_one' | t | escape }}"

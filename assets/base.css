@@ -531,15 +531,54 @@ html:not(.js) .announcement__sky, .announcement.is-static .announcement__sky { d
 .catalogue__body { transition: opacity .25s ease; }
 /* While filters apply, dim only the products, never the filter controls or the open drawer. */
 .catalogue__results.is-loading .catalogue__body > :not(.facets) { opacity: .45; pointer-events: none; transition: opacity .25s ease; }
-.catalogue__results > .facets__search { margin-bottom: 14px; }
+/* Search lives in the dark hero: glass field, gold button */
+.catalogue__hero-text { display: flex; flex-direction: column; align-items: center; }
+.catalogue__hero .facets__search { width: 100%; max-width: 560px; margin-top: 28px; }
+.catalogue__hero .facets__search-input {
+  color: #fff; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 20px 40px -28px rgba(0,0,0,.6);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.catalogue__hero .facets__search-input::placeholder { color: rgba(255,255,255,.6); }
+.catalogue__hero .facets__search-input:focus { border-color: var(--c-gold); background: rgba(255,255,255,.12); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-gold) 22%, transparent); }
+.catalogue__hero .facets__search-icon { color: rgba(255,255,255,.75); z-index: 1; }
+.catalogue__hero .facets__search-clear { background: rgba(255,255,255,.12); }
+.catalogue__hero .facets__search-clear:hover { background: rgba(255,255,255,.22); }
+.catalogue__hero .facets__search-submit { background: var(--c-gold); color: var(--c-midnight-deep); transition: filter .2s ease; }
+.catalogue__hero .facets__search-submit:hover { filter: brightness(1.08); }
+@media (max-width: 989px) {
+  .catalogue__hero { padding: 56px 0 40px; }
+  .catalogue__hero--compact { padding: 44px 0 36px; }
+}
 @media (min-width: 990px) {
-  /* search box and result summary share the first row */
-  .catalogue__results { display: grid; grid-template-columns: minmax(280px, 420px) 1fr; column-gap: 24px; align-items: center; }
-  .catalogue__results > .facets__search { margin: 0; grid-column: 1; grid-row: 1; }
-  .catalogue__body, .catalogue__body > .facets { display: contents; }
-  .catalogue__body > *, .catalogue__body > .facets > * { grid-column: 1 / -1; }
-  .catalogue__body > .facets > .facets__top { grid-column: 2; grid-row: 1; }
-  .catalogue__results.is-loading .catalogue__body > :not(.facets) { opacity: .45; transition: opacity .25s ease; }
+  /* Two columns: heading on the left, search on the right; shorter band */
+  .catalogue__hero { padding: 56px 0 60px; text-align: left; }
+  .catalogue__hero--compact { padding: 44px 0 48px; }
+  .catalogue__hero-content {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 480px);
+    column-gap: clamp(48px, 6vw, 112px); align-items: end;
+  }
+  .catalogue__hero-text { align-items: flex-start; }
+  .catalogue__title { font-size: clamp(2.75rem, 4.4vw, 4rem); }
+  .catalogue__intro { max-width: 40rem; }
+  /* keep the band the same height when a search hides the intro */
+  .catalogue__hero .catalogue__intro[hidden] { display: block; visibility: hidden; }
+  .catalogue__hero .facets__search { max-width: none; margin: 0; }
+  .catalogue__hero .facets__search-input { min-height: 58px; }
+
+  /* Count, filters and sort share one bar */
+  .catalogue__results { padding-top: 20px; }
+  .catalogue__results .facets {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 28px;
+    padding-block: 12px; border-block: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
+  }
+  .catalogue__results .facets > * { grid-column: 1 / -1; }
+  .catalogue__results .facets > .facets__top { grid-column: 1; grid-row: 1; }
+  .catalogue__results .facets > .facets__form { grid-column: 2; grid-row: 1; }
+  .catalogue__results .facets .facets__drawer { margin: 0; padding: 0; border: 0; }
+  .catalogue__results .facets .facets__summary { justify-content: flex-start; }
+  .catalogue__results .facets .facets__count { white-space: nowrap; }
+  .catalogue__results .facets > .facets__active { margin-top: 12px; }
 }
 /* thin gold progress bar under the search field while live results load */
 .facets__search-progress {
