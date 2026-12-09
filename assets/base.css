@@ -332,7 +332,8 @@ html:not(.js) .announcement__sky, .announcement.is-static .announcement__sky { d
 @keyframes reveal { to { opacity: 1; transform: none; } }
 
 /* ---------- Gradient cards (shared jewel-tone style) ---------- */
-.gradient-card { position: relative; isolation: isolate; overflow: hidden; color: #fff; background-color: var(--c-midnight); }
+.gradient-card { position: relative; isolation: isolate; overflow: hidden; color: #fff; background-color: transparent; }
+.gradient-card::before { border-radius: inherit; }
 .gradient-card::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: var(--card-gradient);
@@ -375,11 +376,11 @@ html:not(.js) .announcement__sky, .announcement.is-static .announcement__sky { d
 .showcase-card {
   position: relative; display: block; height: 100%;
   border-radius: 22px; overflow: hidden; text-decoration: none; color: #fff;
-  background: var(--c-midnight);
+  background: none; /* no dark underlay: it bled through the smoothed corner pixels as a dark rim */
   box-shadow: 0 24px 50px -30px rgba(13, 19, 48, .55);
-  transform: translateZ(0);
+  isolation: isolate;
 }
-.showcase-card__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
+.showcase-card__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: inherit; }
 .showcase-card__media img, .showcase-card .showcase-card__placeholder {
   width: 100%; height: 100%; object-fit: cover;
   transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
@@ -2516,7 +2517,9 @@ html.has-cursor .cursor.is-on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .site-header__logo .wordmark__in { transition: color .35s ease; } }
 
 /* ---------- Gold embroidery corner (top-right of a section, desktop/tablet) ---------- */
-.highlights { position: relative; isolation: isolate; }
+.highlights, .contact { position: relative; isolation: isolate; }
+/* .contact is a centred page-width box: pin the corner to the screen's right edge instead */
+.contact > .embroidery-corner { right: calc(50% - 50vw); }
 .embroidery-corner { display: none; position: absolute; top: 0; right: 0; z-index: -1; pointer-events: none; }
 @media (min-width: 990px) {
   .embroidery-corner { display: block; width: min(46vw, 680px); height: auto; opacity: .9; }

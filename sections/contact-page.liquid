@@ -7,6 +7,7 @@
   assign area_state = settings.area_state | default: 'Rajasthan'
 -%}
 <section class="contact page-width" id="ContactPage-{{ section.id }}">
+  {% render 'embroidery-corner' %}
   <header class="contact__hero">
     <p class="eyebrow">{{ section.settings.eyebrow }}</p>
     <h1 class="contact__title">{{ section.settings.heading }}</h1>
