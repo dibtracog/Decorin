@@ -2514,3 +2514,10 @@ html.has-cursor .cursor.is-on { opacity: 1; }
   .site-header__logo:hover .wordmark__in { transform: rotate(-10deg) translateY(-3px) scale(1.06); }
 }
 @media (prefers-reduced-motion: reduce) { .site-header__logo .wordmark__in { transition: color .35s ease; } }
+
+/* ---------- Gold embroidery corner (top-right of a section, desktop/tablet) ---------- */
+.highlights { position: relative; isolation: isolate; }
+.embroidery-corner { display: none; position: absolute; top: 0; right: 0; z-index: -1; pointer-events: none; }
+@media (min-width: 990px) {
+  .embroidery-corner { display: block; width: min(46vw, 680px); height: auto; opacity: .9; }
+}
