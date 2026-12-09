@@ -34,6 +34,13 @@
   </div>
 
   <div class="carousel" data-carousel>
+    {%- comment -%} Desktop only: edge buttons that fade in when the mouse is near an edge and there is more to see. {%- endcomment -%}
+    <button type="button" class="carousel-edge carousel-edge--prev" data-carousel-edge="prev" aria-controls="Carousel-{{ section.id }}" disabled>
+      <span class="carousel-edge__btn">{% render 'icon', name: 'arrow-left' %}</span><span class="visually-hidden">{{ 'carousel.previous' | t }}</span>
+    </button>
+    <button type="button" class="carousel-edge carousel-edge--next" data-carousel-edge="next" aria-controls="Carousel-{{ section.id }}" disabled>
+      <span class="carousel-edge__btn">{% render 'icon', name: 'arrow-right' %}</span><span class="visually-hidden">{{ 'carousel.next' | t }}</span>
+    </button>
     <ul class="carousel__track" id="Carousel-{{ section.id }}" role="list" tabindex="0" aria-label="{{ hl_heading | escape }}" data-carousel-track>
       {%- for block in section.blocks -%}
         {%- liquid

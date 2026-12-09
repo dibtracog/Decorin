@@ -14,6 +14,8 @@
 
   {% render 'starfield', count: 32 %}
 
+  {%- if section.settings.show_floaters -%}{% render 'hero-floaters', collection: section.settings.floaters_collection %}{%- endif -%}
+
 
   <div class="hero__content page-width">
     {%- if section.settings.show_arch -%}
@@ -77,6 +79,8 @@
   "settings": [
     { "type": "paragraph", "content": "Shown when Theme settings → Seasonal look is set to Everyday. In New Year mode the New Year hero is shown instead." },
     { "type": "image_picker", "id": "image", "label": "Background image (optional)", "info": "Shown under a dark overlay. Leave empty for the starry night design." },
+    { "type": "checkbox", "id": "show_floaters", "label": "Show floating product photos", "default": true, "info": "Desktop only: tilted photos float on both sides of the text." },
+    { "type": "collection", "id": "floaters_collection", "label": "Floating photos from", "info": "Leave empty to use all products. Products without photos are skipped." },
     { "type": "checkbox", "id": "show_arch", "label": "Show gold arch outline", "default": true },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Handpicked home decor" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Thoughtful decor for" },

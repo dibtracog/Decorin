@@ -157,9 +157,31 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); track.scrollBy({ left: step(), behavior: 'smooth' }); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); track.scrollBy({ left: -step(), behavior: 'smooth' }); }
     });
-    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    // Desktop edge buttons: shown when the mouse is near an edge and there is more to scroll that way.
+    const edgePrev = section.querySelector('[data-carousel-edge="prev"]');
+    const edgeNext = section.querySelector('[data-carousel-edge="next"]');
+    const box = track.parentElement;
+    const syncEdges = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      if (edgePrev) edgePrev.disabled = track.scrollLeft <= 2;
+      if (edgeNext) edgeNext.disabled = track.scrollLeft >= max;
+    };
+    if (edgePrev && edgeNext) {
+      edgePrev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+      edgeNext.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+      box.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        const r = box.getBoundingClientRect();
+        const reach = (parseFloat(getComputedStyle(track).paddingLeft) || 40) + 140;
+        edgePrev.classList.toggle('is-near', e.clientX - r.left < reach);
+        edgeNext.classList.toggle('is-near', r.right - e.clientX < reach);
+      }, { passive: true });
+      box.addEventListener('pointerleave', () => { edgePrev.classList.remove('is-near'); edgeNext.classList.remove('is-near'); });
+    }
+
+    track.addEventListener('scroll', () => requestAnimationFrame(() => { update(); syncEdges(); }), { passive: true });
+    window.addEventListener('resize', () => { update(); syncEdges(); });
+    update(); syncEdges();
   };
 
   /* ---------- Catalogue facets: filters, sort, drawer ---------- */
@@ -2826,7 +2848,7 @@
      and (Firefox) hold the stars still while scrolling ---------- */
   if ('IntersectionObserver' in window) {
     const loopIO = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('anim-paused', !en.isIntersecting)), { rootMargin: '100px' });
-    const watchLoops = (root) => root.querySelectorAll('.starfield, .text-shimmer, .hero__scroll, .not-found__frame, .wishlist__empty-art').forEach((el) => loopIO.observe(el));
+    const watchLoops = (root) => root.querySelectorAll('.starfield, .text-shimmer, .hero__scroll, .hero-floater__bob, .not-found__frame, .wishlist__empty-art').forEach((el) => loopIO.observe(el));
     watchLoops(document);
     document.addEventListener('shopify:section:load', (e) => watchLoops(e.target));
   }
@@ -3132,6 +3154,25 @@
     const initMirrors = (root) => root.querySelectorAll('.hero .text-shimmer').forEach(initMirror);
     initMirrors(document);
     document.addEventListener('shopify:section:load', (e) => initMirrors(e.target));
+  }
+
+  /* ---------- Hero floating photos: drift gently with the cursor (desktop) ---------- */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion()) {
+    const initFloaters = (wrap) => {
+      if (!wrap || wrap._float) return;
+      wrap._float = true;
+      const hero = wrap.closest('.hero') || wrap.parentElement;
+      let raf = 0, fx = 0, fy = 0;
+      hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        fx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        fy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero.style.setProperty('--fx', fx.toFixed(3)); hero.style.setProperty('--fy', fy.toFixed(3)); });
+      }, { passive: true });
+      hero.addEventListener('pointerleave', () => { hero.style.setProperty('--fx', 0); hero.style.setProperty('--fy', 0); });
+    };
+    document.querySelectorAll('[data-hero-floaters]').forEach(initFloaters);
+    document.addEventListener('shopify:section:load', (e) => e.target.querySelectorAll('[data-hero-floaters]').forEach(initFloaters));
   }
 
   /* ---------- Custom cursor: gold dot with a trailing ring (mouse/trackpad only) ---------- */
