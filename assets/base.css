@@ -2401,3 +2401,20 @@ html.has-cursor .cursor.is-on { opacity: 1; }
   .site-header__icon:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
   .site-header__icon .cart-count { top: 6px; right: 4px; }
 }
+
+/* ---------- Wordmark: "Decor" + italic gold "In" (header, phone menu, footer) ---------- */
+.wordmark { display: inline-flex; align-items: baseline; font-family: var(--font-heading); line-height: 1; white-space: nowrap; }
+.wordmark__decor { letter-spacing: 0.01em; }
+.wordmark__in {
+  font-style: italic; color: var(--c-gold); letter-spacing: -0.01em;
+  margin-left: 0.04em; padding-right: 0.06em; /* italic overhang */
+}
+.site-header__logo .wordmark { font-size: 1.6rem; }
+
+/* ---------- Header on desktop: bigger logo and menu links ---------- */
+@media (min-width: 990px) {
+  .site-header__logo .wordmark { font-size: 2.15rem; }
+  .site-header__nav ul { gap: 52px; }
+  .site-header__nav a { font-size: 0.9375rem; letter-spacing: 0.16em; padding-block: 10px; }
+  .site-header__nav a::after { bottom: 2px; }
+}

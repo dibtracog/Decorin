@@ -22,7 +22,7 @@
       {%- if section.settings.logo -%}
         {{ section.settings.logo | image_url: width: 400 | image_tag: alt: brand, height: section.settings.logo_height, style: 'height: var(--logo-height); width: auto;' }}
       {%- else -%}
-        {{ settings.brand_name | default: shop.name }}
+        {%- render 'brand-wordmark' -%}
       {%- endif -%}
     </a>
 
@@ -75,7 +75,7 @@
   <div class="mobile-menu" id="MobileMenu" data-menu hidden>
     <div class="mobile-menu__panel" role="dialog" aria-modal="true" aria-label="{{ 'general.menu' | t }}">
       <div class="mobile-menu__top">
-        <span class="mobile-menu__brand">{{ settings.brand_name | default: shop.name }}</span>
+        <span class="mobile-menu__brand">{%- render 'brand-wordmark' -%}</span>
         <button type="button" class="site-header__icon" data-menu-close>
           {% render 'icon', name: 'close' %}
           <span class="visually-hidden">{{ 'general.close' | t }}</span>
