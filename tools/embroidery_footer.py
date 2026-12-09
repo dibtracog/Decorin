@@ -12,7 +12,7 @@ X0, X1 = W + 40.0, -40.0     # sample from right to left, a little past both end
 
 
 def base_y(x):
-    return 70 + 16 * math.sin(2 * math.pi * x / 520) + 6 * math.sin(2 * math.pi * x / 190 + 1)
+    return 70 + 12 * math.sin(2 * math.pi * x / 880)   # one long, gentle swell
 
 
 def band(d, n=5200):
