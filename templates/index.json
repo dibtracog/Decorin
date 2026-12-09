@@ -96,20 +96,12 @@
       ],
       "settings": {}
     },
-    "banner": {
-      "type": "newyear-banner",
-      "settings": {}
-    },
     "interest": {
       "type": "interest-form",
       "settings": {}
     },
     "hero_everyday": {
       "type": "hero-everyday",
-      "settings": {}
-    },
-    "banner_everyday": {
-      "type": "banner-everyday",
       "settings": {}
     }
   },
@@ -118,8 +110,6 @@
     "hero",
     "highlights",
     "features",
-    "interest",
-    "banner_everyday",
-    "banner"
+    "interest"
   ]
 }

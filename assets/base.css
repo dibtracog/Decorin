@@ -477,25 +477,6 @@ html:not(.js) .announcement__sky, .announcement.is-static .announcement__sky { d
   .feature__art { top: 4%; width: 68%; }
 }
 
-/* ---------- New Year banner ---------- */
-.ny-banner { padding-bottom: 96px; }
-.ny-banner__inner {
-  position: relative; isolation: isolate; overflow: hidden;
-  border-radius: 28px; padding: 64px 24px; text-align: center; color: #fff;
-  background:
-    radial-gradient(70% 90% at 50% 120%, color-mix(in srgb, var(--c-gold) 30%, transparent), transparent 70%),
-    linear-gradient(160deg, var(--c-midnight-soft), var(--c-midnight-deep));
-}
-.ny-banner__inner::before {
-  content: ""; position: absolute; inset: 12px; border-radius: 20px; pointer-events: none;
-  border: 1px solid color-mix(in srgb, var(--c-gold) 35%, transparent);
-}
-.ny-banner .starfield { z-index: -1; }
-.ny-banner__content { display: flex; flex-direction: column; align-items: center; max-width: 640px; margin-inline: auto; }
-.ny-banner__title { font-size: clamp(2rem, 5.5vw, 3.5rem); text-wrap: balance; }
-.ny-banner__text { margin: 18px 0 32px; color: rgba(255,255,255,.75); max-width: 30rem; }
-@media (min-width: 750px) { .ny-banner__inner { padding: 96px 48px; } }
-
 /* ---------- Catalogue ---------- */
 .catalogue__hero {
   position: relative; isolation: isolate; overflow: hidden; color: #fff; text-align: center;
@@ -2350,12 +2331,6 @@ html.has-cursor .cursor.is-on { opacity: 1; }
 @media (max-width: 599px) {
   .hero__promises { flex-direction: column; align-items: flex-start; gap: 10px; border-radius: 20px; padding: 16px 20px; }
 }
-.ny-banner--everyday .ny-banner__inner {
-  background:
-    radial-gradient(60% 80% at 50% -10%, color-mix(in srgb, var(--c-gold) 24%, transparent), transparent 70%),
-    linear-gradient(200deg, var(--c-midnight-soft), var(--c-midnight-deep));
-}
-
 /* ---------- Hero: floating product photos (desktop only) ----------
    4 tilted squircles on each side in a loose waterfall. Each one bobs on its own clock and drifts
    with the cursor (theme.js sets --fx/--fy on the hero; each tile has its own depth --d). */

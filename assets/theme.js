@@ -2526,7 +2526,7 @@
   /* ---------- Scroll reveals: content below the fold rises in gently, cards in a quick cascade ---------- */
   const REVEAL = [
     '.product-grid > li', '.product-grid > .product-card', '.features__head', '.feature', '.highlights__head', '.carousel',
-    '.featured-collection > h2', '.ny-banner__inner', '.rich-text', '.about__founders-head', '.about__founders > li',
+    '.featured-collection > h2', '.rich-text', '.about__founders-head', '.about__founders > li',
     '.about__section-head', '.about__step', '.about__value-list > li', '.faq__topic', '.faq__group', '.faq__cta',
     '.reviews__head', '.reviews__layout', '.contact__lower', '.interest__intro', '.interest__panel',
   ].join(', ');
