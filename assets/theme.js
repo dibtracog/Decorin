@@ -26,6 +26,14 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  // Pages whose header floats over a dark hero pad the hero by the header's real height.
+  const headerWrap = document.querySelector('.header-wrapper');
+  if (headerWrap && document.body.classList.contains('header-overlay') && 'ResizeObserver' in window) {
+    const setHeaderH = () => document.documentElement.style.setProperty('--header-h', `${headerWrap.offsetHeight}px`);
+    new ResizeObserver(setHeaderH).observe(headerWrap);
+    setHeaderH();
+  }
+
   /* ---------- Shared keyboard focus trap for modal dialogs ---------- */
   const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
   const trapFocus = (container, e) => {
