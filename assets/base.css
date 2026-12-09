@@ -2605,8 +2605,9 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 .section-head__sub { color: color-mix(in srgb, var(--c-text) 78%, transparent); }
 
 /* ---------- Page transitions: product photo morphs between its card and the product page ----------
-   Same-origin navigations cross-fade; theme.js names the clicked card's photo and the product page's
-   main photo "product-media" for just that navigation, so the photo flies between them (and back). */
+   snippets/photo-morph-script.liquid names the clicked photo and the product page's main photo
+   "product-media" for just that navigation, so the photo flies between them (and back). Navigations
+   without a photo to fly skip the transition, so they stay instant. */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
 ::view-transition-group(product-media) {
@@ -2614,8 +2615,13 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
   border-radius: 18px; overflow: clip;
 }
 ::view-transition-old(product-media), ::view-transition-new(product-media) {
-  height: 100%; object-fit: cover; animation-duration: .5s;
+  height: 100%; object-fit: cover; mix-blend-mode: normal;
 }
+/* the photo you clicked stays fully visible for the whole flight; the destination photo fades in over it
+   (if the large image is still loading, the flying photo simply stays) */
+::view-transition-old(product-media) { animation: none; }
+::view-transition-new(product-media) { animation: vt-photo-in .3s ease .18s both; }
+@keyframes vt-photo-in { from { opacity: 0; } }
 .vt-morphing .product-card__img--alt { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }

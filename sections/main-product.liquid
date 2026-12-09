@@ -22,7 +22,7 @@
                 assign media_priority = 'auto'
               endif
             -%}
-            <div class="product__media-item" data-fly-media data-gallery-item data-media-id="{{ media.id }}" style="--lqip: url('{{ media | image_url: width: 24 }}')">
+            <div class="product__media-item"{% if forloop.first %} id="vt-main"{% endif %} data-fly-media data-gallery-item data-media-id="{{ media.id }}" style="--lqip: url('{{ media | image_url: width: 24 }}')">
               <button type="button" class="product__zoom" data-gallery-open="{{ forloop.index0 }}"
                 data-zoom-src="{{ media | image_url: width: 2000 }}" data-zoom-alt="{{ media_alt | escape }}"
                 aria-label="{{ 'products.zoom' | t: index: forloop.index, count: product.media.size }}">
@@ -31,7 +31,7 @@
               </button>
             </div>
           {%- else -%}
-            <div class="product__media-item" data-fly-media>{% render 'placeholder-decor', index: 2, class: 'product__placeholder' %}</div>
+            <div class="product__media-item" id="vt-main" data-fly-media>{% render 'placeholder-decor', index: 2, class: 'product__placeholder' %}</div>
           {%- endfor -%}
         </div>
         {%- if product.media.size > 1 -%}

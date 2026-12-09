@@ -2563,44 +2563,6 @@
     setTimeout(done, 2500); // safety net
   })();
 
-  /* ---------- Product photo morph between card and product page (cross-document view transitions) ---------- */
-  (() => {
-    if (!('onpagereveal' in window)) return; // browsers without cross-document view transitions just navigate
-    const NAME = 'product-media';
-    const handle = (url) => { const m = /\/products\/([^/?#]+)/.exec(url || ''); return m ? m[1] : null; };
-    const clear = () => {
-      document.querySelectorAll('[data-vt-named]').forEach((el) => { el.style.viewTransitionName = ''; el.removeAttribute('data-vt-named'); });
-      document.documentElement.classList.remove('vt-morphing');
-    };
-    // morph just the photo (not the heart / badge overlays); placeholder art falls back to the whole frame
-    const photo = (box) => box && (box.querySelector('img:not(.product-card__img--alt)') || box);
-    const name = (box) => { const el = photo(box); if (!el) return; el.style.viewTransitionName = NAME; el.setAttribute('data-vt-named', ''); document.documentElement.classList.add('vt-morphing'); };
-    const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
-    // the card photo for a product handle (first visible match), or the product page's main photo
-    const cardFor = (h) => Array.from(document.querySelectorAll('.product-card__media'))
-      .find((m) => { const a = m.querySelector('a[href*="/products/"]'); return a && handle(a.getAttribute('href')) === h && onScreen(m); });
-    const mainPhoto = () => { const el = document.querySelector('[data-gallery] .product__media-item'); return el && onScreen(el) ? el : null; };
-    const here = handle(location.pathname);
-
-    window.addEventListener('pageswap', (e) => {
-      clear();
-      if (!e.viewTransition || !e.activation || !e.activation.entry) return;
-      const to = handle(e.activation.entry.url);
-      if (to && to !== here) name(cardFor(to));      // card (or a recommendation) -> its product page
-      else if (here && !to) name(mainPhoto());       // product page -> back to a list
-    });
-    window.addEventListener('pagereveal', (e) => {
-      clear();
-      if (!e.viewTransition) return;
-      const act = window.navigation && navigation.activation;
-      const from = act && act.from ? handle(act.from.url) : null;
-      if (here && from !== here) name(mainPhoto());   // arriving on a product page
-      else if (!here && from) name(cardFor(from));    // arriving back on a list from a product
-      e.viewTransition.finished.finally(clear);
-    });
-    window.addEventListener('pageshow', (e) => { if (e.persisted) clear(); });
-  })();
-
   /* ---------- Embroidery stitch-in (corner + footer lace): see .emb-anim in base.css ---------- */
   (() => {
     const svgs = document.querySelectorAll('.emb-anim');

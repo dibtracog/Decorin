@@ -10,6 +10,8 @@
       Home does not play it.
     {%- endcomment -%}
     <script>try{if(!sessionStorage.getItem('decorin-intro')){sessionStorage.setItem('decorin-intro','1');if({{ template.name | json }}==='index'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro-play')}}catch(e){}</script>
+    {% render 'photo-morph-script' %}
+    {%- if template.name == 'product' -%}<link rel="expect" href="#vt-main" blocking="render">{%- endif -%}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="{{ settings.color_midnight }}">
     <title>
