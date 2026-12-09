@@ -2545,6 +2545,22 @@ html.has-cursor .cursor.is-on { opacity: 1; }
 .footer-lace { position: absolute; left: 0; top: -77px; width: 100%; height: 140px; pointer-events: none; z-index: 1; }
 @media (max-width: 749px) { .footer-lace { top: -60px; height: 110px; } .site-footer { margin-top: 36px; padding-top: 52px; } }
 
+/* Embroidery stitches itself in when it scrolls into view (theme.js adds .is-stitched and sets --emb-dur).
+   Solid lines (.st, pathLength=1) draw like thread; motifs follow at their own position (--t, 0..1 along the
+   stitching); dotted lines fade in; beads (.bd) twinkle once the thread has passed. Only armed with JS and
+   without reduced motion, so the embroidery is always fully visible otherwise. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .emb-anim .st { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .js .emb-anim .sd, .js .emb-anim use { opacity: 0; }
+  .js .emb-anim.is-stitched .st { animation: emb-draw var(--emb-dur, 1.8s) linear forwards; }
+  .js .emb-anim.is-stitched .sd { animation: emb-in calc(var(--emb-dur, 1.8s) * .6) ease forwards calc(var(--emb-dur, 1.8s) * .2); }
+  .js .emb-anim.is-stitched use { animation: emb-in .45s ease forwards calc(var(--t, 0) * var(--emb-dur, 1.8s)); }
+  .js .emb-anim.is-stitched use.bd { animation: emb-twinkle .9s ease forwards calc(var(--t, 0) * var(--emb-dur, 1.8s) + .25s); }
+}
+@keyframes emb-draw { to { stroke-dashoffset: 0; } }
+@keyframes emb-in { to { opacity: 1; } }
+@keyframes emb-twinkle { 0% { opacity: 0; } 35% { opacity: 1; } 55% { opacity: .3; } 100% { opacity: 1; } }
+
 /* ---------- Scrollbars: slim gold thumb, invisible track (page and every inner scroll area) ----------
    scrollbar-gutter keeps the page's scrollbar space reserved, so locking scroll for the cart, menu,
    filters, search or lightbox never changes the page width (no sideways jump). */
@@ -2587,3 +2603,42 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 /* Improve contrast of subtle section subtitles on light backgrounds */
 .highlights__sub,
 .section-head__sub { color: color-mix(in srgb, var(--c-text) 78%, transparent); }
+
+/* ---------- Page transitions: product photo morphs between its card and the product page ----------
+   Same-origin navigations cross-fade; theme.js names the clicked card's photo and the product page's
+   main photo "product-media" for just that navigation, so the photo flies between them (and back). */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+::view-transition-group(product-media) {
+  animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .7, .2, 1);
+  border-radius: 18px; overflow: clip;
+}
+::view-transition-old(product-media), ::view-transition-new(product-media) {
+  height: 100%; object-fit: cover; animation-duration: .5s;
+}
+.vt-morphing .product-card__img--alt { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
+/* ---------- First-visit intro (snippets/intro.liquid): gold D draws itself, then the curtain opens ---------- */
+.intro { display: none; }
+.intro-play .intro {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 4000; cursor: pointer;
+  background: radial-gradient(circle at 50% 42%, #1b2658, var(--c-midnight) 55%, #060a1c);
+  animation: intro-out .55s cubic-bezier(.7, 0, .25, 1) .95s forwards;
+}
+.intro-play { overflow: hidden; }
+.intro__mark { width: min(42vw, 190px); height: auto; overflow: visible; animation: intro-mark-out .55s cubic-bezier(.7, 0, .25, 1) .95s forwards; }
+.intro__ring { fill: none; stroke: var(--c-gold); stroke-width: 4; stroke-dasharray: 1 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: 540px 540px; animation: intro-draw .7s cubic-bezier(.5, 0, .2, 1) forwards; }
+.intro__stitch { fill: none; stroke: var(--c-gold); stroke-opacity: .7; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0 26; opacity: 0; animation: intro-fade .4s ease .35s forwards; }
+.intro__d { fill: url(#intro-gold); fill-opacity: 0; stroke: var(--c-gold-light); stroke-width: 5; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: intro-draw .6s cubic-bezier(.5, 0, .2, 1) .08s forwards, intro-fill .35s ease .5s forwards; }
+.intro__spark { fill: #f3dfa6; opacity: 0; transform-origin: 730px 322px; animation: intro-spark .45s cubic-bezier(.3, 1.6, .5, 1) .62s forwards; }
+.intro-skip .intro, .intro-skip .intro__mark { animation-delay: 0s; animation-duration: .3s; }
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes intro-fill { to { fill-opacity: 1; stroke-opacity: 0; } }
+@keyframes intro-fade { to { opacity: 1; } }
+@keyframes intro-spark { from { opacity: 0; transform: scale(.2) rotate(-45deg); } to { opacity: 1; transform: none; } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-mark-out { to { transform: scale(1.35); opacity: 0; } }
+
