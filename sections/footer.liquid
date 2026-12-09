@@ -16,15 +16,6 @@
       <a class="site-footer__logo" href="{{ routes.root_url }}" aria-label="{{ settings.brand_name | default: shop.name | escape }}">{%- render 'brand-wordmark' -%}</a>
       <p>{{ section.settings.tagline }}</p>
       <div class="site-footer__social">{%- render 'instagram-bubble', style: 'dark' -%}</div>
-      {%- if settings.area_limit -%}
-        {%- assign area_city = settings.area_city | default: 'Jaipur' -%}
-        {%- assign area_state = settings.area_state | default: 'Rajasthan' -%}
-        <p class="site-footer__area">
-          {% render 'icon', name: 'pin' %}
-          <span>{{ 'area.footer' | t: city: area_city, state: area_state }}
-            <a href="{%- render 'interest-url' -%}">{{ 'area.not_here' | t: city: area_city }} {{ 'area.let_us_know' | t }}</a></span>
-        </p>
-      {%- endif -%}
     </div>
 
     <div class="site-footer__navs">
@@ -54,6 +45,15 @@
     <div class="site-footer__wish">
       <span class="site-footer__wish-mark" aria-hidden="true">✦</span>
       <p>{% if settings.site_mode == 'everyday' %}{{ section.settings.wish_everyday }}{% else %}{{ section.settings.wish }}{% endif %}</p>
+      {%- if settings.area_limit -%}
+        {%- assign area_city = settings.area_city | default: 'Jaipur' -%}
+        {%- assign area_state = settings.area_state | default: 'Rajasthan' -%}
+        <p class="site-footer__area">
+          {% render 'icon', name: 'pin' %}
+          <span>{{ 'area.footer' | t: city: area_city, state: area_state }}
+            <a href="{%- render 'interest-url' -%}">{{ 'area.not_here' | t: city: area_city }} {{ 'area.let_us_know' | t }}</a></span>
+        </p>
+      {%- endif -%}
     </div>
   </div>
 

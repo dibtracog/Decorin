@@ -459,7 +459,7 @@
       hits.sort((a, b) => (b.available - a.available) || (inTitle(b) - inTitle(a)) || (a.i - b.i));
 
       const terms = q.trim();
-      const count = fill((hits.length === 1 ? form.dataset.textOne : form.dataset.textOther) || '{count} pieces', { count: hits.length });
+      const count = fill((hits.length === 1 ? (form.dataset.textOne || '{count} piece') : form.dataset.textOther) || '{count} pieces', { count: hits.length });
       let grid = null;
       anchored(() => {
       results.innerHTML = `

@@ -12,7 +12,10 @@
         {%- endif -%}
       </h1>
       </div>
-      {% render 'catalogue-search', terms: search.terms %}
+      <div class="catalogue__hero-aside">
+        {% render 'catalogue-art' %}
+        {% render 'catalogue-search', terms: search.terms %}
+      </div>
     </div>
   </div>
 
