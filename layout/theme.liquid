@@ -4,10 +4,12 @@
   <head>
     <meta charset="utf-8">
     <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
-    {%- if template.name == 'index' -%}
-      {%- comment -%} First visit of the session on the home page: play the gold D intro (snippets/intro.liquid) {%- endcomment -%}
-      <script>try{if(!sessionStorage.getItem('decorin-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('intro-play');sessionStorage.setItem('decorin-intro','1')}}catch(e){}</script>
-    {%- endif -%}
+    {%- comment -%}
+      Gold D intro (snippets/intro.liquid): plays only when the home page is the first page of the browser
+      session. Every page marks the session as started, so landing on e.g. the catalogue and then clicking
+      Home does not play it.
+    {%- endcomment -%}
+    <script>try{if(!sessionStorage.getItem('decorin-intro')){sessionStorage.setItem('decorin-intro','1');if({{ template.name | json }}==='index'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro-play')}}catch(e){}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="{{ settings.color_midnight }}">
     <title>
