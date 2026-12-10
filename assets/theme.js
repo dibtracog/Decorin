@@ -1629,12 +1629,41 @@
     if (!d || !html) return;
     const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-drawer-content]');
     if (!fresh) return;
+    const prevTotal = drawerTotalValue(d);
     d.querySelector('[data-drawer-content]').innerHTML = fresh.innerHTML;
+    if (d.classList.contains('is-open')) { d.classList.add('is-settled'); countTotal(d, prevTotal); } // updates don't replay the entrance
     decodeTexts(d);
     markImages(d);
     drawerStale = false;
     document.dispatchEvent(new CustomEvent('decorin:drawer-updated'));
     initDelivery();
+  };
+
+  // The estimated total counts up to its value (from zero when the drawer opens, from the old total after a change)
+  const totalEl = (d) => d.querySelector('.cart-drawer__total dd');
+  const parseMoney = (t) => { const m = (t || '').match(/\d[\d,]*(?:\.\d+)?/); return m ? { n: parseFloat(m[0].replace(/,/g, '')), m } : null; };
+  const drawerTotalValue = (d) => { const el = totalEl(d); const p = el && parseMoney(el.textContent); return p ? p.n : null; };
+  const countTotal = (d, from, delay = 0) => {
+    const el = totalEl(d);
+    if (!el || reduceMotion()) return;
+    const final = el.textContent;
+    const p = parseMoney(final);
+    if (!p || from === p.n || from == null) return;
+    const dec = (p.m[0].split('.')[1] || '').length;
+    const indian = /\d,\d\d,\d{3}/.test(p.m[0]);
+    const fmt = (v) => v.toLocaleString(indian ? 'en-IN' : 'en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const head = final.slice(0, p.m.index), tail = final.slice(p.m.index + p.m[0].length);
+    const t0 = performance.now() + delay, dur = 800;
+    clearTimeout(el._countEnd);
+    el.textContent = head + fmt(from) + tail; // start from the old figure straight away, never flash the new one first
+    const step = (now) => {
+      if (!el.isConnected) return;
+      const k = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = k < 1 ? head + fmt(from + (p.n - from) * e) + tail : final;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    el._countEnd = setTimeout(() => { if (el.isConnected) el.textContent = final; }, delay + dur + 200); // always land on the real text
   };
 
   const drawerLoading = (on) => { const d = getDrawer(); if (d) d.classList.toggle('is-loading', on); };
@@ -1659,7 +1688,9 @@
     if (!d) return;
     drawerLastFocus = document.activeElement;
     d.hidden = false;
+    d.classList.remove('is-settled');
     document.documentElement.classList.add('drawer-open');
+    countTotal(d, 0, 260);
     requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('is-open')));
     const panel = d.querySelector('.cart-drawer__panel');
     setTimeout(() => panel && panel.focus({ preventScroll: true }), 60);
@@ -1705,7 +1736,7 @@
         void item.offsetHeight;
         item.classList.add('is-removing');
         item.style.height = '0px';
-        await new Promise((r) => setTimeout(r, 320));
+        await new Promise((r) => setTimeout(r, 480)); // fold away, then the gap closes (base.css)
       }
       swapDrawer(data.sections && data.sections['cart-drawer']);
       setCartCount(data.item_count, true);
@@ -2671,6 +2702,37 @@
     intro.addEventListener('click', skip);
     document.addEventListener('keydown', skip, { once: true });
     setTimeout(done, 2500); // safety net
+  })();
+
+  /* ---------- Scroll moments: the hero melts away, a gold thread stitches down the page ---------- */
+  (() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hero = document.querySelector('.hero');
+    const thread = document.createElement('div');
+    thread.className = 'scroll-thread';
+    thread.setAttribute('aria-hidden', 'true');
+    thread.innerHTML = '<span class="scroll-thread__line"></span><span class="scroll-thread__needle"></span>';
+    document.body.appendChild(thread);
+    if (hero && !still) hero.classList.add('is-melting');
+    let frame = 0, lastHp = -1, lastSp = -1;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY, vh = window.innerHeight;
+      if (hero && !still) {
+        const h = hero.offsetHeight || vh;
+        const hp = Math.min(1, Math.max(0, (y - hero.offsetTop) / h));
+        if (Math.abs(hp - lastHp) > 0.001 || (hp === 0 && lastHp !== 0) || (hp === 1 && lastHp !== 1)) { hero.style.setProperty('--hp', hp.toFixed(4)); lastHp = hp; }
+      }
+      const max = document.documentElement.scrollHeight - vh;
+      const sp = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      if (Math.abs(sp - lastSp) > 0.0005 || sp === 1 || sp === 0) { thread.style.setProperty('--sp', sp.toFixed(4)); lastSp = sp; }
+      thread.classList.toggle('is-on', max > vh * 0.6 && y > 24); // only on pages long enough to need it
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    window.addEventListener('load', queue);
+    update();
   })();
 
   /* ---------- Micro-interactions: headings word by word, magnetic gold buttons, product card tilt ---------- */

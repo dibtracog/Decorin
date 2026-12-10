@@ -3,6 +3,8 @@
    ========================================================================== */
 
 *, *::before, *::after { box-sizing: border-box; }
+/* silk paper: a faint warm grain plus fine horizontal fibres, laid over the ivory backgrounds */
+html { --silk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 1.6 -.75'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .5' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .28 0 0 0 1.8 -.85'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='.2'/%3E%3Crect width='240' height='240' filter='url(%23f)' opacity='.15'/%3E%3C/svg%3E"); }
 /* Backgrounds start at the outer (border) edge everywhere. By default a gradient starts inside the
    border and repeats into it, so any element with a see-through border (gold pills, glass panels)
    gets a thin strip of the wrong shade around its rounded edge, which reads as jagged pixels.
@@ -17,6 +19,9 @@ body {
   line-height: 1.6;
   color: var(--c-text);
   background: var(--c-ivory);
+  /* silk paper: a faint warm grain plus fine horizontal fibres over the ivory (darker sections paint over it) */
+  background-image: var(--silk);
+  background-size: 240px 240px;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -186,7 +191,7 @@ html:not(.js) .announcement__sky, .announcement.is-static .announcement__sky { d
   background: transparent; color: #fff; border-color: transparent;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.header-scrolled .site-header { background: var(--c-ivory); color: var(--c-midnight-deep); box-shadow: 0 8px 30px -18px rgba(13, 19, 48, .35); }
+.header-scrolled .site-header { background: var(--c-ivory) var(--silk) 0 0 / 240px 240px; color: var(--c-midnight-deep); box-shadow: 0 8px 30px -18px rgba(13, 19, 48, .35); }
 .header-scrolled .site-header .wordmark__decor,
 body:not(.header-overlay) .site-header .wordmark__decor { color: var(--c-midnight-deep); }
 .header-overlay:not(.header-scrolled) .site-header .wordmark__decor { color: #fff; }
@@ -1674,8 +1679,6 @@ html.drawer-open, html.lightbox-open { overflow: hidden; }
   border-bottom: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent);
   transition: opacity .3s ease, height .32s cubic-bezier(.4,0,.2,1), padding .32s ease;
 }
-.cart-drawer.is-open .drawer-item { animation: drawer-item-in .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 50ms + .12s); }
-@keyframes drawer-item-in { from { opacity: 0; transform: translateX(18px); } }
 .drawer-item.is-updating { opacity: .55; pointer-events: none; }
 .drawer-item.is-removing { opacity: 0; padding-block: 0; overflow: hidden; }
 .drawer-item__spinner { position: absolute; left: 30px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; border: 2px solid var(--c-gold); border-right-color: transparent; opacity: 0; pointer-events: none; }
@@ -2750,3 +2753,55 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
   .burst { display: none; }
 }
 
+
+/* ===================== Scroll moments (theme.js: "Scroll moments") ===================== */
+/* Hero melts away on scroll: the words lift and fade, the big year outline rises faster, the stars
+   linger behind (--hp = 0 at the top of the page, 1 once the hero has scrolled away). 2D transforms
+   only, so at rest nothing is put on its own layer and edges stay crisp. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero.is-melting .hero__content {
+    transform: translate(0, calc(var(--hp, 0) * 24vh)) scale(calc(1 - var(--hp, 0) * .07));
+    opacity: calc(1 - var(--hp, 0) * 1.35);
+  }
+  .hero.is-melting .hero__year { transform: translateX(-50%) translateY(calc(var(--hp, 0) * -30vh)); }
+  .hero.is-melting .starfield { transform: translate(0, calc(var(--hp, 0) * 34vh)); }
+  .hero.is-melting .hero__scroll { opacity: calc(1 - var(--hp, 0) * 5); }
+}
+
+/* Gold thread down the left edge, stitched further as you read (--sp = 0..1 of the page) */
+.scroll-thread {
+  position: fixed; top: 0; bottom: 0; left: 9px; width: 2px; z-index: 80; pointer-events: none;
+  opacity: 0; transition: opacity .5s ease;
+}
+.scroll-thread.is-on { opacity: 1; }
+.scroll-thread::before { /* the faint path still to be stitched */
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--c-gold) 22%, transparent) 0 6px, transparent 6px 12px);
+}
+.scroll-thread__line {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(180deg, var(--c-gold) 0 6px, transparent 6px 12px);
+  clip-path: inset(0 0 calc((1 - var(--sp, 0)) * 100%) 0);
+}
+.scroll-thread__needle {
+  position: absolute; left: 50%; top: calc(var(--sp, 0) * 100%); width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%; background: var(--c-gold-light);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-gold) 30%, transparent), 0 0 12px 2px color-mix(in srgb, var(--c-gold) 55%, transparent);
+}
+@media (max-width: 749px) { .scroll-thread { left: 4px; width: 1.5px; } .scroll-thread__needle { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; } }
+@media print { .scroll-thread { display: none; } }
+
+/* Cart drawer choreography: items glide in one after another (photo settling a beat later), the total
+   counts up, and a removed item folds away like paper before the gap closes */
+@media (prefers-reduced-motion: no-preference) {
+  .cart-drawer.is-open .drawer-item { animation: drawer-item-in .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + .14s); }
+  .cart-drawer.is-open .drawer-item__media { animation: drawer-media-in .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + .24s); }
+  .cart-drawer.is-settled .drawer-item, .cart-drawer.is-settled .drawer-item__media { animation: none; }
+  .drawer-item.is-removing {
+    transform-origin: 50% 0; transform: perspective(700px) rotateX(-75deg) translateY(-6px);
+    transition: opacity .3s ease, transform .34s cubic-bezier(.5,0,.75,.3), height .34s cubic-bezier(.4,0,.2,1) .16s, padding .34s ease .16s;
+  }
+}
+@keyframes drawer-item-in { from { opacity: 0; transform: translateX(34px); } }
+@keyframes drawer-media-in { from { opacity: 0; transform: scale(.82) rotate(-4deg); } }
+.cart-drawer__total dd { font-variant-numeric: tabular-nums; }
