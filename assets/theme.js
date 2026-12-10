@@ -2680,6 +2680,7 @@
       }), { threshold: 0.25, rootMargin: '0px 0px -5% 0px' });
       document.querySelectorAll(HEADINGS).forEach((h) => { if (h.textContent.trim()) { split(h); io.observe(h); } });
     }
+    document.documentElement.classList.add('words-ready'); // lifts the first-paint hiding in base.css
 
     if (still || !finePointer) return;
 

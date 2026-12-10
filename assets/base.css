@@ -2643,7 +2643,13 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
     transition-delay: calc(var(--i, 0) * 65ms);
   }
   html.js .split-words.words-in .w { opacity: 1; transform: none; filter: none; }
+  /* Hidden from the first paint until theme.js has split them, so they never flash in full first.
+     If the script never runs, they appear anyway after 3s. */
+  html.js:not(.words-ready) :is(.section-title, .about__title, .about__h2, .contact__title, .faq__title, .interest__heading, .reviews__heading, .wishlist__title, .not-found__title, .product__title) {
+    opacity: 0; animation: words-failsafe 0s 3s forwards;
+  }
 }
+@keyframes words-failsafe { to { opacity: 1; } }
 .split-words .w--block { display: block !important; }
 
 /* Gold sparkle burst (wishlist heart, cart icon): dots fly out from the centre and fade */
