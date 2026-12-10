@@ -192,6 +192,31 @@
     update(); syncEdges();
   };
 
+  /* ---------- Gliding grid: when results change, cards that stay slide to their new places (FLIP) ----------
+     capture() remembers where each product card is; play() runs after the DOM swap: cards still shown glide
+     from their old spot, and the set of cards that glided is returned (new ones animate in elsewhere). */
+  const gridFlip = (root) => {
+    const calmNow = !('animate' in Element.prototype) || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keyOf = (li) => { const a = li.querySelector('a[href*="/products/"]'); return a ? a.getAttribute('href').split('?')[0] : null; };
+    const before = new Map();
+    if (!calmNow && root) root.querySelectorAll('.product-grid > li').forEach((li) => { const k = keyOf(li); if (k && !before.has(k)) before.set(k, li.getBoundingClientRect()); });
+    return () => {
+      const glided = new Set();
+      if (calmNow || !before.size) return glided;
+      root.querySelectorAll('.product-grid > li').forEach((li) => {
+        const k = keyOf(li), r0 = k && before.get(k);
+        if (!r0) return;
+        before.delete(k);
+        const r = li.getBoundingClientRect();
+        const dx = r0.left - r.left, dy = r0.top - r.top;
+        glided.add(li);
+        if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || Math.abs(dy) > window.innerHeight * 1.5) return;
+        li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2, .75, .2, 1)' });
+      });
+      return glided;
+    };
+  };
+
   /* ---------- Catalogue facets: filters, sort, drawer ---------- */
   const desktop = window.matchMedia('(min-width: 990px)');
 
@@ -206,6 +231,7 @@
     const fresh = doc.querySelector('[data-results]');
     const results = document.querySelector('[data-results]');
     if (!fresh || !results) throw new Error('missing results');
+    const play = gridFlip(results);
     results.innerHTML = fresh.innerHTML;
     results.dataset.results = fresh.dataset.results;
     const freshTitle = doc.querySelector('[data-results-title]');
@@ -218,6 +244,15 @@
       if (freshIntro) intro.innerHTML = freshIntro.innerHTML;
     }
     history.replaceState({}, '', url);
+    // cards that stay glide to their new place; newly shown ones rise in
+    const glided = play();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      Array.from(results.querySelectorAll('.product-grid > li')).filter((li) => !glided.has(li)).slice(0, 12).forEach((el, i) => {
+        el.style.setProperty('--i', i);
+        el.classList.add('search-in');
+        el.addEventListener('animationend', () => { el.classList.remove('search-in'); el.style.removeProperty('--i'); }, { once: true });
+      });
+    }
     initFacets(results);
     if (typeof syncWishlist === 'function') syncWishlist();
   };
@@ -420,10 +455,10 @@
     };
     // New results fade and rise in (first rows only); old ones dim while the next set is worked out.
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const animateIn = () => {
+    const animateIn = (glided) => {
       if (calm.matches) return;
       const empty = results.querySelector('.catalogue__empty');
-      const items = empty ? [empty] : Array.from(results.querySelectorAll('.product-grid > li')).slice(0, 12);
+      const items = empty ? [empty] : Array.from(results.querySelectorAll('.product-grid > li')).filter((li) => !(glided && glided.has(li))).slice(0, 12);
       items.forEach((el, i) => {
         el.style.setProperty('--i', i);
         el.classList.add('search-in');
@@ -435,10 +470,10 @@
       if (results._origOffset == null && !form.hasAttribute('data-has-results')) results._origOffset = gridOffset();
       const before = input.getBoundingClientRect().top;
       results.style.minHeight = Math.max(results.offsetHeight, Math.round(window.innerHeight * 0.75)) + 'px';
+      const play = gridFlip(results);
       swap();
       results.classList.remove('is-pending');
       form.classList.remove('is-searching');
-      animateIn();
       // The results bar is a different height from the filter bar it replaces; pad it so the
       // product grid starts exactly where it did, instead of jumping on every keystroke.
       const bar = results.querySelector('.search-live__bar');
@@ -449,6 +484,7 @@
       }
       const delta = input.getBoundingClientRect().top - before;
       if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+      animateIn(play()); // measured after the scroll fix, so cards glide from exactly where they were seen
       clearTimeout(results._releaseTimer);
       results._releaseTimer = setTimeout(() => { results.style.minHeight = ''; }, 1500);
     };
@@ -1318,6 +1354,25 @@
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cartRoot = () => ((window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/');
 
+  /* Gold burst: dots (or little four-point sparkles) fly out from a point inside `host` and fade (.burst in base.css). */
+  const goldBurst = (host, opts = {}) => {
+    if (!host || reduceMotion()) return;
+    const b = document.createElement('span');
+    b.className = 'burst' + (opts.sparkle ? ' burst--sparkle' : '');
+    b.setAttribute('aria-hidden', 'true');
+    if (opts.x != null) { b.style.left = opts.x + 'px'; b.style.top = opts.y + 'px'; }
+    const n = opts.count || 8, dist = opts.dist || 22;
+    for (let k = 0; k < n; k++) {
+      const dot = document.createElement('i');
+      dot.style.setProperty('--a', (360 / n * k + (Math.random() * 18 - 9)).toFixed(1) + 'deg');
+      dot.style.setProperty('--d', (dist * (0.75 + Math.random() * 0.5)).toFixed(1) + 'px');
+      dot.style.animationDelay = (Math.random() * 60).toFixed(0) + 'ms';
+      b.appendChild(dot);
+    }
+    host.appendChild(b);
+    setTimeout(() => b.remove(), 900);
+  };
+
   const setCartCount = (count, animate) => {
     const badge = document.querySelector('[data-cart-count]');
     if (!badge || (badge.dataset.count !== undefined ? Number(badge.dataset.count) : (parseInt(badge.textContent, 10) || 0)) !== count) {
@@ -1345,6 +1400,7 @@
     document.querySelectorAll('[data-cart-icon]').forEach((icon) => {
       icon.classList.remove('is-bumping'); void icon.offsetWidth; icon.classList.add('is-bumping');
       setTimeout(() => icon.classList.remove('is-bumping'), 900);
+      if (icon.getBoundingClientRect().width) goldBurst(icon, { sparkle: true, count: 7, dist: 26 });
     });
   };
 
@@ -1452,6 +1508,14 @@
     const errorEl = form.querySelector('[data-add-error]');
     const status = form.querySelector('[data-add-status]');
     if (!btn || btn.classList.contains('is-adding')) return;
+    // Last step of the story: right after adding, the big button reads "View cart ->" and opens the cart
+    if (btn.classList.contains('is-view')) {
+      clearTimeout(btn._storyTimer);
+      btn.classList.remove('is-view');
+      if (label) label.textContent = btn.dataset.label;
+      if (getDrawer()) openDrawer(); else window.location.href = cartRoot() + 'cart';
+      return;
+    }
     const original = label ? label.textContent : '';
     if (!btn.dataset.label) btn.dataset.label = original;
     btn.classList.add('is-adding');
@@ -1481,10 +1545,19 @@
       drawerStale = true;
       if (document.querySelector('[data-cart-drawer]')) refreshDrawer();
       document.dispatchEvent(new CustomEvent('decorin:cart-updated', { detail: cartData }));
-      setTimeout(() => {
-        btn.classList.remove('is-added');
-        if (label) label.textContent = btn.dataset.label;
-      }, 2200);
+      const reset = () => { btn.classList.remove('is-added', 'is-view'); if (label) label.textContent = btn.dataset.label; };
+      clearTimeout(btn._storyTimer);
+      if (btn.dataset.textView && btn.classList.contains('product__add')) {
+        // ✓ Added -> "View cart ->" (clicking it opens the cart) -> back to normal
+        btn._storyTimer = setTimeout(() => {
+          btn.classList.remove('is-added');
+          btn.classList.add('is-view');
+          if (label) label.textContent = btn.dataset.textView + ' \u2192';
+          btn._storyTimer = setTimeout(reset, 3600);
+        }, 1400);
+      } else {
+        btn._storyTimer = setTimeout(reset, 2200);
+      }
     } catch (err) {
       btn.classList.remove('is-adding');
       if (label) label.textContent = btn.dataset.label;
@@ -1773,6 +1846,11 @@
     syncWishlist();
     if (!reduceMotion()) {
       btn.classList.remove('is-popping'); void btn.offsetWidth; btn.classList.add(adding ? 'is-popping' : 'is-unpopping');
+      if (adding) {
+        const heart = btn.querySelector('.wish-btn__heart');
+        const hb = heart && heart.getBoundingClientRect(), bb = btn.getBoundingClientRect();
+        goldBurst(btn, hb ? { x: hb.left - bb.left + hb.width / 2, y: hb.top - bb.top + hb.height / 2, count: 9, dist: 24 } : {});
+      }
       setTimeout(() => btn.classList.remove('is-popping', 'is-unpopping'), 700);
       document.querySelectorAll('[data-wishlist-icon]').forEach((icon) => { icon.classList.remove('is-bumping'); void icon.offsetWidth; icon.classList.add('is-bumping'); setTimeout(() => icon.classList.remove('is-bumping'), 900); });
     }
@@ -2561,6 +2639,94 @@
     intro.addEventListener('click', skip);
     document.addEventListener('keydown', skip, { once: true });
     setTimeout(done, 2500); // safety net
+  })();
+
+  /* ---------- Micro-interactions: headings word by word, magnetic gold buttons, product card tilt ---------- */
+  (() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // Section headings rise in word by word (.split-words in base.css). Elements inside a heading
+    // (a gold <em>, the "Let us know" line) move as one piece; block-level ones keep their own line.
+    const HEADINGS = '.section-title, .about__title, .about__h2, .contact__title, .faq__title, .interest__heading, .reviews__heading, .wishlist__title, .not-found__title, .product__title';
+    if (!still && 'IntersectionObserver' in window) {
+      const split = (h) => {
+        if (h.dataset.split) return;
+        h.dataset.split = '1';
+        let i = 0;
+        const frag = document.createDocumentFragment();
+        const wrap = (node, block) => { const w = document.createElement('span'); w.className = 'w' + (block ? ' w--block' : ''); w.style.setProperty('--i', i++); w.appendChild(node); return w; };
+        Array.from(h.childNodes).forEach((n) => {
+          if (n.nodeType === 3) {
+            n.textContent.split(/(\s+)/).forEach((part) => {
+              if (!part) return;
+              frag.appendChild(/^\s+$/.test(part) ? document.createTextNode(part) : wrap(document.createTextNode(part)));
+            });
+          } else if (n.nodeType === 1 && n.nodeName !== 'BR') {
+            frag.appendChild(wrap(n, getComputedStyle(n).display === 'block'));
+          } else frag.appendChild(n);
+        });
+        h.textContent = '';
+        h.appendChild(frag);
+        h.classList.add('split-words');
+      };
+      const show = (h) => {
+        const parent = h.closest('.will-reveal');
+        if (parent && !parent.classList.contains('is-revealed')) { setTimeout(() => show(h), 120); return; } // its block is still hidden
+        h.classList.add('words-in');
+      };
+      const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (en.isIntersecting) { io.unobserve(en.target); show(en.target); }
+      }), { threshold: 0.25, rootMargin: '0px 0px -5% 0px' });
+      document.querySelectorAll(HEADINGS).forEach((h) => { if (h.textContent.trim()) { split(h); io.observe(h); } });
+    }
+
+    if (still || !finePointer) return;
+
+    // Gold buttons lean a few pixels toward the cursor (--mx/--my feed the hover transform in base.css)
+    document.addEventListener('pointerover', (e) => {
+      const btn = e.target.closest && e.target.closest('.button--gold');
+      if (!btn || btn._magnet) return;
+      btn._magnet = true;
+      btn.addEventListener('pointermove', (ev) => {
+        const r = btn.getBoundingClientRect();
+        btn.style.setProperty('--mx', (((ev.clientX - r.left) / r.width - 0.5) * 8).toFixed(1) + 'px');
+        btn.style.setProperty('--my', (((ev.clientY - r.top) / r.height - 0.5) * 6).toFixed(1) + 'px');
+      });
+      btn.addEventListener('pointerleave', () => { btn.style.removeProperty('--mx'); btn.style.removeProperty('--my'); });
+    });
+
+    // Product cards: soft 3D tilt toward the cursor, a glint that follows it and a gold line tracing the edge
+    document.addEventListener('pointerover', (e) => {
+      const media = e.target.closest && e.target.closest('.product-card__media');
+      if (!media || media._tilt) return;
+      media._tilt = true;
+      if (!media.querySelector('.card-fx')) {
+        media.insertAdjacentHTML('beforeend', '<span class="card-fx" aria-hidden="true"><span class="card-fx__glint"></span>'
+          + '<svg class="card-fx__trace"><rect x="0" y="0" width="100%" height="100%" rx="16" ry="16" pathLength="1"/></svg></span>');
+      }
+      let raf = 0;
+      const move = (ev) => {
+        const r = media.getBoundingClientRect();
+        const px = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), py = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          media.style.setProperty('--ry', ((px - 0.5) * 7).toFixed(2) + 'deg');
+          media.style.setProperty('--rx', ((0.5 - py) * 7).toFixed(2) + 'deg');
+          media.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+          media.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+        });
+      };
+      media.addEventListener('pointerenter', () => media.classList.add('is-tilting'));
+      media.addEventListener('pointermove', move);
+      media.addEventListener('pointerleave', () => {
+        cancelAnimationFrame(raf);
+        media.classList.remove('is-tilting');
+        media.style.removeProperty('--rx'); media.style.removeProperty('--ry');
+      });
+      media.classList.add('is-tilting');
+      move(e);
+    });
   })();
 
   /* ---------- Embroidery stitch-in (corner + footer lace): see .emb-anim in base.css ---------- */

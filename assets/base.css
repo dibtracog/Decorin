@@ -84,7 +84,8 @@ main:focus { outline: none; }
   transition: transform .3s ease, box-shadow .3s ease, background-color .3s ease, color .3s ease;
 }
 .button .icon { transition: transform .3s ease; }
-.button:hover { transform: translateY(-2px); }
+.button:hover { transform: translate3d(var(--mx, 0px), calc(var(--my, 0px) - 2px), 0); }
+.button:active:not(:disabled) { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(.96); transition-duration: .1s; }
 .button:hover .icon { transform: translateX(4px); }
 .button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 .button--gold {
@@ -94,6 +95,15 @@ main:focus { outline: none; }
   box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--c-gold) 70%, transparent);
 }
 .button--gold:hover { box-shadow: 0 16px 40px -12px color-mix(in srgb, var(--c-gold) 90%, transparent); }
+/* slow light sweep across gold buttons while hovered (the sweep sits above the gold, below the label) */
+.button--gold { position: relative; overflow: hidden; isolation: isolate; }
+.button--gold::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 32%, rgba(255, 250, 232, .75) 50%, transparent 68%);
+  transform: translateX(-130%);
+}
+@media (hover: hover) { .button--gold:hover::after { animation: btn-shine 2.6s cubic-bezier(.45, 0, .2, 1) infinite; } }
+@keyframes btn-shine { 0% { transform: translateX(-130%); } 55%, 100% { transform: translateX(130%); } }
 .button--ghost { --btn-bg: transparent; --btn-fg: #fff; --btn-border: rgba(255,255,255,.35); backdrop-filter: blur(6px); }
 .button--ghost:hover { --btn-border: var(--c-gold-light); --btn-fg: var(--c-gold-light); }
 .button--dark:hover { box-shadow: 0 14px 30px -14px var(--c-midnight); }
@@ -2435,6 +2445,14 @@ html.has-cursor .cursor.is-on { opacity: 1; }
   font-style: italic; color: var(--c-gold); letter-spacing: -0.01em;
   margin-left: 0.04em; padding-right: 0.06em; /* italic overhang */
 }
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark__in {
+    background: linear-gradient(100deg, var(--c-gold) 0 42%, #fff4d6 50%, var(--c-gold) 58% 100%) 120% 0 / 300% 100% no-repeat;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: gold-sweep 9s ease-in-out 2s infinite;
+  }
+}
+@keyframes gold-sweep { 0%, 70% { background-position: 120% 0; } 100% { background-position: -20% 0; } }
 .site-header__logo .wordmark { font-size: 1.6rem; }
 
 /* ---------- Header on desktop: bigger logo and menu links ---------- */
@@ -2614,4 +2632,78 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 @keyframes intro-spark { from { opacity: 0; transform: scale(.2) rotate(-45deg); } to { opacity: 1; transform: none; } }
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
 @keyframes intro-mark-out { to { transform: scale(1.35); opacity: 0; } }
+
+/* ===================== Micro-interactions (theme.js: "Micro-interactions") ===================== */
+
+/* Headings rise word by word as they come into view (theme.js wraps each word in .w) */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .split-words .w {
+    display: inline-block; opacity: 0; transform: translateY(.42em); filter: blur(3px);
+    transition: opacity .6s ease, transform .75s cubic-bezier(.2, .7, .2, 1), filter .6s ease;
+    transition-delay: calc(var(--i, 0) * 65ms);
+  }
+  html.js .split-words.words-in .w { opacity: 1; transform: none; filter: none; }
+}
+.split-words .w--block { display: block !important; }
+
+/* Gold sparkle burst (wishlist heart, cart icon): dots fly out from the centre and fade */
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 5; }
+.burst i {
+  position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--c-gold); opacity: 0;
+  animation: burst .7s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.burst i:nth-child(odd) { width: 3.5px; height: 3.5px; left: -1.75px; top: -1.75px; background: var(--c-gold-light); }
+.burst--sparkle i { width: 8px; height: 8px; left: -4px; top: -4px; border-radius: 0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.burst--sparkle i:nth-child(odd) { width: 6px; height: 6px; left: -3px; top: -3px; }
+@keyframes burst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(.6); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(.25); }
+}
+
+/* Add to cart, final step: "View cart →" (opens the cart) for a few seconds after adding */
+.product__add.is-added .product__add-label::before { display: inline-block; animation: tick-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes tick-pop { from { transform: scale(0) rotate(-30deg); } to { transform: none; } }
+.product__add.is-view { background: var(--c-midnight-deep); border-color: var(--c-gold); color: var(--c-gold-light); }
+.product__add.is-view .product__add-label { animation: label-in .35s ease; }
+.product__add.is-view .product__add-total { display: none; }
+@keyframes label-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* Product cards (desktop): soft 3D tilt, a glint that follows the cursor, a gold line tracing the edge */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .product-card__media {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .6s cubic-bezier(.2, .7, .2, 1), box-shadow .5s ease;
+  }
+  .product-card__media.is-tilting { transition: transform .15s linear, box-shadow .5s ease; box-shadow: 0 24px 44px -26px rgba(13, 19, 48, .5); }
+}
+.card-fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .45s ease; }
+.is-tilting > .card-fx { opacity: 1; }
+.card-fx__glint { position: absolute; inset: 0; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 249, 230, .42), rgba(255, 249, 230, 0) 46%); }
+.card-fx__trace { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card-fx__trace rect { fill: none; stroke: var(--c-gold); stroke-width: 3; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s cubic-bezier(.5, 0, .2, 1); }
+.is-tilting > .card-fx .card-fx__trace rect { stroke-dashoffset: 0; }
+
+/* Links: underlines draw in from left to right */
+.site-footer__nav a, .breadcrumbs a {
+  background: linear-gradient(currentColor, currentColor) left calc(100% - 3px) / 0 1px no-repeat;
+  transition: background-size .35s cubic-bezier(.2, .7, .2, 1), color .2s ease;
+}
+.breadcrumbs a { background-position: left 100%; }
+.site-footer__nav a:hover, .breadcrumbs a:hover { background-size: 100% 1px; }
+/* links that are always underlined: a faint line at rest, a gold line draws over it on hover */
+.rte a, .delivery-check__more a, .site-footer__area a, .cart-summary__policy a, .product__soon-link, .site-footer__consent, .facets__clear, .rating-inline__count {
+  text-decoration: none;
+  background:
+    linear-gradient(var(--c-gold), var(--c-gold)) left 100% / 0 2px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 40%, transparent), color-mix(in srgb, currentColor 40%, transparent)) left 100% / 100% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size .4s cubic-bezier(.2, .7, .2, 1), color .2s ease;
+}
+.rte a:hover, .delivery-check__more a:hover, .site-footer__area a:hover, .cart-summary__policy a:hover, .product__soon-link:hover, .site-footer__consent:hover, .facets__clear:hover, .rating-inline__count:hover { background-size: 100% 2px, 100% 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .site-footer__nav a, .breadcrumbs a, .rte a, .delivery-check__more a, .site-footer__area a, .cart-summary__policy a, .product__soon-link, .site-footer__consent, .facets__clear, .rating-inline__count { transition: none; }
+  .burst { display: none; }
+}
 
