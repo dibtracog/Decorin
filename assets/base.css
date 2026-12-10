@@ -1609,16 +1609,6 @@ html.js .skeleton-img.is-loaded { opacity: 1; animation: none; }
 .nav-progress.is-done { width: 100% !important; animation: none; opacity: 0; transition: width .25s ease, opacity .35s ease .2s; }
 @keyframes nav-progress { 0% { width: 0; } 10% { width: 38%; } 40% { width: 70%; } 100% { width: 92%; } }
 html.is-navigating main { opacity: .55; transition: opacity .4s ease .12s; }
-@view-transition { navigation: auto; }
-.header-wrapper { view-transition-name: site-header; }
-::view-transition-old(root) { animation: vt-out .22s ease both; }
-::view-transition-new(root) { animation: vt-in .38s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
-@supports not (view-transition-name: none) {
-  html.js main { animation: page-in .45s cubic-bezier(.2,.7,.2,1) both; }
-}
-@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* ---------- Cart drawer ---------- */
 html.drawer-open, html.lightbox-open { overflow: hidden; }
@@ -1835,9 +1825,8 @@ html.drawer-open, html.lightbox-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .nav-progress.is-active { animation: none; width: 70%; }
   html.is-navigating main { opacity: 1; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   .cart-drawer__panel, .cart-drawer__overlay, .lightbox, .lightbox__img { transition: none; }
-  .cart-drawer.is-open .drawer-item, .wishlist__item, html.js main { animation: none; }
+  .cart-drawer.is-open .drawer-item, .wishlist__item { animation: none; }
   .wish-btn.is-popping .wish-btn__heart, .wishlist__empty-art svg { animation: none; }
 }
 
@@ -2604,28 +2593,6 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 .highlights__sub,
 .section-head__sub { color: color-mix(in srgb, var(--c-text) 78%, transparent); }
 
-/* ---------- Page transitions: product photo morphs between its card and the product page ----------
-   snippets/photo-morph-script.liquid names the clicked photo and the product page's main photo
-   "product-media" for just that navigation, so the photo flies between them (and back). Navigations
-   without a photo to fly skip the transition, so they stay instant. */
-@view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
-::view-transition-group(product-media) {
-  animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .7, .2, 1);
-  border-radius: 18px; overflow: clip;
-}
-::view-transition-old(product-media), ::view-transition-new(product-media) {
-  height: 100%; object-fit: cover; mix-blend-mode: normal;
-}
-/* the photo you clicked stays fully visible for the whole flight; the destination photo fades in over it
-   (if the large image is still loading, the flying photo simply stays) */
-::view-transition-old(product-media) { animation: none; }
-::view-transition-new(product-media) { animation: vt-photo-in .3s ease .18s both; }
-@keyframes vt-photo-in { from { opacity: 0; } }
-.vt-morphing .product-card__img--alt { opacity: 0 !important; }
-@media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-}
 
 /* ---------- First-visit intro (snippets/intro.liquid): gold D draws itself, then the curtain opens ---------- */
 .intro { display: none; }
