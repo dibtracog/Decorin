@@ -84,14 +84,17 @@ main:focus { outline: none; }
   transition: transform .3s ease, box-shadow .3s ease, background-color .3s ease, color .3s ease;
 }
 .button .icon { transition: transform .3s ease; }
-.button:hover { transform: translate3d(var(--mx, 0px), calc(var(--my, 0px) - 2px), 0); }
-.button:active:not(:disabled) { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(.96); transition-duration: .1s; }
+.button:hover { transform: translate(var(--mx, 0px), calc(var(--my, 0px) - 2px)); }
+.button:active:not(:disabled) { transform: translate(var(--mx, 0px), var(--my, 0px)) scale(.96); transition-duration: .1s; }
 .button:hover .icon { transform: translateX(4px); }
 .button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 .button--gold {
   --btn-bg: linear-gradient(135deg, var(--c-gold-light), var(--c-gold) 45%, var(--c-gold-dark));
   --btn-fg: var(--c-midnight-deep); --btn-border: transparent;
   background: var(--btn-bg);
+  /* paint the gradient once across the whole pill, border included: by default it starts inside the
+     1px border and repeats into it, leaving a dark sliver at the rounded ends */
+  background-origin: border-box;
   box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--c-gold) 70%, transparent);
 }
 .button--gold:hover { box-shadow: 0 16px 40px -12px color-mix(in srgb, var(--c-gold) 90%, transparent); }
