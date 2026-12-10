@@ -3,6 +3,11 @@
    ========================================================================== */
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Backgrounds start at the outer (border) edge everywhere. By default a gradient starts inside the
+   border and repeats into it, so any element with a see-through border (gold pills, glass panels)
+   gets a thin strip of the wrong shade around its rounded edge, which reads as jagged pixels.
+   !important because a later `background:` shorthand would otherwise quietly reset it. */
+*, *::before, *::after { background-origin: border-box !important; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
@@ -92,9 +97,6 @@ main:focus { outline: none; }
   --btn-bg: linear-gradient(135deg, var(--c-gold-light), var(--c-gold) 45%, var(--c-gold-dark));
   --btn-fg: var(--c-midnight-deep); --btn-border: transparent;
   background: var(--btn-bg);
-  /* paint the gradient once across the whole pill, border included: by default it starts inside the
-     1px border and repeats into it, leaving a dark sliver at the rounded ends */
-  background-origin: border-box;
   box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--c-gold) 70%, transparent);
 }
 .button--gold:hover { box-shadow: 0 16px 40px -12px color-mix(in srgb, var(--c-gold) 90%, transparent); }
