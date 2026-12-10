@@ -2445,14 +2445,26 @@ html.has-cursor .cursor.is-on { opacity: 1; }
   font-style: italic; color: var(--c-gold); letter-spacing: -0.01em;
   margin-left: 0.04em; padding-right: 0.06em; /* italic overhang */
 }
+/* The light sweep is a second, pale copy of "In" laid exactly over the gold one, shown only through
+   a moving soft band (a mask). Glyphs filled with background-clip:text can stop repainting midway
+   (e.g. after the hover tilt), so the sweep never relies on that. Both ends of the cycle are blank. */
 @media (prefers-reduced-motion: no-preference) {
-  .wordmark__in {
-    background: linear-gradient(100deg, var(--c-gold) 0 42%, #fff4d6 50%, var(--c-gold) 58% 100%) 120% 0 / 300% 100% no-repeat;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: gold-sweep 9s ease-in-out 2s infinite;
+  .wordmark__in { position: relative; display: inline-block; }
+  .wordmark__in::after {
+    content: 'In'; content: 'In' / ''; position: absolute; left: 0; top: 0; pointer-events: none;
+    color: #fff4d6; font: inherit; letter-spacing: inherit;
+    -webkit-mask-image: linear-gradient(100deg, transparent 0 40%, #000 50%, transparent 60% 100%);
+            mask-image: linear-gradient(100deg, transparent 0 40%, #000 50%, transparent 60% 100%);
+    -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: 120% 0; mask-position: 120% 0;
+    animation: gold-sweep 9s linear 2s infinite;
   }
 }
-@keyframes gold-sweep { 0%, 70% { background-position: 120% 0; } 100% { background-position: -20% 0; } }
+@keyframes gold-sweep {
+  0%, 72% { -webkit-mask-position: 120% 0; mask-position: 120% 0; }
+  100% { -webkit-mask-position: -20% 0; mask-position: -20% 0; }
+}
 .site-header__logo .wordmark { font-size: 1.6rem; }
 
 /* ---------- Header on desktop: bigger logo and menu links ---------- */
