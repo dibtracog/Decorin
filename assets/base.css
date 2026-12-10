@@ -348,6 +348,26 @@ body:not(.header-overlay) .site-header .wordmark__decor { color: var(--c-midnigh
 .countdown__unit + .countdown__unit { border-left: 1px solid rgba(255,255,255,.1); }
 .countdown__num { font-family: var(--font-heading); font-size: 1.875rem; line-height: 1.1; color: var(--c-gold-light); font-variant-numeric: tabular-nums; }
 .countdown__name { font-size: 0.625rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,.55); margin-top: 4px; }
+/* Odometer digits (theme.js "Countdown"): each digit is a little drum; the old digit tips up and out
+   while the new one rolls in from below, clipped top and bottom with a soft fade at the edges */
+.cd-digit {
+  /* extra room above and below (taken back with negative margins) so tails of the old-style
+     numerals are never clipped or faded; the fade only covers the outer edge of that room */
+  display: inline-grid; overflow-y: clip; overflow-x: visible; vertical-align: top;
+  padding-block: .32em; margin-block: -.32em;
+  -webkit-mask-image: linear-gradient(transparent, #000 11%, #000 89%, transparent);
+          mask-image: linear-gradient(transparent, #000 11%, #000 89%, transparent);
+}
+.cd-d { grid-area: 1 / 1; display: block; backface-visibility: hidden; }
+.cd-d.is-in { animation: cd-in .6s cubic-bezier(.2, .85, .25, 1) both; }
+.cd-d.is-out { animation: cd-out .45s cubic-bezier(.55, 0, .75, .35) both; }
+@keyframes cd-in {
+  from { transform: perspective(180px) translateY(38%) rotateX(-80deg); opacity: 0; }
+  45% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes cd-out { to { transform: perspective(180px) translateY(-38%) rotateX(80deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cd-d.is-in, .cd-d.is-out { animation: none; } }
 .countdown.is-done .countdown__units { display: none; }
 .countdown.is-done .countdown__label { font-family: var(--font-heading); font-size: 1.25rem; letter-spacing: 0; text-transform: none; color: var(--c-gold-light); }
 @media (min-width: 750px) {

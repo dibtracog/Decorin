@@ -114,6 +114,38 @@
     el.querySelectorAll('[data-unit]').forEach((u) => { units[u.dataset.unit] = u; });
     const label = el.querySelector('[data-countdown-label]');
     const pad = (n) => String(n).padStart(2, '0');
+    // Each digit rolls over on its own, like an odometer drum: the old digit tips up and away while the
+    // new one rolls in from below. Only digits that actually change move. Screen readers get the plain number.
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = (u, val) => {
+      if (u.dataset.val === val) return;
+      const first = u.dataset.val === undefined;
+      const cells = u.querySelectorAll('.cd-digit');
+      if (first || cells.length !== val.length) { // first paint, or the day count gained/lost a digit
+        u.textContent = '';
+        const sr = document.createElement('span'); sr.className = 'visually-hidden'; u.appendChild(sr);
+        for (const ch of val) {
+          const cell = document.createElement('span'); cell.className = 'cd-digit'; cell.setAttribute('aria-hidden', 'true');
+          const d = document.createElement('span'); d.className = 'cd-d'; d.textContent = ch;
+          cell.appendChild(d); u.appendChild(cell);
+        }
+      } else {
+        cells.forEach((cell, i) => {
+          const cur = cell.querySelector('.cd-d:not(.is-out)');
+          if (!cur || cur.textContent === val[i]) return;
+          cell.querySelectorAll('.is-out').forEach((o) => o.remove()); // never stack more than one leaving digit
+          const d = document.createElement('span'); d.className = 'cd-d'; d.textContent = val[i];
+          if (still || document.hidden) { cur.remove(); cell.appendChild(d); return; }
+          cur.classList.remove('is-in'); cur.classList.add('is-out');
+          d.classList.add('is-in'); cell.appendChild(d);
+          const drop = () => cur.remove();
+          cur.addEventListener('animationend', drop, { once: true });
+          setTimeout(drop, 900);
+        });
+      }
+      u.firstChild.textContent = val;
+      u.dataset.val = val;
+    };
     let timer;
     const tick = () => {
       const diff = target - new Date();
@@ -124,10 +156,10 @@
         return;
       }
       const s = Math.floor(diff / 1000);
-      units.days && (units.days.textContent = pad(Math.floor(s / 86400)));
-      units.hours && (units.hours.textContent = pad(Math.floor((s % 86400) / 3600)));
-      units.minutes && (units.minutes.textContent = pad(Math.floor((s % 3600) / 60)));
-      units.seconds && (units.seconds.textContent = pad(s % 60));
+      units.days && show(units.days, pad(Math.floor(s / 86400)));
+      units.hours && show(units.hours, pad(Math.floor((s % 86400) / 3600)));
+      units.minutes && show(units.minutes, pad(Math.floor((s % 3600) / 60)));
+      units.seconds && show(units.seconds, pad(s % 60));
     };
     tick();
     timer = setInterval(tick, 1000);
