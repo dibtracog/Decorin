@@ -2,7 +2,9 @@
   "sections": {
     "hero": {
       "type": "hero-newyear",
-      "settings": {}
+      "settings": {
+        "show_floaters": false
+      }
     },
     "highlights": {
       "type": "highlights-carousel",
@@ -102,7 +104,9 @@
     },
     "hero_everyday": {
       "type": "hero-everyday",
-      "settings": {}
+      "settings": {
+        "show_floaters": false
+      }
     }
   },
   "order": [
