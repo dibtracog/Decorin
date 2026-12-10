@@ -3537,44 +3537,43 @@
     document.addEventListener('shopify:section:load', (e) => e.target.querySelectorAll('[data-hero-floaters]').forEach(initFloaters));
   }
 
-  /* ---------- Custom cursor: gold dot with a trailing ring (mouse/trackpad only) ---------- */
+  /* ---------- Cursor stardust: the arrow itself is a system cursor (base.css); while it moves it leaves a
+     faint trail of gold specks, and a click gives a tiny sparkle. Mouse/trackpad on wide screens only. ---------- */
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.Shopify?.designMode) {
-    const root = document.documentElement;
-    const cur = document.createElement('div');
-    cur.className = 'cursor';
-    cur.setAttribute('aria-hidden', 'true');
-    cur.innerHTML = '<span class="cursor__ring"></span><span class="cursor__dot"></span>';
-    document.body.appendChild(cur);
-    const dot = cur.firstChild.nextSibling, ring = cur.firstChild;
-    const LINKS = 'a[href], button:not(:disabled), [role="button"], label[for], select, summary, input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"], [data-gallery-open]';
-    const TEXT = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]';
-    let x = -100, y = -100, rx = -100, ry = -100, raf = 0;
-    const move = () => {
-      const k = reduceMotion() ? 1 : 0.2;
-      rx += (x - rx) * k; ry += (y - ry) * k;
-      dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
-      raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(move) : 0;
+    const wide = window.matchMedia('(min-width: 990px)');
+    const layer = document.createElement('div');
+    layer.className = 'stardust';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
+    let live = 0, lx = null, ly = null, travel = 0;
+    const speck = (x, y, o = {}) => {
+      if (live > 24) return;
+      const i = document.createElement('i');
+      const a = o.angle ?? Math.random() * Math.PI * 2;
+      const d = o.dist ?? 6 + Math.random() * 10;
+      const size = o.size ?? 3 + Math.random() * 2.5;
+      const life = o.life ?? 0.7 + Math.random() * 0.4;
+      i.style.cssText = `--x:${x}px;--y:${y}px;--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d + (o.fall ?? 8)).toFixed(1)}px;--s:${size.toFixed(1)}px;--life:${life.toFixed(2)}s`;
+      if (o.spark) i.className = 'is-spark';
+      live++;
+      const done = () => { if (i.isConnected) { i.remove(); live--; } };
+      i.addEventListener('animationend', done, { once: true });
+      setTimeout(done, life * 1000 + 300);
+      layer.appendChild(i);
     };
-    const desktopCursor = window.matchMedia('(min-width: 990px) and (hover: hover) and (pointer: fine)');
-    const disableCursor = () => { root.classList.remove('has-cursor'); cur.classList.remove('is-on', 'is-down'); };
     document.addEventListener('pointermove', (e) => {
-      if (!desktopCursor.matches || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) { disableCursor(); return; }
-      if (!root.classList.contains('has-cursor')) { root.classList.add('has-cursor'); rx = e.clientX; ry = e.clientY; }
-      x = e.clientX; y = e.clientY;
-      cur.classList.add('is-on');
-      const t = e.target instanceof Element ? e.target : null;
-      cur.classList.toggle('is-text', !!(t && t.closest(TEXT)));
-      cur.classList.toggle('is-gold', !!(t && t.closest('.text-shimmer.is-mirror')));
-      cur.classList.toggle('is-link', !!(t && t.closest(LINKS)) && !cur.classList.contains('is-gold'));
-      if (!raf) raf = requestAnimationFrame(move);
+      if (e.pointerType !== 'mouse' || !wide.matches || reduceMotion()) { lx = null; return; }
+      const x = e.clientX, y = e.clientY;
+      if (lx !== null) travel += Math.hypot(x - lx, y - ly);
+      lx = x; ly = y;
+      if (travel < 34) return; // a speck every so often along the path, never a stream
+      travel = 0;
+      speck(x + 2 + Math.random() * 4, y + 4 + Math.random() * 6);
     }, { passive: true });
-    document.addEventListener('touchstart', disableCursor, { passive: true });
-    window.addEventListener('resize', () => { if (!desktopCursor.matches) disableCursor(); }, { passive: true });
-    document.addEventListener('pointerdown', (e) => { if (desktopCursor.matches && e.pointerType === 'mouse') cur.classList.add('is-down'); else disableCursor(); });
-    document.addEventListener('pointerup', () => cur.classList.remove('is-down'));
-    document.documentElement.addEventListener('mouseleave', () => cur.classList.remove('is-on'));
-    window.addEventListener('blur', () => cur.classList.remove('is-on'));
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || !wide.matches || reduceMotion()) return;
+      for (let k = 0; k < 7; k++) speck(e.clientX, e.clientY, { angle: (k / 7) * Math.PI * 2 + Math.random() * 0.4, dist: 16 + Math.random() * 10, fall: 0, size: 3.5 + Math.random() * 1.5, life: 0.55, spark: true });
+    });
   }
 
   const initAll = () => document.querySelectorAll('.highlights').forEach(initCarousel);
