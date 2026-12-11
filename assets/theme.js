@@ -3598,7 +3598,8 @@
       if (!maxScroll) measure();
       const y = window.scrollY;
       const show = y > vh * 0.9 && maxScroll > vh;
-      toTop.style.setProperty('--p', maxScroll > 0 ? Math.min(1, y / maxScroll).toFixed(3) : 0);
+      const p = maxScroll > 0 ? (maxScroll - y <= 2 ? 1 : Math.min(1, Math.max(0, y / maxScroll))) : 0;
+      toTop.style.setProperty('--p', p.toFixed(3));
       if (show !== shown) {
         shown = show;
         toTop.classList.toggle('is-visible', show);
@@ -3607,6 +3608,7 @@
       }
     };
     const queueToTop = () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } };
+    if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); queueToTop(); }).observe(document.body);
     window.addEventListener('scroll', queueToTop, { passive: true });
     window.addEventListener('resize', () => { measure(); queueToTop(); }, { passive: true });
     window.addEventListener('load', () => { measure(); queueToTop(); });
