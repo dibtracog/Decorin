@@ -14,35 +14,35 @@
           "settings": {
             "product": "diya-cascade-fountain",
             "title": "Diya Cascade Fountain",
-            "text": "Four glowing tiers of gently flowing water.",
-            "tag": "New Year Pick"
+            "text": "Four warm-lit tiers with a quiet indoor water pump.",
+            "tag": "Featured"
           }
         },
         "item-2": {
           "type": "item",
           "settings": {
             "title": "Vases & Planters",
-            "text": "Fresh stems and greenery for a fresh beginning.",
-            "tag": "New Year Pick",
-            "text_everyday": "Fresh stems and greenery to bring a room to life."
+            "text": "Ceramic and metal vessels for fresh stems or dried arrangements.",
+            "tag": "Coming soon",
+            "text_everyday": "Ceramic and metal vessels for fresh stems or dried arrangements."
           }
         },
         "item-3": {
           "type": "item",
           "settings": {
             "title": "Wall Art & Mirrors",
-            "text": "Give your walls a brand-new story to tell.",
-            "tag": "New Year Pick",
-            "text_everyday": "Give your walls a story worth telling."
+            "text": "Framed prints and brass-toned mirrors for living rooms and hallways.",
+            "tag": "Coming soon",
+            "text_everyday": "Framed prints and brass-toned mirrors for living rooms and hallways."
           }
         },
         "item-4": {
           "type": "item",
           "settings": {
             "title": "Cushions & Throws",
-            "text": "Layer in comfort for slow winter mornings.",
-            "tag": "New Year Pick",
-            "text_everyday": "Layer in comfort, all year round."
+            "text": "Textured cotton and bouclé covers for sofas and reading corners.",
+            "tag": "Coming soon",
+            "text_everyday": "Textured cotton and bouclé covers for sofas and reading corners."
           }
         }
       },
@@ -106,33 +106,33 @@
         "f-1": {
           "type": "feature",
           "settings": {
-            "icon": "sparkle",
-            "title": "Curated with care",
-            "text": "Every piece is handpicked."
+            "icon": "check",
+            "title": "Checked by hand",
+            "text": "We inspect the finish and build of every piece ourselves before it goes out."
           }
         },
         "f-2": {
           "type": "feature",
           "settings": {
-            "icon": "gift",
-            "title": "Gift-ready",
-            "text": "Beautifully packed for giving."
+            "icon": "shield",
+            "title": "Safe, cushioned packing",
+            "text": "Bubble-wrapped and double-boxed so fragile decor reaches you in one piece."
           }
         },
         "f-3": {
           "type": "feature",
           "settings": {
             "icon": "truck",
-            "title": "Delivered to your door",
-            "text": "Fast, careful delivery across Jaipur."
+            "title": "Free Jaipur delivery",
+            "text": "Direct, reliable delivery across Jaipur with no hidden shipping charges."
           }
         },
         "f-4": {
           "type": "feature",
           "settings": {
-            "icon": "shield",
-            "title": "Secure checkout",
-            "text": "Shop with total peace of mind."
+            "icon": "whatsapp",
+            "title": "Direct WhatsApp help",
+            "text": "Questions about size, lighting, or your order? Message us directly."
           }
         }
       },

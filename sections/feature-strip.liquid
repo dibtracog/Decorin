@@ -11,10 +11,11 @@
 
     <ul class="features__list" role="list">
       {%- for block in section.blocks -%}
-        <li class="feature gradient-card gradient-card--{{ forloop.index | minus: 1 | modulo: 4 | plus: 1 }}" {{ block.shopify_attributes }}>
-          {% render 'feature-art', name: block.settings.icon, uid: block.id %}
+        {%- assign icon_name = block.settings.icon -%}
+        {%- if icon_name == 'sparkle' -%}{%- assign icon_name = 'check' -%}{%- endif -%}
+        <li class="feature" {{ block.shopify_attributes }}>
+          <span class="feature__icon" aria-hidden="true">{% render 'icon', name: icon_name %}</span>
           <div class="feature__body">
-            <span class="feature__index">0{{ forloop.index }}</span>
             <h3 class="feature__title">{{ block.settings.title }}</h3>
             <p class="feature__text">{{ block.settings.text }}</p>
           </div>
@@ -29,8 +30,8 @@
   "name": "Feature cards",
   "max_blocks": 4,
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Why shop with us" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Little touches, thoughtfully done" }
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Why DecorIn" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What you can count on" }
   ],
   "blocks": [
     {
@@ -38,14 +39,15 @@
       "name": "Feature",
       "settings": [
         {
-          "type": "select", "id": "icon", "label": "Illustration", "default": "sparkle",
+          "type": "select", "id": "icon", "label": "Icon", "default": "check",
           "options": [
-            { "value": "sparkle", "label": "Caring hands" },
-            { "value": "gift", "label": "Gift box" },
-            { "value": "truck", "label": "Doorstep delivery" },
-            { "value": "shield", "label": "Padlock & card" },
-            { "value": "leaf", "label": "Plant" },
-            { "value": "heart", "label": "Heart" }
+            { "value": "check", "label": "Checkmark" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "truck", "label": "Delivery truck" },
+            { "value": "whatsapp", "label": "WhatsApp" },
+            { "value": "lock", "label": "Lock" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "leaf", "label": "Leaf" }
           ]
         },
         { "type": "text", "id": "title", "label": "Title", "default": "Feature" },
@@ -57,10 +59,10 @@
     {
       "name": "Feature cards",
       "blocks": [
-        { "type": "feature", "settings": { "icon": "sparkle", "title": "Curated with care", "text": "Every piece is handpicked." } },
-        { "type": "feature", "settings": { "icon": "gift", "title": "Gift-ready", "text": "Beautifully packed for giving." } },
-        { "type": "feature", "settings": { "icon": "truck", "title": "Delivered to your door", "text": "Fast, careful shipping." } },
-        { "type": "feature", "settings": { "icon": "shield", "title": "Secure checkout", "text": "Shop with total peace of mind." } }
+        { "type": "feature", "settings": { "icon": "check", "title": "Checked by hand", "text": "We inspect the finish and build of every piece ourselves." } },
+        { "type": "feature", "settings": { "icon": "shield", "title": "Safe, cushioned packing", "text": "Double-boxed so fragile decor arrives intact." } },
+        { "type": "feature", "settings": { "icon": "truck", "title": "Free Jaipur delivery", "text": "Direct delivery across Jaipur with no hidden shipping fees." } },
+        { "type": "feature", "settings": { "icon": "whatsapp", "title": "Direct WhatsApp help", "text": "Message the founders directly with any question." } }
       ]
     }
   ]

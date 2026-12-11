@@ -48,8 +48,7 @@
   <div class="contact__social">{%- render 'instagram-bubble' -%}</div>
 
   <div class="contact__lower">
-    <aside class="contact__info gradient-card">
-      {%- render 'starfield', count: 14 -%}
+    <aside class="contact__info">
       <h2 class="contact__info-title">{{ 'contact.info_title' | t }}</h2>
       <ul class="contact__facts" role="list">
         <li>{% render 'icon', name: 'clock' %}<span>{{ section.settings.hours }}</span></li>
@@ -98,10 +97,10 @@
   "name": "Contact page",
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Contact us" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "We'd love to hear from you" },
-    { "type": "textarea", "id": "text", "label": "Text", "default": "Questions about a product, your order or a custom request? Message us on WhatsApp for the quickest reply, or drop us an email." },
-    { "type": "text", "id": "hours", "label": "Reply hours", "default": "We usually reply within a few hours, 10 am – 9 pm, every day." },
-    { "type": "text", "id": "orders_note", "label": "Orders note", "default": "For an order, keep your order number handy, and we'll sort it out quickly." }
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Talk to us directly" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Have a question about dimensions, finish, or an existing order? WhatsApp is the fastest way to reach us, or send an email below." },
+    { "type": "text", "id": "hours", "label": "Reply hours", "default": "We reply daily between 10 am and 9 pm, usually within a couple of hours." },
+    { "type": "text", "id": "orders_note", "label": "Orders note", "default": "For order updates, keep your order number handy so we can check it right away." }
   ],
   "blocks": [
     {

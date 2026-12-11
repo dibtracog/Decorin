@@ -44,7 +44,6 @@
     </div>
 
     <div class="site-footer__wish">
-      <span class="site-footer__wish-mark" aria-hidden="true">✦</span>
       <p>{% if settings.site_mode == 'everyday' %}{{ section.settings.wish_everyday }}{% else %}{{ section.settings.wish }}{% endif %}</p>
       {%- if settings.area_limit -%}
         {%- assign area_city = settings.area_city | default: 'Jaipur' -%}
@@ -69,9 +68,9 @@
   "name": "Footer",
   "settings": [
     { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" },
-    { "type": "textarea", "id": "tagline", "label": "Tagline", "default": "Thoughtfully chosen decor to make every corner of your home feel new." },
-    { "type": "text", "id": "wish", "label": "Closing message (New Year look)", "default": "Here's to a new year in a home you love." },
-    { "type": "text", "id": "wish_everyday", "label": "Closing message (everyday look)", "default": "Here's to a home you love, every single day." }
+    { "type": "textarea", "id": "tagline", "label": "Tagline", "default": "Home decor chosen in person, packed safely, and delivered across Jaipur." },
+    { "type": "text", "id": "wish", "label": "Closing message (New Year look)", "default": "Wishing you a warm, joyful year ahead." },
+    { "type": "text", "id": "wish_everyday", "label": "Closing message (everyday look)", "default": "Real decor, inspected by hand in Jaipur." }
   ]
 }
 {% endschema %}

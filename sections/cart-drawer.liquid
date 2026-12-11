@@ -43,7 +43,7 @@
                     {%- if item.original_line_price > item.final_line_price -%}<s>{{ item.original_line_price | money | replace: 'Rs. ', '₹' }}</s>{%- endif -%}
                   </p>
                   {%- for discount in item.line_level_discount_allocations -%}
-                    <p class="drawer-item__discount">✦ {{ discount.discount_application.title }} (−{{ discount.amount | money | replace: 'Rs. ', '₹' }})</p>
+                    <p class="drawer-item__discount">{{ discount.discount_application.title }} (−{{ discount.amount | money | replace: 'Rs. ', '₹' }})</p>
                   {%- endfor -%}
                   <div class="drawer-item__row">
                     <div class="qty qty--sm">

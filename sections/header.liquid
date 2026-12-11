@@ -109,7 +109,7 @@
           <li style="--i: {{ section.settings.menu.links.size | plus: 2 }}"><a href="{{ routes.account_url }}">{{ 'general.my_orders' | t }}</a></li>
         {%- endif -%}
       </ul>
-      <p class="mobile-menu__note">✦ {% if settings.site_mode == 'everyday' %}{{ section.settings.menu_note_everyday }}{% else %}{{ section.settings.menu_note }}{% endif %}</p>
+      <p class="mobile-menu__note">{% if settings.site_mode == 'everyday' %}{{ section.settings.menu_note_everyday }}{% else %}{{ section.settings.menu_note }}{% endif %}</p>
     </div>
   </div>
 </header>

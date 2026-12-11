@@ -33,7 +33,7 @@
           assign initials = first_initial | append: last_initial
         -%}
         <li class="founder" {{ block.shopify_attributes }}>
-          <div class="founder__top gradient-card">{%- render 'starfield', count: 10 -%}</div>
+          <div class="founder__top"></div>
           <div class="founder__avatar">
             {%- if block.settings.image -%}
               {{ block.settings.image | image_url: width: 400 | image_tag: class: 'founder__photo', loading: 'lazy', alt: block.settings.name }}
@@ -44,7 +44,7 @@
           <div class="founder__body">
             <p class="founder__role">{{ block.settings.role }}</p>
             <h3 class="founder__name">{{ block.settings.name }}</h3>
-            <p class="founder__study">{% render 'icon', name: 'sparkle' %}<span>{{ block.settings.study }}</span></p>
+            <p class="founder__study"><span>{{ block.settings.study }}</span></p>
             {%- if block.settings.bio != blank -%}<p class="founder__bio">{{ block.settings.bio }}</p>{%- endif -%}
             {%- if block.settings.email != blank -%}
               <a class="founder__email" href="mailto:{{ block.settings.email }}">
@@ -114,8 +114,10 @@
           {%- assign ic = 'value_' | append: i | append: '_icon' -%}
           {%- assign uid = section.id | append: '-v' | append: i -%}
           {%- if section.settings[t] != blank -%}
+            {%- assign val_icon = section.settings[ic] -%}
+            {%- if val_icon == 'sparkle' -%}{%- assign val_icon = 'check' -%}{%- endif -%}
             <li class="about__value">
-              <span class="about__value-art">{% render 'feature-art', name: section.settings[ic], uid: uid %}</span>
+              <span class="about__value-icon" aria-hidden="true">{% render 'icon', name: val_icon %}</span>
               <h3 class="about__value-title">{{ section.settings[t] }}</h3>
               <p class="about__value-text">{{ section.settings[x] }}</p>
             </li>
@@ -125,26 +127,13 @@
     </div>
   {%- endif -%}
 
-  <div class="about__campus gradient-card">
-    {%- render 'starfield', count: 18 -%}
-    <div class="about__campus-text">
-      <p class="eyebrow eyebrow--light">{{ section.settings.campus_eyebrow }}</p>
+  {%- if section.settings.campus_heading != blank or section.settings.campus_text != blank -%}
+    <div class="about__origin">
+      <p class="eyebrow">{{ section.settings.campus_eyebrow }}</p>
       <h2 class="about__h2">{{ section.settings.campus_heading }}</h2>
-      <div class="rte">{{ section.settings.campus_text }}</div>
+      <div class="rte about__origin-text">{{ section.settings.campus_text }}</div>
     </div>
-    <ul class="about__stats" role="list">
-      {%- for i in (1..4) -%}
-        {%- assign v = 'stat_' | append: i | append: '_value' -%}
-        {%- assign l = 'stat_' | append: i | append: '_label' -%}
-        {%- if section.settings[v] != blank -%}
-          <li class="about__stat">
-            <span class="about__stat-value">{{ section.settings[v] }}</span>
-            <span class="about__stat-label">{{ section.settings[l] }}</span>
-          </li>
-        {%- endif -%}
-      {%- endfor -%}
-    </ul>
-  </div>
+  {%- endif -%}
 
   <div class="about__cta">
     <h2 class="about__h2">{{ section.settings.cta_heading }}</h2>
@@ -170,13 +159,13 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Two students, one idea: homes that feel brand new"
+      "default": "Started by two friends from BITS Pilani, now delivering across Jaipur"
     },
     {
       "type": "richtext",
       "id": "intro",
       "label": "Introduction",
-      "default": "<p>DecorIn started in a hostel room at BITS Pilani, with two friends who kept wishing their rooms felt more like home. We began hunting for decor that looks special, lasts, and doesn't cost a fortune, and we decided to share our finds.</p><p>Every piece in our shop is handpicked by us. We're starting small and local, delivering across Jaipur, so we can look after every order personally.</p>"
+      "default": "<p>DecorIn started with a simple frustration: good home decor online either felt overpriced or showed up looking nothing like the listing photos. We began sourcing pieces directly from makers and wholesalers we could visit in person, checking the weight, finish, and quality ourselves.</p><p>We're starting local in Jaipur so we can inspect, pack, and track every order personally rather than handing things off to a generic warehouse.</p>"
     },
     {
       "type": "header",
@@ -208,61 +197,61 @@
       "type": "text",
       "id": "picks_heading",
       "label": "Heading",
-      "default": "Every piece earns its place"
+      "default": "How a piece makes it to the store"
     },
     {
       "type": "textarea",
       "id": "picks_text",
       "label": "Text",
-      "default": "We'd rather offer a small collection we love than a huge one we don't. Here's what every product goes through before it reaches our shop."
+      "default": "We keep the catalogue small on purpose. Every item goes through four checks before we list it."
     },
     {
       "type": "text",
       "id": "pick_1_title",
       "label": "Step 1",
-      "default": "We hunt for it"
+      "default": "Direct sourcing"
     },
     {
       "type": "textarea",
       "id": "pick_1_text",
       "label": "Step 1 text",
-      "default": "We search markets, makers and suppliers for pieces with character: things you'd actually want to show off at home."
+      "default": "We source directly from artisans, workshops and trusted suppliers instead of drop-shipping from unverified listings."
     },
     {
       "type": "text",
       "id": "pick_2_title",
       "label": "Step 2",
-      "default": "We check it in person"
+      "default": "Checked in person"
     },
     {
       "type": "textarea",
       "id": "pick_2_text",
       "label": "Step 2 text",
-      "default": "Before anything goes live, we see and handle a sample ourselves: the finish, the weight, the materials and how it looks in a real room."
+      "default": "We inspect every sample ourselves — checking the material, weight, paint finish, and how it looks under normal indoor lighting."
     },
     {
       "type": "text",
       "id": "pick_3_title",
       "label": "Step 3",
-      "default": "We price it fairly"
+      "default": "Straightforward pricing"
     },
     {
       "type": "textarea",
       "id": "pick_3_text",
       "label": "Step 3 text",
-      "default": "We keep our margins honest, so beautiful decor stays affordable. No fake discounts, no inflated prices."
+      "default": "Fair everyday prices with no inflated MRP markups or fake flash-sale countdowns."
     },
     {
       "type": "text",
       "id": "pick_4_title",
       "label": "Step 4",
-      "default": "We pack it with care"
+      "default": "Packed to arrive intact"
     },
     {
       "type": "textarea",
       "id": "pick_4_text",
       "label": "Step 4 text",
-      "default": "Every order is inspected and packed carefully by us, so it reaches you exactly as it should, ready to gift or display."
+      "default": "Each order is checked again and cushioned carefully before dispatch so fragile decor reaches you safely."
     },
     {
       "type": "header",
@@ -420,19 +409,19 @@
       "type": "text",
       "id": "campus_eyebrow",
       "label": "Eyebrow",
-      "default": "Built at BITS Pilani"
+      "default": "Where we started"
     },
     {
       "type": "text",
       "id": "campus_heading",
       "label": "Heading",
-      "default": "Where DecorIn began"
+      "default": "From Pilani to Jaipur"
     },
     {
       "type": "richtext",
       "id": "campus_text",
       "label": "Text",
-      "default": "<p>We're both pursuing our undergraduate BE degrees at the Birla Institute of Technology and Science (BITS), Pilani Campus. Founded in 1964 in the town of Pilani, Rajasthan, BITS is one of India's leading engineering institutes and has been recognised by the Government of India as an Institution of Eminence.</p><p>BITS is known for its entrepreneurial culture, and many of its students build their own start-ups while studying. DecorIn is our first.</p>"
+      "default": "<p>We met while studying engineering at BITS Pilani and started DecorIn alongside college — combining a genuine interest in home decor with building a clean, dependable online shopping experience from scratch.</p><p>Being a small founder-run store means you always know who you're buying from. If you ever have a question before or after ordering, you're messaging us directly.</p>"
     },
     {
       "type": "text",

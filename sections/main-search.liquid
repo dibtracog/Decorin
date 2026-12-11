@@ -51,13 +51,11 @@
         </ul>
       {%- elsif search.performed -%}
         <div class="catalogue__empty">
-          <span aria-hidden="true">✦</span>
           <p>{{ 'search.no_results' | t: terms: search.terms }}</p>
           <a class="button button--secondary" href="{{ routes.all_products_collection_url }}">{{ 'search.browse_all' | t }}</a>
         </div>
       {%- else -%}
         <div class="catalogue__empty">
-          <span aria-hidden="true">✦</span>
           <p>{{ 'search.prompt' | t }}</p>
         </div>
       {%- endif -%}

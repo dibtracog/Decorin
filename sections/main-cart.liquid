@@ -53,7 +53,7 @@
                   {%- endif -%}
                 </p>
                 {%- for discount in item.line_level_discount_allocations -%}
-                  <p class="cart-item__discount">✦ {{ discount.discount_application.title }} (−{{ discount.amount | money | replace: 'Rs. ', '₹' }})</p>
+                  <p class="cart-item__discount">{{ discount.discount_application.title }} (−{{ discount.amount | money | replace: 'Rs. ', '₹' }})</p>
                 {%- endfor -%}
               </div>
 

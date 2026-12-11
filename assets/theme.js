@@ -925,9 +925,13 @@
     root.hidden = false;
     if (REVIEWS_DEBUG && debug) { debug.hidden = false; debug.textContent = `Reviews OK: ${data.reviews.length} approved in total, ${s.count} for this product. Comments ${data.enabled ? 'enabled' : 'disabled'}${data.moderated ? ', moderated' : ''}.`; }
 
-    // Summary card
+    // Summary card (only shown when there is at least one review — avoids duplicate empty states)
     const summary = root.querySelector('[data-review-summary]');
+    const summaryCard = root.querySelector('[data-review-summary-card]') || summary.closest('.reviews__summary');
+    const layout = root.querySelector('[data-review-layout]');
     if (s.count) {
+      if (summaryCard) summaryCard.hidden = false;
+      if (layout) layout.classList.remove('reviews__layout--empty');
       const bars = [5, 4, 3, 2, 1].map((n) => {
         const c = s.list.filter((r) => r.rating === n).length;
         return `<li class="reviews__bar"><span class="reviews__bar-label">${n}\u2605</span><span class="reviews__bar-track"><span style="width:${Math.round((c / s.count) * 100)}%"></span></span><span class="reviews__bar-num">${c}</span></li>`;
@@ -935,7 +939,9 @@
       summary.innerHTML = `<div class="reviews__score"><p class="reviews__avg" aria-hidden="true"><span>${Number(s.avg).toFixed(1)}</span></p><div class="reviews__score-meta">${starsHtml(s.percent, text('textStars', '{n} out of 5 stars').replace('{n}', s.avg), 'lg')}<p class="reviews__based">${esc(plural(text('textBased', 'Based on {n} review|Based on {n} reviews'), s.count))}</p></div></div><ul class="reviews__bars" role="list">${bars}</ul>`;
       centerDigits(summary.querySelector('.reviews__avg > span'));
     } else {
-      summary.innerHTML = `<p class="reviews__avg reviews__avg--empty">${esc(text('textNoReviews', 'No reviews yet'))}</p>${starsHtml(0, '', 'lg')}<p class="reviews__based">${esc(text('textNoReviewsText', ''))}</p>`;
+      if (summaryCard) summaryCard.hidden = true;
+      if (layout) layout.classList.add('reviews__layout--empty');
+      summary.innerHTML = '';
     }
 
     // List
@@ -3772,7 +3778,7 @@
     const cardHtml = (item, mode) => {
       const img = item.image
         ? `<img src="${escHtml(item.image)}" alt="${escHtml(item.title)}" loading="lazy" decoding="async">`
-        : '<span class="recent-card__ph" aria-hidden="true">✦</span>';
+        : '<span class="recent-card__ph" aria-hidden="true">—</span>';
       const compare = item.compare ? ` <s>${escHtml(item.compare)}</s>` : '';
       const cls = `recent-card recent-card--${mode}${item.available ? '' : ' is-soon'}`;
       return `<li><a class="${cls}" href="${escHtml(item.url)}">`
