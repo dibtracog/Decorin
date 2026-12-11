@@ -100,7 +100,7 @@ const GROUPS = [
     heading: 'Being delivered',
     badge: 'Payment received',
     tone: 'auto',
-    note: 'Payment received. We are packing your order for delivery in Jaipur.',
+    note: 'Payment received. We are packing your order for delivery.',
     empty: 'No orders on their way right now.',
   },
   {

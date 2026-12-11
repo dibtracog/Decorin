@@ -2695,11 +2695,13 @@
   })();
 
   /* ---------- Product cards: cycle through all product photos on hover (mouse/trackpad screens only).
-     Starts on the thumbnail image, loads extra photos lazily on hover, and resets to thumbnail on leave. ---------- */
+     Starts on the thumbnail image, loads extra photos lazily on hover, waits for in-flight photos instead
+     of skipping them, and resets cleanly to thumbnail on leave. ---------- */
   const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
   const loadHoverImg = (img) => {
     if (!img.dataset.hoverSrc) return;
     img.addEventListener('load', () => img.classList.add('is-ready'), { once: true });
+    img.addEventListener('error', () => { img.dataset.hoverError = '1'; }, { once: true });
     if (img.dataset.hoverSrcset) img.srcset = img.dataset.hoverSrcset;
     img.src = img.dataset.hoverSrc;
     delete img.dataset.hoverSrc;
@@ -2718,7 +2720,16 @@
       if (!alts.length) return;
       card._hoverCycle = true;
       const INTERVAL = 1200; // ms per photo (starts on thumbnail, then cycles through all photos)
-      let timer = 0, idx = 0;
+      let timer = 0, idx = 0, hovered = false, waitingImg = null, waitingFn = null;
+
+      const clearWait = () => {
+        if (waitingImg && waitingFn) {
+          waitingImg.removeEventListener('load', waitingFn);
+          waitingImg.removeEventListener('error', waitingFn);
+        }
+        waitingImg = null;
+        waitingFn = null;
+      };
 
       const show = (nextIdx) => {
         idx = nextIdx;
@@ -2726,29 +2737,64 @@
         media.classList.toggle('is-cycling-alt', idx > 0);
       };
 
+      const schedule = (ms = INTERVAL) => {
+        clearTimeout(timer);
+        if (hovered) timer = setTimeout(step, ms);
+      };
+
       const step = () => {
+        if (!hovered) return;
+        clearWait();
         const total = alts.length + 1;
-        for (let tries = 1; tries <= total; tries++) {
-          const candidate = (idx + tries) % total;
-          if (candidate === 0 || alts[candidate - 1].classList.contains('is-ready')) {
-            show(candidate);
-            return;
-          }
+        const nextIdx = (idx + 1) % total;
+        if (nextIdx === 0) { show(0); schedule(); return; }
+        const img = alts[nextIdx - 1];
+        if (img.classList.contains('is-ready') || (img.complete && img.naturalWidth)) {
+          img.classList.add('is-ready');
+          show(nextIdx);
+          schedule();
+          return;
         }
+        if (img.dataset.hoverError) {
+          idx = nextIdx; // skip permanently failed image
+          schedule(0);
+          return;
+        }
+        // Still downloading: wait for this photo to finish instead of skipping back to Photo 1.
+        waitingImg = img;
+        waitingFn = () => {
+          clearWait();
+          if (!hovered) return;
+          if (img.classList.contains('is-ready') || (img.complete && img.naturalWidth)) {
+            img.classList.add('is-ready');
+            show(nextIdx);
+            schedule();
+          } else {
+            idx = nextIdx;
+            schedule(0);
+          }
+        };
+        img.addEventListener('load', waitingFn, { once: true });
+        img.addEventListener('error', waitingFn, { once: true });
+        timer = setTimeout(waitingFn, 2500);
       };
 
       const stop = () => {
-        clearInterval(timer);
+        hovered = false;
+        clearTimeout(timer);
         timer = 0;
+        clearWait();
         if (idx !== 0) show(0);
       };
 
       card.addEventListener('pointerenter', (e) => {
         if ((e.pointerType !== 'mouse' && e.pointerType !== 'pen') || reduceMotion()) return;
+        hovered = true;
         alts.forEach(loadHoverImg);
-        clearInterval(timer);
+        clearTimeout(timer);
+        clearWait();
         if (idx !== 0) show(0); // always start hover on the thumbnail image
-        timer = setInterval(step, INTERVAL);
+        schedule();
       });
       card.addEventListener('pointerleave', stop);
     });
@@ -2832,14 +2878,16 @@
         h.appendChild(frag);
         h.classList.add('split-words');
       };
-      const show = (h) => {
+      const pendingHeadings = new Set();
+      const show = (h, tries = 0) => {
+        pendingHeadings.delete(h);
         const parent = h.closest('.will-reveal');
-        if (parent && !parent.classList.contains('is-revealed')) { setTimeout(() => show(h), 120); return; } // its block is still hidden
+        if (parent && !parent.classList.contains('is-revealed') && tries < 8) { setTimeout(() => show(h, tries + 1), 120); return; } // its block is still hidden
         h.classList.add('words-in');
       };
       const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-        if (en.isIntersecting) { io.unobserve(en.target); show(en.target); }
-      }), { threshold: 0.25, rootMargin: '0px 0px -5% 0px' });
+        if (en.isIntersecting || en.boundingClientRect.top < window.innerHeight) { io.unobserve(en.target); show(en.target); }
+      }), { threshold: 0.01, rootMargin: '0px 0px -2% 0px' });
       // Read display styles for all heading child elements in one pass before mutating any heading DOM.
       const headings = Array.from(document.querySelectorAll(HEADINGS)).filter((h) => !h.dataset.split && h.textContent.trim());
       const blockMap = new WeakMap();
@@ -2848,7 +2896,19 @@
           if (n.nodeType === 1 && n.nodeName !== 'BR') blockMap.set(n, getComputedStyle(n).display === 'block');
         }
       });
-      headings.forEach((h) => { split(h, blockMap); io.observe(h); });
+      headings.forEach((h) => { split(h, blockMap); pendingHeadings.add(h); io.observe(h); });
+      // Fast-scroll safety net: reveal any heading already in or scrolled past the viewport.
+      let hScrollRaf = 0;
+      const sweepHeadings = () => {
+        hScrollRaf = 0;
+        const vh = window.innerHeight;
+        const ready = [];
+        pendingHeadings.forEach((h) => { if (h.getBoundingClientRect().top < vh) ready.push(h); });
+        ready.forEach((h) => { io.unobserve(h); show(h); });
+        if (!pendingHeadings.size) window.removeEventListener('scroll', onHeadingScroll);
+      };
+      const onHeadingScroll = () => { if (!hScrollRaf) hScrollRaf = requestAnimationFrame(sweepHeadings); };
+      if (pendingHeadings.size) window.addEventListener('scroll', onHeadingScroll, { passive: true });
     }
     document.documentElement.classList.add('words-ready'); // lifts the first-paint hiding in base.css
 

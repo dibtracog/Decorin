@@ -2620,6 +2620,8 @@ html { scrollbar-gutter: stable; }
   appearance: none; -webkit-appearance: none; -moz-appearance: none;
   background-image: none;
 }
+.facets__select select::picker-icon,
+.interest__select select::picker-icon { display: none; }
 .facets__select select::-ms-expand,
 .interest__select select::-ms-expand { display: none; }
 
