@@ -115,8 +115,8 @@
           "type": "feature",
           "settings": {
             "icon": "gift",
-            "title": "Safe, cushioned packing",
-            "text": "Bubble-wrapped and double-boxed so fragile decor reaches you in one piece."
+            "title": "Safe, careful packing",
+            "text": "Packed with care so fragile decor reaches you in one piece."
           }
         },
         "f-3": {
@@ -131,8 +131,8 @@
           "type": "feature",
           "settings": {
             "icon": "shield",
-            "title": "Easy UPI & card checkout",
-            "text": "Pay securely via UPI or card — or message us on WhatsApp with any question."
+            "title": "Easy UPI checkout",
+            "text": "Pay directly with Google Pay, PhonePe, Paytm or any UPI app."
           }
         }
       },
