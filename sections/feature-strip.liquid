@@ -11,14 +11,12 @@
 
     <ul class="features__list" role="list">
       {%- for block in section.blocks -%}
-        {%- assign icon_name = block.settings.icon -%}
-        {%- if icon_name == 'sparkle' -%}{%- assign icon_name = 'check' -%}{%- endif -%}
-        <li class="feature" {{ block.shopify_attributes }}>
-          <span class="feature__icon" aria-hidden="true">{% render 'icon', name: icon_name %}</span>
+        <li class="feature gradient-card gradient-card--{{ forloop.index | minus: 1 | modulo: 4 | plus: 1 }}" {{ block.shopify_attributes }}>
           <div class="feature__body">
             <h3 class="feature__title">{{ block.settings.title }}</h3>
             <p class="feature__text">{{ block.settings.text }}</p>
           </div>
+          {% render 'feature-art', name: block.settings.icon, uid: block.id %}
         </li>
       {%- endfor -%}
     </ul>
@@ -39,15 +37,14 @@
       "name": "Feature",
       "settings": [
         {
-          "type": "select", "id": "icon", "label": "Icon", "default": "check",
+          "type": "select", "id": "icon", "label": "Illustration", "default": "sparkle",
           "options": [
-            { "value": "check", "label": "Checkmark" },
-            { "value": "shield", "label": "Shield" },
-            { "value": "truck", "label": "Delivery truck" },
-            { "value": "whatsapp", "label": "WhatsApp" },
-            { "value": "lock", "label": "Lock" },
-            { "value": "heart", "label": "Heart" },
-            { "value": "leaf", "label": "Leaf" }
+            { "value": "sparkle", "label": "Caring hands" },
+            { "value": "gift", "label": "Packed box" },
+            { "value": "truck", "label": "Doorstep delivery" },
+            { "value": "shield", "label": "Padlock & card" },
+            { "value": "leaf", "label": "Plant" },
+            { "value": "heart", "label": "Heart" }
           ]
         },
         { "type": "text", "id": "title", "label": "Title", "default": "Feature" },
@@ -59,10 +56,10 @@
     {
       "name": "Feature cards",
       "blocks": [
-        { "type": "feature", "settings": { "icon": "check", "title": "Checked by hand", "text": "We inspect the finish and build of every piece ourselves." } },
-        { "type": "feature", "settings": { "icon": "shield", "title": "Safe, cushioned packing", "text": "Double-boxed so fragile decor arrives intact." } },
-        { "type": "feature", "settings": { "icon": "truck", "title": "Free Jaipur delivery", "text": "Direct delivery across Jaipur with no hidden shipping fees." } },
-        { "type": "feature", "settings": { "icon": "whatsapp", "title": "Direct WhatsApp help", "text": "Message the founders directly with any question." } }
+        { "type": "feature", "settings": { "icon": "sparkle", "title": "Checked by hand", "text": "We inspect the finish and build of every piece ourselves before it goes out." } },
+        { "type": "feature", "settings": { "icon": "gift", "title": "Safe, cushioned packing", "text": "Bubble-wrapped and double-boxed so fragile decor reaches you in one piece." } },
+        { "type": "feature", "settings": { "icon": "truck", "title": "Free Jaipur delivery", "text": "Direct, reliable delivery across Jaipur with no hidden shipping charges." } },
+        { "type": "feature", "settings": { "icon": "shield", "title": "Easy UPI & card checkout", "text": "Pay securely via UPI or card — or message us on WhatsApp with any question." } }
       ]
     }
   ]
