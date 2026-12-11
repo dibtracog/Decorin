@@ -130,31 +130,20 @@
 
         <div class="facets__sort">
           {%- liquid
-            assign current_sort_label = ''
-            for option in results.sort_options
-              if option.value == sort_by
-                case option.value
-                  when 'manual'
-                    assign current_sort_label = 'Curated'
-                  when 'best-selling'
-                    assign current_sort_label = 'Most loved'
-                  when 'title-ascending'
-                    assign current_sort_label = 'Name: A – Z'
-                  when 'title-descending'
-                    assign current_sort_label = 'Name: Z – A'
-                  when 'price-ascending'
-                    assign current_sort_label = 'Price: Low to High'
-                  when 'price-descending'
-                    assign current_sort_label = 'Price: High to Low'
-                  when 'created-descending'
-                    assign current_sort_label = 'Newest arrivals'
-                  when 'created-ascending'
-                    assign current_sort_label = 'Oldest first'
-                  else
-                    assign current_sort_label = option.name
-                endcase
-              endif
-            endfor
+            assign allowed_sorts = 'price-ascending,price-descending,title-ascending,title-descending'
+            if terms != blank
+              assign allowed_sorts = 'relevance,' | append: allowed_sorts
+            endif
+            assign current_sort_label = 'Name: A – Z'
+            if terms != blank and sort_by == 'relevance'
+              assign current_sort_label = 'Most relevant'
+            elsif sort_by == 'price-ascending'
+              assign current_sort_label = 'Price: Low to High'
+            elsif sort_by == 'price-descending'
+              assign current_sort_label = 'Price: High to Low'
+            elsif sort_by == 'title-descending'
+              assign current_sort_label = 'Name: Z – A'
+            endif
           -%}
           <span class="facets__sort-label" id="SortLabel-{{ section_id }}">{{ 'facets.sort_by' | t }}</span>
           <details class="facet facet--sort" data-facet>
@@ -165,24 +154,19 @@
             <div class="facet__panel facet__panel--sort" role="radiogroup" aria-labelledby="SortLabel-{{ section_id }}">
               <ul class="sort-list" role="list">
                 {%- for option in results.sort_options -%}
+                  {%- unless allowed_sorts contains option.value -%}{%- continue -%}{%- endunless -%}
                   {%- liquid
                     case option.value
-                      when 'manual'
-                        assign opt_label = 'Curated'
-                      when 'best-selling'
-                        assign opt_label = 'Most loved'
-                      when 'title-ascending'
-                        assign opt_label = 'Name: A – Z'
-                      when 'title-descending'
-                        assign opt_label = 'Name: Z – A'
+                      when 'relevance'
+                        assign opt_label = 'Most relevant'
                       when 'price-ascending'
                         assign opt_label = 'Price: Low to High'
                       when 'price-descending'
                         assign opt_label = 'Price: High to Low'
-                      when 'created-descending'
-                        assign opt_label = 'Newest arrivals'
-                      when 'created-ascending'
-                        assign opt_label = 'Oldest first'
+                      when 'title-ascending'
+                        assign opt_label = 'Name: A – Z'
+                      when 'title-descending'
+                        assign opt_label = 'Name: Z – A'
                       else
                         assign opt_label = option.name
                     endcase
