@@ -1,0 +1,11 @@
+{%- comment -%}
+  Text shown when a product can't be bought (out of stock).
+  Order: the product's own "Unavailable label" metafield → Theme settings → Stock → label → "Coming soon".
+{%- endcomment -%}
+{%- liquid
+  assign label = product.metafields.custom.unavailable_label.value | default: settings.unavailable_label | strip
+  if label == blank
+    assign label = 'products.sold_out' | t
+  endif
+  echo label | escape
+-%}

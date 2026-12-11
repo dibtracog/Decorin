@@ -1,0 +1,16 @@
+{%- comment -%}
+  The DecorIn wordmark: "Decor" in the heading font, "In" in its italic in DecorIn gold.
+  Uses Theme settings → Brand name; if the name doesn't end in "In", it is shown as plain text.
+  Usage: {% render 'brand-wordmark' %}
+{%- endcomment -%}
+{%- liquid
+  assign name = settings.brand_name | default: shop.name
+  assign tail = name | slice: -2, 2
+  assign size = name | size
+  assign head_len = size | minus: 2
+-%}
+{%- if tail == 'In' and head_len > 0 -%}
+  <span class="wordmark"><span class="wordmark__decor">{{ name | slice: 0, head_len }}</span><span class="wordmark__in">In</span></span>
+{%- else -%}
+  <span class="wordmark">{{ name }}</span>
+{%- endif -%}

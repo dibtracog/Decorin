@@ -1,0 +1,93 @@
+{%- comment -%}
+  Everyday home-page hero (no festive content). Shown when Theme settings → Seasonal look is "Everyday";
+  the New Year hero takes over in festive mode. Same midnight-and-gold look, with a gold arch outline
+  around the hero content in place of the big year, and a row of shop promises in place of the countdown.
+{%- endcomment -%}
+{%- if settings.site_mode == 'everyday' -%}
+{%- assign city = settings.area_city | default: 'Jaipur' -%}
+<section class="hero hero--everyday{% if section.settings.image %} hero--has-image{% endif %}" id="Hero-{{ section.id }}">
+  {%- if section.settings.image -%}
+    <div class="hero__media" aria-hidden="true">
+      {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '750, 1100, 1500, 2000, 2400', alt: '' }}
+    </div>
+  {%- endif -%}
+
+  {% render 'starfield', count: 32 %}
+
+  {%- if section.settings.show_floaters -%}{% render 'hero-floaters', collection: section.settings.floaters_collection %}{%- endif -%}
+
+
+  <div class="hero__content page-width">
+    {%- if section.settings.show_arch -%}
+      <div class="hero__arch" aria-hidden="true"></div>
+    {%- endif -%}
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="hero__eyebrow reveal" style="--delay: 0.1s">
+        <span class="hero__eyebrow-line"></span>
+        {{ section.settings.eyebrow }}
+        <span class="hero__eyebrow-line"></span>
+      </p>
+    {%- endif -%}
+
+    <h1 class="hero__title reveal" style="--delay: 0.25s">
+      {{ section.settings.heading }}
+      {%- if section.settings.heading_emphasis != blank %}
+        <em class="text-shimmer">{{ section.settings.heading_emphasis }}</em>
+      {%- endif -%}
+    </h1>
+
+    {%- if section.settings.text != blank -%}
+      <p class="hero__text reveal" style="--delay: 0.4s">{{ section.settings.text }}</p>
+    {%- endif -%}
+
+    <div class="hero__actions reveal" style="--delay: 0.55s">
+      <a class="button button--gold" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+        {{ section.settings.button_label }}
+        {% render 'icon', name: 'arrow-right' %}
+      </a>
+      {%- if section.settings.secondary_label != blank -%}
+        <a class="button button--ghost" href="#highlights">{{ section.settings.secondary_label }}</a>
+      {%- endif -%}
+    </div>
+
+    {%- liquid
+      assign p1 = section.settings.promise_1
+      assign p2 = section.settings.promise_2
+      assign p3 = section.settings.promise_3 | replace: '[city]', city
+    -%}
+    {%- if p1 != blank or p2 != blank or p3 != blank -%}
+      <ul class="hero__promises reveal" style="--delay: 0.7s" role="list">
+        {%- if p1 != blank -%}<li>{% render 'icon', name: 'check' %}<span>{{ p1 }}</span></li>{%- endif -%}
+        {%- if p2 != blank -%}<li>{% render 'icon', name: 'shield' %}<span>{{ p2 }}</span></li>{%- endif -%}
+        {%- if p3 != blank -%}<li>{% render 'icon', name: 'truck' %}<span>{{ p3 }}</span></li>{%- endif -%}
+      </ul>
+    {%- endif -%}
+  </div>
+
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Hero – everyday look",
+  "settings": [
+    { "type": "paragraph", "content": "Shown when Theme settings → Seasonal look is set to Everyday. In New Year mode the New Year hero is shown instead." },
+    { "type": "image_picker", "id": "image", "label": "Background image (optional)", "info": "Shown under a dark overlay. Leave empty for the starry night design." },
+    { "type": "checkbox", "id": "show_floaters", "label": "Show floating product photos", "default": true, "info": "Desktop only: tilted photos float on both sides of the text." },
+    { "type": "collection", "id": "floaters_collection", "label": "Floating photos from", "info": "Leave empty to use all products. Products without photos are skipped." },
+    { "type": "checkbox", "id": "show_arch", "label": "Show gold arch outline", "default": true },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Jaipur Home Decor" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Home decor chosen in person," },
+    { "type": "text", "id": "heading_emphasis", "label": "Heading (highlighted ending)", "default": "built to last." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Tabletop fountains, lamps, wall art and cushions — inspected by hand and delivered safely to your door in Jaipur." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the catalogue" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Defaults to the full catalogue." },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button label", "default": "See highlights" },
+    { "type": "header", "content": "Promises" },
+    { "type": "text", "id": "promise_1", "label": "Promise 1", "default": "Inspected by hand" },
+    { "type": "text", "id": "promise_2", "label": "Promise 2", "default": "Careful packing" },
+    { "type": "text", "id": "promise_3", "label": "Promise 3", "default": "Free delivery in [city]", "info": "[city] becomes the delivery city from Theme settings." }
+  ],
+  "presets": [{ "name": "Hero – everyday look" }]
+}
+{% endschema %}

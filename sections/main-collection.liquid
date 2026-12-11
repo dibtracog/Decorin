@@ -1,0 +1,85 @@
+{%- liquid
+  if collection.handle == 'all' and section.settings.all_heading != blank
+    assign heading = section.settings.all_heading
+  else
+    assign heading = collection.title
+  endif
+-%}
+<section class="catalogue">
+  <div class="catalogue__hero">
+    {% render 'starfield', count: 30 %}
+    <div class="page-width catalogue__hero-content">
+      <div class="catalogue__hero-text">
+      {%- liquid
+        assign eyebrow = section.settings.eyebrow
+        assign intro = section.settings.intro
+        if settings.site_mode == 'everyday'
+          assign eyebrow = section.settings.eyebrow_everyday
+          assign intro = section.settings.intro_everyday
+        endif
+      -%}
+      {%- if eyebrow != blank -%}
+        <p class="eyebrow eyebrow--light">{{ eyebrow }}</p>
+      {%- endif -%}
+      <h1 class="catalogue__title" data-results-title>{{ heading }}</h1>
+      <div class="catalogue__intro">
+        {%- if collection.description != blank -%}
+          {{ collection.description }}
+        {%- else -%}
+          <p>{{ intro }}</p>
+        {%- endif -%}
+      </div>
+      </div>
+      <div class="catalogue__hero-aside">
+        {% render 'catalogue-art' %}
+        {% render 'catalogue-search' %}
+      </div>
+    </div>
+  </div>
+
+  <div class="page-width catalogue__results" data-results-root>
+    <div class="catalogue__body" data-results="{{ section.id }}">
+    {%- paginate collection.products by section.settings.products_per_page -%}
+      {% render 'facets', results: collection, section_id: section.id, action_url: collection.url, count: collection.products_count %}
+
+      {%- if collection.products.size > 0 -%}
+        <h2 class="visually-hidden">{{ 'collections.products_heading' | t }}</h2>
+        <ul class="product-grid" role="list">
+          {%- comment -%} Buyable pieces first, "Coming soon" ones after (keeps the chosen sort inside each group). {%- endcomment -%}
+          {%- for product in collection.products -%}
+            {%- if product.available -%}<li>{% render 'product-card', product: product, index: forloop.index %}</li>{%- endif -%}
+          {%- endfor -%}
+          {%- for product in collection.products -%}
+            {%- unless product.available -%}<li>{% render 'product-card', product: product, index: forloop.index %}</li>{%- endunless -%}
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="catalogue__empty">
+          {%- if collection.all_products_count > 0 -%}
+            <p>{{ 'facets.no_matches' | t }}</p>
+            <a class="button button--secondary" href="{{ collection.url }}">{{ 'facets.clear_all' | t }}</a>
+          {%- else -%}
+            <p>{{ 'collections.empty' | t }}</p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {% render 'pagination', paginate: paginate, infinite: true %}
+    {%- endpaginate -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Catalogue",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (New Year look)", "default": "The New Year Collection" },
+    { "type": "text", "id": "eyebrow_everyday", "label": "Eyebrow (everyday look)", "default": "The DecorIn Collection" },
+    { "type": "text", "id": "all_heading", "label": "Heading for the 'All products' catalogue", "default": "The Full Catalogue" },
+    { "type": "textarea", "id": "intro", "label": "Intro text (New Year look)", "info": "Used when the collection has no description.", "default": "Fountains, lamps, wall art and cushions — inspected by hand and delivered across Jaipur." },
+    { "type": "textarea", "id": "intro_everyday", "label": "Intro text (everyday look)", "info": "Used when the collection has no description.", "default": "Fountains, lamps, wall art and cushions — inspected by hand and delivered across Jaipur." },
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 48, "info": "Coming soon products are listed after buyable ones on each page, so a bigger page keeps them all at the end." }
+  ]
+}
+{% endschema %}
