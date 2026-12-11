@@ -1898,8 +1898,9 @@ button, .button, summary, [role="button"], .qty__btn, .quick-add, .wish-btn, .li
 .product__soon-link { display: inline-flex; align-items: center; gap: 8px; justify-self: start; font-weight: 700; color: var(--c-midnight); text-decoration: underline; text-decoration-color: var(--c-gold); text-underline-offset: 4px; }
 .product__soon-link svg { width: 18px; height: 18px; }
 .badge--soon { background: rgba(13, 19, 48, .82); color: var(--c-gold-light); backdrop-filter: blur(4px); }
-.product-card--soon .product-card__img, .product-card--soon .product-card__placeholder { filter: saturate(.75); opacity: .85; }
-.product-card--soon .product-card__img.is-loaded { opacity: .85; }
+.product-card--soon .product-card__img, .product-card--soon .product-card__placeholder { filter: saturate(.75); }
+.product-card--soon .product-card__img:not(.product-card__img--alt), .product-card--soon .product-card__placeholder { opacity: .85; }
+.product-card--soon .product-card__img.is-loaded:not(.product-card__img--alt) { opacity: .85; }
 
 /* ---------- Mobile sticky Add to cart bar ---------- */
 .sticky-atc {
@@ -2060,7 +2061,8 @@ html.js [style*="--lqip"] .skeleton-img.is-loaded { filter: none; }
 /* ---------- Product cards: cycle through all photos on hover (mouse/trackpad screens only) ---------- */
 .product-card__img--alt { opacity: 0; transform: scale(1.05); transition: opacity .55s ease, transform 1s cubic-bezier(.2,.7,.2,1); }
 @media (hover: hover) and (pointer: fine) {
-  .product-card:hover .product-card__media--hover .product-card__img--alt.is-ready.is-showing { opacity: 1; transform: scale(1.05); }
+  .product-card:hover .product-card__media--hover .product-card__img--alt.is-ready.is-showing { opacity: 1; transform: scale(1.05); z-index: 1; }
+  .product-card--soon:hover .product-card__media--hover .product-card__img--alt.is-ready.is-showing { opacity: .85; }
   .product-card:hover .product-card__media--hover.is-cycling-alt .skeleton-img { opacity: 0; }
 }
 @media (hover: none), (pointer: coarse) { .product-card:hover .product-card__img { transform: none; } }
