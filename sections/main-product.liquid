@@ -1,4 +1,22 @@
-<section class="product page-width" data-fly-scope>
+{%- liquid
+  assign rv_img = ''
+  if product.featured_image
+    assign rv_img = product.featured_image | image_url: width: 450
+  endif
+  assign rv_price = product.price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
+  assign rv_compare = ''
+  if product.compare_at_price > product.price
+    assign rv_compare = product.compare_at_price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
+  endif
+-%}
+<section class="product page-width" data-fly-scope
+  data-recent-handle="{{ product.handle | escape }}"
+  data-recent-url="{{ product.url | escape }}"
+  data-recent-title="{{ product.title | escape }}"
+  data-recent-price="{{ rv_price | escape }}"
+  data-recent-compare="{{ rv_compare | escape }}"
+  data-recent-image="{{ rv_img | escape }}"
+  data-recent-available="{{ product.available }}">
   <nav class="breadcrumbs" aria-label="{{ 'general.breadcrumbs' | t }}">
     <a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a>
     <span aria-hidden="true">/</span>
@@ -188,6 +206,8 @@
       <span class="product__add-spinner" aria-hidden="true"></span>
     </button>
   </div>
+
+  {%- render 'recently-viewed', mode: 'product', exclude_handle: product.handle -%}
 </section>
 
 {% schema %}

@@ -54,6 +54,52 @@
       ],
       "settings": {}
     },
+    "budget_strip": {
+      "type": "budget-strip",
+      "blocks": {
+        "b-1": {
+          "type": "tier",
+          "settings": {
+            "label": "Under ₹1,500",
+            "sublabel": "Thoughtful tokens",
+            "max_price": "1500"
+          }
+        },
+        "b-2": {
+          "type": "tier",
+          "settings": {
+            "label": "₹1,500 – ₹3,000",
+            "sublabel": "Housewarming picks",
+            "min_price": "1500",
+            "max_price": "3000"
+          }
+        },
+        "b-3": {
+          "type": "tier",
+          "settings": {
+            "label": "₹3,000 – ₹5,000",
+            "sublabel": "Statement pieces",
+            "min_price": "3000",
+            "max_price": "5000"
+          }
+        },
+        "b-4": {
+          "type": "tier",
+          "settings": {
+            "label": "Luxury Gifts",
+            "sublabel": "₹5,000 & above",
+            "min_price": "5000"
+          }
+        }
+      },
+      "block_order": [
+        "b-1",
+        "b-2",
+        "b-3",
+        "b-4"
+      ],
+      "settings": {}
+    },
     "features": {
       "type": "feature-strip",
       "blocks": {
@@ -113,6 +159,7 @@
     "hero_everyday",
     "hero",
     "highlights",
+    "budget_strip",
     "features",
     "interest"
   ]

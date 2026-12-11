@@ -93,6 +93,7 @@
           <div class="cart-drawer__empty-art gradient-card gradient-card--1">{% render 'icon', name: 'cart' %}</div>
           <p class="cart-drawer__empty-title">{{ 'cart.empty' | t }}</p>
           <a class="button button--dark" href="{{ routes.all_products_collection_url }}">{{ 'cart.start_shopping' | t }}{% render 'icon', name: 'arrow-right' %}</a>
+          {%- render 'recently-viewed', mode: 'drawer' -%}
         </div>
       {%- endif -%}
     </div>

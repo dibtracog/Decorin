@@ -149,6 +149,48 @@
     <noscript><button type="submit" class="button button--secondary facets__noscript">{{ 'facets.apply' | t }}</button></noscript>
   </form>
 
+  {%- if terms == blank -%}
+    {%- assign price_filter = results.filters | where: 'type', 'price_range' | first -%}
+    {%- if price_filter -%}
+      {%- liquid
+        assign cur_min = -1
+        assign cur_max = -1
+        if price_filter.min_value.value != nil
+          assign cur_min = price_filter.min_value.value | divided_by: 100
+        endif
+        if price_filter.max_value.value != nil
+          assign cur_max = price_filter.max_value.value | divided_by: 100
+        endif
+        assign clear_price_url = price_filter.url_to_remove | default: action_url
+        assign b1_on = false
+        if cur_min == -1 and cur_max == 1500
+          assign b1_on = true
+        endif
+        assign b2_on = false
+        if cur_min == 1500 and cur_max == 3000
+          assign b2_on = true
+        endif
+        assign b3_on = false
+        if cur_min == 3000 and cur_max == 5000
+          assign b3_on = true
+        endif
+        assign b4_on = false
+        if cur_min == 5000 and cur_max == -1
+          assign b4_on = true
+        endif
+      -%}
+      <div class="budget-pills" aria-label="Shop by budget">
+        <span class="budget-pills__label">Budget</span>
+        <div class="budget-pills__row">
+          <a class="budget-pill{% if b1_on %} is-active{% endif %}" href="{% if b1_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.lte=1500{% endif %}" data-facets-link aria-pressed="{{ b1_on }}">Under ₹1,500</a>
+          <a class="budget-pill{% if b2_on %} is-active{% endif %}" href="{% if b2_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=1500&filter.v.price.lte=3000{% endif %}" data-facets-link aria-pressed="{{ b2_on }}">₹1,500 – ₹3,000</a>
+          <a class="budget-pill{% if b3_on %} is-active{% endif %}" href="{% if b3_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=3000&filter.v.price.lte=5000{% endif %}" data-facets-link aria-pressed="{{ b3_on }}">₹3,000 – ₹5,000</a>
+          <a class="budget-pill{% if b4_on %} is-active{% endif %}" href="{% if b4_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=5000{% endif %}" data-facets-link aria-pressed="{{ b4_on }}">Luxury Gifts (₹5,000+)</a>
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+
   {%- if active_count > 0 -%}
     <div class="facets__active">
       {%- for filter in results.filters -%}

@@ -3728,6 +3728,69 @@
     });
   }
 
+  /* ---------- Recently viewed products (pure localStorage — zero backend) ---------- */
+  (() => {
+    const KEY = 'decorin-recent';
+    const MAX = 8;
+    const read = () => {
+      try {
+        const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+        return Array.isArray(arr) ? arr.filter((x) => x && x.handle && x.url && x.title) : [];
+      } catch (e) { return []; }
+    };
+    const save = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX))); } catch (e) {} };
+
+    // Record the current product on product pages
+    const prod = document.querySelector('[data-recent-handle]');
+    if (prod && prod.dataset.recentHandle) {
+      const item = {
+        handle: prod.dataset.recentHandle,
+        url: prod.dataset.recentUrl || location.pathname,
+        title: prod.dataset.recentTitle || '',
+        price: prod.dataset.recentPrice || '',
+        compare: prod.dataset.recentCompare || '',
+        image: prod.dataset.recentImage || '',
+        available: prod.dataset.recentAvailable !== 'false',
+      };
+      if (item.title) save([item, ...read().filter((x) => x.handle !== item.handle)]);
+    }
+
+    const cardHtml = (item, mode) => {
+      const img = item.image
+        ? `<img src="${escHtml(item.image)}" alt="${escHtml(item.title)}" loading="lazy" decoding="async">`
+        : '<span class="recent-card__ph" aria-hidden="true">✦</span>';
+      const compare = item.compare ? ` <s>${escHtml(item.compare)}</s>` : '';
+      const cls = `recent-card recent-card--${mode}${item.available ? '' : ' is-soon'}`;
+      return `<li><a class="${cls}" href="${escHtml(item.url)}">`
+        + `<span class="recent-card__media">${img}</span>`
+        + `<span class="recent-card__info">`
+        + `<span class="recent-card__title">${escHtml(item.title)}</span>`
+        + (item.price ? `<span class="recent-card__price">${escHtml(item.price)}${compare}</span>` : '')
+        + `</span></a></li>`;
+    };
+
+    const renderRecent = (root = document) => {
+      const all = read();
+      root.querySelectorAll('[data-recent-viewed]').forEach((box) => {
+        const mode = box.dataset.recentViewed || 'product';
+        const exclude = box.dataset.recentExclude || '';
+        const limit = mode === 'drawer' ? 3 : 4;
+        const items = all.filter((x) => x.handle !== exclude).slice(0, limit);
+        const list = box.querySelector('[data-recent-list]');
+        if (!list || !items.length) { box.hidden = true; return; }
+        list.innerHTML = items.map((it) => cardHtml(it, mode)).join('');
+        box.hidden = false;
+      });
+    };
+
+    renderRecent();
+    document.addEventListener('decorin:cart-updated', () => setTimeout(() => renderRecent(), 60));
+    document.addEventListener('shopify:section:load', (e) => renderRecent(e.target));
+    document.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('[data-drawer-open]')) renderRecent();
+    });
+  })();
+
   const initAll = () => document.querySelectorAll('.highlights').forEach(initCarousel);
   initAll();
   // Re-init when sections are edited in the Shopify theme editor

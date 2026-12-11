@@ -19,15 +19,34 @@
 
   if page_image
     assign share_url = page_image | image_url: width: 1200
+    assign share_w = page_image.width | default: 1200
+    assign share_h = page_image.height | default: 630
+    if share_w > 1200
+      assign share_h = share_h | times: 1200 | divided_by: share_w
+      assign share_w = 1200
+    endif
+    assign share_alt = page_image.alt | default: page_title
   elsif settings.share_image
     assign share_url = settings.share_image | image_url: width: 1200, height: 630, crop: 'center'
+    assign share_w = 1200
+    assign share_h = 630
+    assign share_alt = settings.share_image.alt | default: brand
   else
     assign share_url = 'share-image.jpg' | asset_url
+    assign share_w = 1200
+    assign share_h = 630
+    assign share_alt = brand | append: ' — Handpicked Home Decor & Gifts'
   endif
   if share_url contains '//'
     unless share_url contains 'http'
       assign share_url = 'https:' | append: share_url
     endunless
+  endif
+
+  assign share_title = page_title
+  if request.page_type == 'product'
+    assign share_price = product.selected_or_first_available_variant.price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
+    assign share_title = product.title | append: ' — ' | append: share_price | append: ' | ' | append: brand
   endif
 -%}
 {%- if description != blank -%}
@@ -35,24 +54,28 @@
 {%- endif -%}
 <meta property="og:site_name" content="{{ brand | escape }}">
 <meta property="og:url" content="{{ canonical_url }}">
-<meta property="og:title" content="{{ page_title | escape }}">
+<meta property="og:title" content="{{ share_title | escape }}">
 <meta property="og:type" content="{{ og_type }}">
 <meta property="og:description" content="{{ description | escape }}">
 <meta property="og:image" content="{{ share_url }}">
 <meta property="og:image:secure_url" content="{{ share_url }}">
+<meta property="og:image:width" content="{{ share_w }}">
+<meta property="og:image:height" content="{{ share_h }}">
+<meta property="og:image:alt" content="{{ share_alt | escape }}">
 {%- unless page_image or settings.share_image -%}
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
 {%- endunless -%}
 <meta property="og:locale" content="en_IN">
 {%- if request.page_type == 'product' -%}
   <meta property="product:price:amount" content="{{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}">
   <meta property="product:price:currency" content="{{ cart.currency.iso_code }}">
+  <meta property="product:availability" content="{% if product.available %}in stock{% else %}out of stock{% endif %}">
 {%- endif -%}
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{{ page_title | escape }}">
+<meta name="twitter:title" content="{{ share_title | escape }}">
 <meta name="twitter:description" content="{{ description | escape }}">
 <meta name="twitter:image" content="{{ share_url }}">
+<meta name="twitter:image:alt" content="{{ share_alt | escape }}">
 
 {%- if settings.favicon -%}
   <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 96, height: 96 }}">
