@@ -1,0 +1,164 @@
+{%- comment -%}
+  Storefront UPI Intent Launcher (/cart?view=upi).
+  Shopify's Checkout Thank You extension sandbox strips non-https URL schemes (upi://, tez://,
+  phonepe://, paytmmp://). Thank You page buttons link here over https://, and this page
+  immediately launches the chosen UPI app with full iOS & Android tap fallbacks.
+{%- endcomment -%}
+{%- liquid
+  assign wa_digits = settings.chat_number | remove: ' ' | remove: '+' | remove: '-' | remove: '(' | remove: ')'
+-%}
+<section
+  class="upi-launch page-width"
+  data-upi-launcher
+  data-allowed-vpa="{{ section.settings.allowed_upi_id | strip | escape }}"
+  data-wa-digits="{{ wa_digits | escape }}"
+>
+  <div class="upi-launch__card" data-upi-card>
+    <p class="pay__label" data-upi-status>Opening UPI app…</p>
+    <p class="pay__amount" data-upi-amount>—</p>
+    <p class="upi-launch__sub" data-upi-sub>If your UPI app didn't open automatically, tap the button below.</p>
+
+    <a class="button button--gold button--full upi-launch__primary" href="#" data-upi-primary>
+      <span data-upi-primary-label>Open UPI app</span>{% render 'icon', name: 'arrow-right' %}
+    </a>
+
+    <div class="upi-launch__alts">
+      <p class="pay__intent-label">Or try another UPI app</p>
+      <div class="upi-launch__grid">
+        <a class="pay__intent-app" href="#" data-upi-app="gpay">Google Pay</a>
+        <a class="pay__intent-app" href="#" data-upi-app="phonepe">PhonePe</a>
+        <a class="pay__intent-app" href="#" data-upi-app="paytm">Paytm</a>
+        <a class="pay__intent-app" href="#" data-upi-app="other_app">Any UPI app</a>
+      </div>
+    </div>
+
+    <div class="pay__meta" data-upi-meta hidden>
+      <div class="pay__meta-row">
+        <span>UPI ID</span>
+        <button type="button" class="pay__copy" data-copy="" data-copied="Copied" data-upi-copy>
+          <strong data-upi-vpa></strong>
+          <span class="pay__copy-label">Copy</span>
+        </button>
+      </div>
+      <div class="pay__meta-row" data-upi-ref-row hidden>
+        <span>Payment note</span>
+        <strong data-upi-note></strong>
+      </div>
+    </div>
+
+    <a class="button button--outline-light button--full upi-launch__wa" href="#" target="_blank" rel="noopener" data-upi-wa hidden>
+      {% render 'icon', name: 'whatsapp' %}<span>Send payment screenshot on WhatsApp</span>
+    </a>
+
+    <div class="upi-launch__empty" data-upi-empty hidden>
+      <p>Payment details are missing or expired. Please return to your order confirmation page and try again.</p>
+      <a class="button button--gold" href="{{ routes.root_url }}">Back to store{% render 'icon', name: 'arrow-right' %}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const root = document.querySelector('[data-upi-launcher]');
+  if (!root) return;
+
+  const qs = new URLSearchParams(window.location.search);
+  const allowedVpa = (root.dataset.allowedVpa || '').trim().toLowerCase();
+  const vpa = (qs.get('pa') || '').trim();
+  const payee = (qs.get('pn') || 'DecorIn').trim().slice(0, 80);
+  const amount = (qs.get('am') || '').trim();
+  const note = (qs.get('tn') || '').trim().slice(0, 80);
+  const ref = (qs.get('tr') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 35);
+  const mc = (qs.get('mc') || '').replace(/\D/g, '').slice(0, 4);
+  const appKey = (qs.get('app') || 'other_app').trim();
+
+  const validVpa = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(vpa) && (!allowedVpa || vpa.toLowerCase() === allowedVpa);
+  const validAmount = /^\d+(\.\d{1,2})?$/.test(amount) && Number(amount) > 0;
+
+  if (!validVpa || !validAmount) {
+    root.querySelectorAll('[data-upi-status],[data-upi-amount],[data-upi-sub],[data-upi-primary],.upi-launch__alts,[data-upi-meta],[data-upi-wa]')
+      .forEach((el) => { el.hidden = true; });
+    const empty = root.querySelector('[data-upi-empty]');
+    if (empty) empty.hidden = false;
+    return;
+  }
+
+  const parts = [
+    'pa=' + vpa,
+    'pn=' + encodeURIComponent(payee),
+    'am=' + amount,
+    'cu=INR',
+  ];
+  if (note) parts.push('tn=' + encodeURIComponent(note));
+  if (ref) parts.push('tr=' + encodeURIComponent(ref));
+  if (mc.length === 4) parts.push('mc=' + mc);
+  const query = parts.join('&');
+
+  const SCHEMES = {
+    gpay: { label: 'Google Pay', uri: 'tez://upi/pay?' + query },
+    phonepe: { label: 'PhonePe', uri: 'phonepe://pay?' + query },
+    paytm: { label: 'Paytm', uri: 'paytmmp://pay?' + query },
+    other_app: { label: 'UPI app', uri: 'upi://pay?' + query },
+  };
+  const active = SCHEMES[appKey] || SCHEMES.other_app;
+
+  const statusEl = root.querySelector('[data-upi-status]');
+  const amountEl = root.querySelector('[data-upi-amount]');
+  const primaryBtn = root.querySelector('[data-upi-primary]');
+  const primaryLabel = root.querySelector('[data-upi-primary-label]');
+  if (statusEl) statusEl.textContent = 'Opening ' + active.label + '…';
+  if (amountEl) amountEl.textContent = '₹' + Number(amount).toLocaleString('en-IN', { minimumFractionDigits: amount.includes('.') ? 2 : 0, maximumFractionDigits: 2 });
+  if (primaryBtn) primaryBtn.setAttribute('href', active.uri);
+  if (primaryLabel) primaryLabel.textContent = 'Open ' + active.label;
+
+  root.querySelectorAll('[data-upi-app]').forEach((el) => {
+    const key = el.getAttribute('data-upi-app');
+    if (SCHEMES[key]) el.setAttribute('href', SCHEMES[key].uri);
+  });
+
+  const metaEl = root.querySelector('[data-upi-meta]');
+  const vpaEl = root.querySelector('[data-upi-vpa]');
+  const copyBtn = root.querySelector('[data-upi-copy]');
+  if (metaEl && vpaEl && copyBtn) {
+    vpaEl.textContent = vpa;
+    copyBtn.setAttribute('data-copy', vpa);
+    metaEl.hidden = false;
+  }
+  if (note) {
+    const noteEl = root.querySelector('[data-upi-note]');
+    const refRow = root.querySelector('[data-upi-ref-row]');
+    if (noteEl && refRow) {
+      noteEl.textContent = note;
+      refRow.hidden = false;
+    }
+  }
+
+  const waDigits = (root.dataset.waDigits || '').replace(/\D/g, '');
+  const waBtn = root.querySelector('[data-upi-wa]');
+  if (waDigits && waBtn) {
+    const msg = `Hi DecorIn! I've paid for my order.\nOrder reference: ${ref || '-'}\nAmount: Rs ${amount}\nPayment note: ${note || '-'}\nI'm attaching my payment screenshot.`;
+    waBtn.setAttribute('href', 'https://wa.me/' + waDigits + '?text=' + encodeURIComponent(msg));
+    waBtn.hidden = false;
+  }
+
+  // Trigger the UPI app immediately on load (Android & supported mobile browsers);
+  // if blocked by iOS gesture policy, the primary button above is one tap away.
+  window.setTimeout(() => {
+    window.location.href = active.uri;
+  }, 150);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "UPI app launcher",
+  "settings": [
+    {
+      "type": "text",
+      "id": "allowed_upi_id",
+      "label": "Restrict to UPI ID (optional)",
+      "info": "Leave blank to accept the UPI ID passed from your Checkout Thank You extension, or enter your exact UPI ID to lock this launcher to it."
+    }
+  ]
+}
+{% endschema %}

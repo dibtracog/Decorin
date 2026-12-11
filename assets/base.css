@@ -1057,6 +1057,19 @@ input[type="number"] { max-width: 120px; }
 .pay__intent-app:hover { background: rgba(212,175,55,.18); border-color: var(--c-gold); color: var(--c-gold-light); }
 .pay__app-btn { margin-top: 2px; }
 @media (min-width: 990px) and (hover: hover) and (pointer: fine) { .pay__intent { display: none; } } /* desktops scan the QR instead */
+
+.upi-launch { padding-block: clamp(32px, 6vw, 72px); display: flex; justify-content: center; }
+.upi-launch__card {
+  width: 100%; max-width: 460px; padding: clamp(28px, 5vw, 40px) clamp(20px, 4vw, 32px);
+  border-radius: 22px; background: var(--c-midnight); color: #fff; text-align: center;
+  box-shadow: 0 30px 60px -36px rgba(13,19,48,.55);
+}
+.upi-launch__sub { margin: 12px auto 0; max-width: 34ch; font-size: 0.9375rem; color: rgba(255,255,255,.72); }
+.upi-launch__primary { margin-top: 22px; }
+.upi-launch__alts { margin-top: 22px; display: grid; gap: 10px; }
+.upi-launch__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.upi-launch__wa { margin-top: 18px; }
+.upi-launch__empty { display: grid; gap: 18px; justify-items: center; color: rgba(255,255,255,.8); }
 .pay__meta { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); display: grid; gap: 10px; text-align: left; }
 .pay__meta-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.875rem; color: rgba(255,255,255,.65); }
 .pay__meta-row strong { color: #fff; font-weight: 700; letter-spacing: 0.02em; word-break: break-all; }

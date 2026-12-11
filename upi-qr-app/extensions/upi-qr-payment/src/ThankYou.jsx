@@ -47,6 +47,13 @@ export function buildUpiLink(params, scheme = 'upi://pay') {
   return `${scheme}?${buildUpiQuery(params)}`;
 }
 
+// Shopify Checkout UI Extensions sanitize non-https URL schemes (upi://, tez://, phonepe://, paytmmp://).
+// Route buttons through the store's own https:// launcher (/cart?view=upi), which immediately fires the UPI intent.
+export function buildLauncherLink(storefrontUrl, appKey, params) {
+  const base = String(storefrontUrl || 'https://decorinofficial.myshopify.com').replace(/\/+$/, '');
+  return `${base}/cart?view=upi&app=${encodeURIComponent(appKey)}&${buildUpiQuery(params)}`;
+}
+
 const UPI_APPS = [
   { key: 'gpay', scheme: 'tez://upi/pay' },
   { key: 'phonepe', scheme: 'phonepe://pay' },
@@ -82,6 +89,7 @@ function UpiPayment() {
   const merchantCode = String(settings.merchant_code || '').trim();
   const upiParams = { upiId, payee, amount, note, reference, merchantCode };
   const upiLink = buildUpiLink(upiParams);
+  const storefrontUrl = (shopify.shop && shopify.shop.storefrontUrl) || 'https://decorinofficial.myshopify.com';
   const amountLabel = shopify.i18n.formatCurrency(Number(total.amount), { currency: 'INR' });
   const waNumber = settings.whatsapp_number === undefined || settings.whatsapp_number === null
     ? DEFAULT_WHATSAPP
@@ -116,7 +124,7 @@ function UpiPayment() {
                   <s-button
                     key={app.key}
                     variant={app.key === 'other_app' ? 'secondary' : 'primary'}
-                    href={buildUpiLink(upiParams, app.scheme)}
+                    href={buildLauncherLink(storefrontUrl, app.key, upiParams)}
                     target="_blank"
                   >
                     {t(app.key)}
