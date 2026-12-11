@@ -2815,26 +2815,29 @@
     setTimeout(done, 2500); // safety net
   })();
 
-  /* ---------- Scroll moments: the hero melts away, a gold thread stitches down the page ---------- */
+  /* ---------- Scroll moments: the hero melts away, a gold thread stitches down the page (desktop only;
+     disabled on phones/touchscreens so touch momentum scrolling stays native 60/120fps) ---------- */
   (() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desktopFine = window.matchMedia('(min-width: 990px) and (hover: hover) and (pointer: fine)').matches;
+    if (still || !desktopFine) return;
     const hero = document.querySelector('.hero');
     const thread = document.createElement('div');
     thread.className = 'scroll-thread';
     thread.setAttribute('aria-hidden', 'true');
     thread.innerHTML = '<span class="scroll-thread__line"></span><span class="scroll-thread__needle"></span>';
     document.body.appendChild(thread);
-    if (hero && !still) hero.classList.add('is-melting');
+    if (hero) hero.classList.add('is-melting');
     let frame = 0, lastHp = -1, lastSp = -1;
     const update = () => {
       frame = 0;
       // Batch all layout reads before any style/class writes to avoid forced reflows.
       const y = window.scrollY, vh = window.innerHeight;
-      const heroH = hero && !still ? (hero.offsetHeight || vh) : 0;
-      const heroTop = hero && !still ? hero.offsetTop : 0;
+      const heroH = hero ? (hero.offsetHeight || vh) : 0;
+      const heroTop = hero ? hero.offsetTop : 0;
       const max = document.documentElement.scrollHeight - vh;
 
-      if (hero && !still) {
+      if (hero) {
         const hp = Math.min(1, Math.max(0, (y - heroTop) / heroH));
         if (Math.abs(hp - lastHp) > 0.001 || (hp === 0 && lastHp !== 0) || (hp === 1 && lastHp !== 1)) { hero.style.setProperty('--hp', hp.toFixed(4)); lastHp = hp; }
       }
@@ -3581,13 +3584,14 @@
   /* ---------- Back to top: appears after scrolling well down; the gold ring shows how far you've come ---------- */
   const toTop = document.querySelector('[data-to-top]');
   if (toTop) {
-    let ticking = false, shown = false;
+    let ticking = false, shown = false, maxScroll = 0, vh = window.innerHeight;
+    const measure = () => { vh = window.innerHeight; maxScroll = Math.max(0, document.documentElement.scrollHeight - vh); };
     const sync = () => {
       ticking = false;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (!maxScroll) measure();
       const y = window.scrollY;
-      const show = y > window.innerHeight * 0.9 && max > window.innerHeight;
-      toTop.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(3) : 0);
+      const show = y > vh * 0.9 && maxScroll > vh;
+      toTop.style.setProperty('--p', maxScroll > 0 ? Math.min(1, y / maxScroll).toFixed(3) : 0);
       if (show !== shown) {
         shown = show;
         toTop.classList.toggle('is-visible', show);
@@ -3597,7 +3601,8 @@
     };
     const queueToTop = () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } };
     window.addEventListener('scroll', queueToTop, { passive: true });
-    window.addEventListener('resize', queueToTop, { passive: true });
+    window.addEventListener('resize', () => { measure(); queueToTop(); }, { passive: true });
+    window.addEventListener('load', () => { measure(); queueToTop(); });
     toTop.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
       const main = document.getElementById('MainContent');

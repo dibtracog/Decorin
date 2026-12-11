@@ -2101,6 +2101,32 @@ html:not(.js) .infinite { display: none; }
 /* ---------- Animations pause while off screen (theme.js adds .anim-paused) ---------- */
 .anim-paused, .anim-paused * { animation-play-state: paused !important; }
 
+/* ---------- Mobile / touch devices: same look, smooth 60/120fps scrolling ----------
+   Phones struggle with full-page SVG feTurbulence tiling, 60px blurred drifting orbs, and dozens of
+   simultaneous backdrop-filter blurs on scrolling cards. Swap them for lightweight equivalents. */
+@media (max-width: 989px), (hover: none), (pointer: coarse) {
+  html { --silk: none; }
+  *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .site-header { background: color-mix(in srgb, var(--c-ivory) 98%, transparent); }
+  .header-overlay:not(.header-scrolled) .site-header { background: transparent; }
+  .button--ghost { --btn-bg: rgba(255,255,255,.08); }
+  .countdown { background: rgba(12, 16, 42, .78); }
+  .showcase-card__tag { background: rgba(13,19,48,.78); }
+  .feature__icon { background: rgba(255,255,255,.16); }
+  .badge--soon { background: rgba(13,19,48,.92); }
+  .wish-btn--card { background: rgba(255,255,255,.94); }
+  .sticky-atc { background: rgba(255,255,255,.98); }
+  .cart-drawer__overlay, .search-panel__overlay { background: rgba(7,11,31,.55); }
+  .glow { filter: none; animation: none; opacity: .55; }
+  .glow--1 { background: radial-gradient(closest-side, color-mix(in srgb, var(--c-gold) 28%, transparent), transparent); }
+  .glow--2 { background: radial-gradient(closest-side, rgba(108, 92, 231, .22), transparent); }
+  .glow--3 { background: radial-gradient(closest-side, color-mix(in srgb, var(--c-gold) 18%, transparent), transparent); }
+  .star:nth-child(even) { display: none; }
+  .star--3 { box-shadow: none; }
+  .text-shimmer { animation: none; background-position: 35% 0; }
+  .scroll-thread { display: none !important; }
+}
+
 /* ---------- Firefox: same look, lighter effects ----------
    Firefox draws background blur ("frosted glass") and big blurred shapes much more slowly than
    Chrome, which makes scrolling feel heavy. Here they're swapped for near-identical solid versions. */
@@ -2751,7 +2777,7 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 /* Hero melts away on scroll: the words lift and fade, the big year outline rises faster, the stars
    linger behind (--hp = 0 at the top of the page, 1 once the hero has scrolled away). 2D transforms
    only, so at rest nothing is put on its own layer and edges stay crisp. */
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 990px) and (hover: hover) and (pointer: fine) {
   .hero.is-melting .hero__content {
     transform: translate(0, calc(var(--hp, 0) * 24vh)) scale(calc(1 - var(--hp, 0) * .07));
   }
