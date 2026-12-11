@@ -61,7 +61,7 @@
           "type": "tier",
           "settings": {
             "label": "Under ₹1,500",
-            "sublabel": "Thoughtful tokens",
+            "sublabel": "Everyday accents",
             "max_price": "1500"
           }
         },
@@ -69,7 +69,7 @@
           "type": "tier",
           "settings": {
             "label": "₹1,500 – ₹3,000",
-            "sublabel": "Housewarming picks",
+            "sublabel": "Popular picks",
             "min_price": "1500",
             "max_price": "3000"
           }
@@ -86,8 +86,8 @@
         "b-4": {
           "type": "tier",
           "settings": {
-            "label": "Luxury Gifts",
-            "sublabel": "₹5,000 & above",
+            "label": "₹5,000 & above",
+            "sublabel": "Signature pieces",
             "min_price": "5000"
           }
         }

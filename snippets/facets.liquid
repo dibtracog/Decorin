@@ -185,7 +185,7 @@
           <a class="budget-pill{% if b1_on %} is-active{% endif %}" href="{% if b1_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.lte=1500{% endif %}" data-facets-link aria-pressed="{{ b1_on }}">Under ₹1,500</a>
           <a class="budget-pill{% if b2_on %} is-active{% endif %}" href="{% if b2_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=1500&filter.v.price.lte=3000{% endif %}" data-facets-link aria-pressed="{{ b2_on }}">₹1,500 – ₹3,000</a>
           <a class="budget-pill{% if b3_on %} is-active{% endif %}" href="{% if b3_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=3000&filter.v.price.lte=5000{% endif %}" data-facets-link aria-pressed="{{ b3_on }}">₹3,000 – ₹5,000</a>
-          <a class="budget-pill{% if b4_on %} is-active{% endif %}" href="{% if b4_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=5000{% endif %}" data-facets-link aria-pressed="{{ b4_on }}">Luxury Gifts (₹5,000+)</a>
+          <a class="budget-pill{% if b4_on %} is-active{% endif %}" href="{% if b4_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=5000{% endif %}" data-facets-link aria-pressed="{{ b4_on }}">₹5,000+</a>
         </div>
       </div>
     {%- endif -%}
