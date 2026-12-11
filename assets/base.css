@@ -393,8 +393,8 @@ body:not(.header-overlay) .site-header .wordmark__decor { color: var(--c-midnigh
 @media (max-height: 700px) and (max-width: 749px) { .hero__scroll { display: none; } }
 
 /* Entrance animation */
-.reveal { opacity: 0; transform: translateY(24px); animation: reveal 1s cubic-bezier(.2,.7,.2,1) var(--delay, 0s) forwards; }
-@keyframes reveal { to { opacity: 1; transform: none; } }
+.reveal { animation: reveal 1s cubic-bezier(.2,.7,.2,1) var(--delay, 0s) backwards; }
+@keyframes reveal { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Gradient cards (shared jewel-tone style) ---------- */
 .gradient-card { position: relative; isolation: isolate; overflow: hidden; color: #fff; background-color: transparent; }
@@ -2752,6 +2752,8 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 @media (prefers-reduced-motion: no-preference) {
   .hero.is-melting .hero__content {
     transform: translate(0, calc(var(--hp, 0) * 24vh)) scale(calc(1 - var(--hp, 0) * .07));
+  }
+  .hero.is-melting .hero__content > :not(.hero__actions) {
     opacity: calc(1 - var(--hp, 0) * 1.35);
   }
   .hero.is-melting .hero__year { transform: translateX(-50%) translateY(calc(var(--hp, 0) * -30vh)); }
