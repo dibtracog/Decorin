@@ -5,14 +5,24 @@
   /* ---------- Shopify's | t filter already HTML-escapes, so "don't" can arrive as "don&#39;t" in
      data-text-* attributes. Decode those once so messages show real apostrophes. ---------- */
   const decoder = document.createElement('textarea');
+  const SKIP_TAGS = new Set(['SVG', 'SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT']);
+  const decodeEl = (el) => {
+    if (!el.hasAttributes()) return;
+    for (const a of el.attributes) {
+      if (a.name.indexOf('data-text') !== 0 || a.value.indexOf('&') === -1) continue;
+      decoder.innerHTML = a.value;
+      if (decoder.value !== a.value) el.setAttribute(a.name, decoder.value);
+    }
+  };
   const fixTexts = (root) => {
-    (root && root.querySelectorAll ? root : document).querySelectorAll('*').forEach((el) => {
-      for (const a of el.attributes) {
-        if (a.name.indexOf('data-text') !== 0 || a.value.indexOf('&') === -1) continue;
-        decoder.innerHTML = a.value;
-        if (decoder.value !== a.value) el.setAttribute(a.name, decoder.value);
-      }
+    const start = root && root.nodeType ? (root === document ? document.body || document.documentElement : root) : document.body || document.documentElement;
+    if (!start) return;
+    if (start.nodeType === 1) decodeEl(start);
+    const tw = document.createTreeWalker(start, NodeFilter.SHOW_ELEMENT, {
+      acceptNode: (n) => (SKIP_TAGS.has(n.tagName.toUpperCase()) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     });
+    let el;
+    while ((el = tw.nextNode())) decodeEl(el);
   };
   fixTexts(document);
   document.addEventListener('shopify:section:load', (e) => fixTexts(e.target));
@@ -29,9 +39,12 @@
   // Pages whose header floats over a dark hero pad the hero by the header's real height.
   const headerWrap = document.querySelector('.header-wrapper');
   if (headerWrap && document.body.classList.contains('header-overlay') && 'ResizeObserver' in window) {
-    const setHeaderH = () => document.documentElement.style.setProperty('--header-h', `${headerWrap.offsetHeight}px`);
-    new ResizeObserver(setHeaderH).observe(headerWrap);
-    setHeaderH();
+    let lastH = -1;
+    new ResizeObserver((entries) => {
+      const box = entries[0] && entries[0].borderBoxSize && entries[0].borderBoxSize[0];
+      const h = Math.round(box ? box.blockSize : headerWrap.offsetHeight);
+      if (h !== lastH) { lastH = h; document.documentElement.style.setProperty('--header-h', `${h}px`); }
+    }).observe(headerWrap);
   }
 
   /* ---------- Shared keyboard focus trap for modal dialogs ---------- */
@@ -178,16 +191,26 @@
     const step = () => (slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth);
     const goTo = (i) => track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' });
 
-    const update = () => {
+    const edgePrev = section.querySelector('[data-carousel-edge="prev"]');
+    const edgeNext = section.querySelector('[data-carousel-edge="next"]');
+    const box = track.parentElement;
+
+    const sync = () => {
+      const left = track.scrollLeft;
       const max = track.scrollWidth - track.clientWidth - 2;
-      const index = Math.round(track.scrollLeft / step());
-      const active = track.scrollLeft >= max ? slides.length - 1 : Math.min(index, slides.length - 1);
+      const s = step() || 1;
+      const index = Math.round(left / s);
+      const active = left >= max ? slides.length - 1 : Math.min(index, slides.length - 1);
+      const atStart = left <= 2;
+      const atEnd = left >= max;
       dots.forEach((d, i) => {
         d.classList.toggle('is-active', i === active);
         d.setAttribute('aria-current', i === active ? 'true' : 'false');
       });
-      if (prev) prev.disabled = track.scrollLeft <= 2;
-      if (next) next.disabled = track.scrollLeft >= max;
+      if (prev) prev.disabled = atStart;
+      if (next) next.disabled = atEnd;
+      if (edgePrev) edgePrev.disabled = atStart;
+      if (edgeNext) edgeNext.disabled = atEnd;
     };
 
     prev && prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
@@ -198,30 +221,29 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); track.scrollBy({ left: -step(), behavior: 'smooth' }); }
     });
     // Desktop edge buttons: shown when the mouse is near an edge and there is more to scroll that way.
-    const edgePrev = section.querySelector('[data-carousel-edge="prev"]');
-    const edgeNext = section.querySelector('[data-carousel-edge="next"]');
-    const box = track.parentElement;
-    const syncEdges = () => {
-      const max = track.scrollWidth - track.clientWidth - 2;
-      if (edgePrev) edgePrev.disabled = track.scrollLeft <= 2;
-      if (edgeNext) edgeNext.disabled = track.scrollLeft >= max;
+    let boxRect = null, reach = 180;
+    const measureEdge = () => {
+      boxRect = box.getBoundingClientRect();
+      reach = (parseFloat(getComputedStyle(track).paddingLeft) || 40) + 140;
     };
     if (edgePrev && edgeNext) {
       edgePrev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
       edgeNext.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+      box.addEventListener('pointerenter', measureEdge, { passive: true });
       box.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-        const r = box.getBoundingClientRect();
-        const reach = (parseFloat(getComputedStyle(track).paddingLeft) || 40) + 140;
-        edgePrev.classList.toggle('is-near', e.clientX - r.left < reach);
-        edgeNext.classList.toggle('is-near', r.right - e.clientX < reach);
+        if (!boxRect) measureEdge();
+        edgePrev.classList.toggle('is-near', e.clientX - boxRect.left < reach);
+        edgeNext.classList.toggle('is-near', boxRect.right - e.clientX < reach);
       }, { passive: true });
-      box.addEventListener('pointerleave', () => { edgePrev.classList.remove('is-near'); edgeNext.classList.remove('is-near'); });
+      box.addEventListener('pointerleave', () => { boxRect = null; edgePrev.classList.remove('is-near'); edgeNext.classList.remove('is-near'); });
     }
 
-    track.addEventListener('scroll', () => requestAnimationFrame(() => { update(); syncEdges(); }), { passive: true });
-    window.addEventListener('resize', () => { update(); syncEdges(); });
-    update(); syncEdges();
+    let syncRaf = 0;
+    const queueSync = () => { if (!syncRaf) syncRaf = requestAnimationFrame(() => { syncRaf = 0; sync(); }); };
+    track.addEventListener('scroll', queueSync, { passive: true });
+    window.addEventListener('resize', () => { boxRect = null; queueSync(); }, { passive: true });
+    queueSync();
   };
 
   /* ---------- Gliding grid: when results change, cards that stay slide to their new places (FLIP) ----------
@@ -2717,22 +2739,25 @@
     let frame = 0, lastHp = -1, lastSp = -1;
     const update = () => {
       frame = 0;
+      // Batch all layout reads before any style/class writes to avoid forced reflows.
       const y = window.scrollY, vh = window.innerHeight;
+      const heroH = hero && !still ? (hero.offsetHeight || vh) : 0;
+      const heroTop = hero && !still ? hero.offsetTop : 0;
+      const max = document.documentElement.scrollHeight - vh;
+
       if (hero && !still) {
-        const h = hero.offsetHeight || vh;
-        const hp = Math.min(1, Math.max(0, (y - hero.offsetTop) / h));
+        const hp = Math.min(1, Math.max(0, (y - heroTop) / heroH));
         if (Math.abs(hp - lastHp) > 0.001 || (hp === 0 && lastHp !== 0) || (hp === 1 && lastHp !== 1)) { hero.style.setProperty('--hp', hp.toFixed(4)); lastHp = hp; }
       }
-      const max = document.documentElement.scrollHeight - vh;
       const sp = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
       if (Math.abs(sp - lastSp) > 0.0005 || sp === 1 || sp === 0) { thread.style.setProperty('--sp', sp.toFixed(4)); lastSp = sp; }
       thread.classList.toggle('is-on', max > vh * 0.6 && y > 24); // only on pages long enough to need it
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
     window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
+    window.addEventListener('resize', queue, { passive: true });
     window.addEventListener('load', queue);
-    update();
+    queue();
   })();
 
   /* ---------- Micro-interactions: headings word by word, magnetic gold buttons, product card tilt ---------- */
@@ -2744,7 +2769,7 @@
     // (a gold <em>, the "Let us know" line) move as one piece; block-level ones keep their own line.
     const HEADINGS = '.section-title, .about__title, .about__h2, .contact__title, .faq__title, .interest__heading, .reviews__heading, .wishlist__title, .not-found__title, .product__title';
     if (!still && 'IntersectionObserver' in window) {
-      const split = (h) => {
+      const split = (h, blockMap) => {
         if (h.dataset.split) return;
         h.dataset.split = '1';
         let i = 0;
@@ -2757,7 +2782,7 @@
               frag.appendChild(/^\s+$/.test(part) ? document.createTextNode(part) : wrap(document.createTextNode(part)));
             });
           } else if (n.nodeType === 1 && n.nodeName !== 'BR') {
-            frag.appendChild(wrap(n, getComputedStyle(n).display === 'block'));
+            frag.appendChild(wrap(n, blockMap.has(n) ? blockMap.get(n) : getComputedStyle(n).display === 'block'));
           } else frag.appendChild(n);
         });
         h.textContent = '';
@@ -2772,7 +2797,15 @@
       const io = new IntersectionObserver((entries) => entries.forEach((en) => {
         if (en.isIntersecting) { io.unobserve(en.target); show(en.target); }
       }), { threshold: 0.25, rootMargin: '0px 0px -5% 0px' });
-      document.querySelectorAll(HEADINGS).forEach((h) => { if (h.textContent.trim()) { split(h); io.observe(h); } });
+      // Read display styles for all heading child elements in one pass before mutating any heading DOM.
+      const headings = Array.from(document.querySelectorAll(HEADINGS)).filter((h) => !h.dataset.split && h.textContent.trim());
+      const blockMap = new WeakMap();
+      headings.forEach((h) => {
+        for (const n of h.childNodes) {
+          if (n.nodeType === 1 && n.nodeName !== 'BR') blockMap.set(n, getComputedStyle(n).display === 'block');
+        }
+      });
+      headings.forEach((h) => { split(h, blockMap); io.observe(h); });
     }
     document.documentElement.classList.add('words-ready'); // lifts the first-paint hiding in base.css
 
@@ -2886,19 +2919,31 @@
     const els = root.matches && root.matches(REVEAL) ? [root] : [];
     root.querySelectorAll(REVEAL).forEach((el) => els.push(el));
     if (!els.length) return;
+    // Pass 1 (reads only): measure every candidate before mutating any classes to avoid layout thrashing.
     const fold = window.innerHeight * 0.94;
+    const measured = [];
     els.forEach((el) => {
       // Tracked per element (not with an attribute) so copies of old HTML, e.g. the catalogue
       // restored after clearing a search, are handled afresh instead of staying hidden.
       if (revealSeen.has(el)) return;
       revealSeen.add(el);
-      const r = el.getBoundingClientRect();
-      if ((el.parentElement && el.parentElement.closest('.will-reveal')) // its parent already animates
-        || el.closest('[data-cart-drawer], .search-panel, [data-facets-drawer], [hidden]')
-        || r.top < fold || (!r.width && !r.height)) { // already on screen (or not shown): never hide it
+      const skip = !!(el.closest('[data-cart-drawer], .search-panel, [data-facets-drawer], [hidden]')
+        || (el.parentElement && el.parentElement.closest('.will-reveal')));
+      const r = skip ? null : el.getBoundingClientRect();
+      measured.push({ el, skip, r });
+    });
+    // Pass 2 (writes only): apply reveal classes in one batch.
+    const willRevealSet = new WeakSet();
+    measured.forEach(({ el, skip, r }) => {
+      let ancestorMarked = false;
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        if (willRevealSet.has(p)) { ancestorMarked = true; break; }
+      }
+      if (skip || ancestorMarked || r.top < fold || (!r.width && !r.height)) { // already on screen (or not shown): never hide it
         finishReveal(el);
         return;
       }
+      willRevealSet.add(el);
       el.classList.remove('is-revealed');
       el.classList.add('will-reveal');
       revealIO.observe(el);
@@ -2972,14 +3017,17 @@
 
   /* Run the above on the page now, and on anything added later (filters, live search, wishlist). */
   const enhance = (root) => { prepHover(root); prepReveal(root); initInfinite(root); };
-  enhance(document);
+  requestAnimationFrame(() => enhance(document));
   let enhanceQueue = null;
   new MutationObserver((muts) => {
-    muts.forEach((m) => m.addedNodes.forEach((n) => {
-      if (n.nodeType !== 1) return;
-      if (!enhanceQueue) { enhanceQueue = new Set(); queueMicrotask(() => { const q = enhanceQueue; enhanceQueue = null; q.forEach((el) => el.isConnected && enhance(el)); }); }
-      enhanceQueue.add(n);
-    }));
+    muts.forEach((m) => {
+      if (m.target && m.target.classList && (m.target.classList.contains('stardust') || m.target.classList.contains('card-fx'))) return;
+      m.addedNodes.forEach((n) => {
+        if (n.nodeType !== 1 || n.tagName === 'I') return;
+        if (!enhanceQueue) { enhanceQueue = new Set(); queueMicrotask(() => { const q = enhanceQueue; enhanceQueue = null; q.forEach((el) => el.isConnected && enhance(el)); }); }
+        enhanceQueue.add(n);
+      });
+    });
   }).observe(document.body, { childList: true, subtree: true });
 
   /* ---------- Announcement: Santa's sleigh towing a waving banner with the messages ----------
@@ -3444,14 +3492,15 @@
         toTop.setAttribute('aria-hidden', show ? 'false' : 'true');
       }
     };
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
-    window.addEventListener('resize', sync);
+    const queueToTop = () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } };
+    window.addEventListener('scroll', queueToTop, { passive: true });
+    window.addEventListener('resize', queueToTop, { passive: true });
     toTop.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
       const main = document.getElementById('MainContent');
       if (main) main.focus({ preventScroll: true });
     });
-    sync();
+    queueToTop();
   }
 
   /* ---------- Hero gold text: mirror-like reflection that follows the cursor ---------- */

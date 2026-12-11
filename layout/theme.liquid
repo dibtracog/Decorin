@@ -19,9 +19,18 @@
     </title>
     <link rel="canonical" href="{{ canonical_url }}">
     {%- render 'meta-tags' -%}
+    <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
     <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
-    {%- unless settings.type_heading_font.system? -%}{{ settings.type_heading_font | font_url | preload_tag: as: 'font', type: 'font/woff2' }}{%- endunless -%}
-    {%- unless settings.type_body_font.system? -%}{{ settings.type_body_font | font_url | preload_tag: as: 'font', type: 'font/woff2' }}{%- endunless -%}
+    {%- unless settings.type_heading_font.system? -%}
+      <link rel="preload" as="font" href="{{ settings.type_heading_font | font_url }}" type="font/woff2" crossorigin>
+      {%- assign heading_italic = settings.type_heading_font | font_modify: 'style', 'italic' -%}
+      {%- if heading_italic -%}
+        <link rel="preload" as="font" href="{{ heading_italic | font_url }}" type="font/woff2" crossorigin>
+      {%- endif -%}
+    {%- endunless -%}
+    {%- unless settings.type_body_font.system? -%}
+      <link rel="preload" as="font" href="{{ settings.type_body_font | font_url }}" type="font/woff2" crossorigin>
+    {%- endunless -%}
 
     {%- render 'css-variables' -%}
     {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
