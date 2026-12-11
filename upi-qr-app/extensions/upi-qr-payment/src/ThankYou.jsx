@@ -27,10 +27,32 @@ export function buildWhatsAppLink(number, message) {
   return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : '';
 }
 
-// UPI apps expect %20 for spaces (not "+")
-export function buildUpiLink({ upiId, payee, amount, note }) {
-  return `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
+// UPI apps expect %20 for spaces (not "+"). Optional tr (ref) & mc (4-digit MCC) improve NPCI intent compatibility.
+export function buildUpiQuery({ upiId, payee, amount, note, reference, merchantCode }) {
+  const parts = [
+    `pa=${upiId}`,
+    `pn=${encodeURIComponent(payee)}`,
+    `am=${amount}`,
+    'cu=INR',
+    `tn=${encodeURIComponent(note)}`,
+  ];
+  const cleanRef = String(reference || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 35);
+  if (cleanRef) parts.push(`tr=${encodeURIComponent(cleanRef)}`);
+  const cleanMc = String(merchantCode || '').replace(/\D/g, '').slice(0, 4);
+  if (cleanMc.length === 4) parts.push(`mc=${cleanMc}`);
+  return parts.join('&');
 }
+
+export function buildUpiLink(params, scheme = 'upi://pay') {
+  return `${scheme}?${buildUpiQuery(params)}`;
+}
+
+const UPI_APPS = [
+  { key: 'gpay', scheme: 'tez://upi/pay' },
+  { key: 'phonepe', scheme: 'phonepe://pay' },
+  { key: 'paytm', scheme: 'paytmmp://pay' },
+  { key: 'other_app', scheme: 'upi://pay' },
+];
 
 function UpiPayment() {
   const [showQr, setShowQr] = useState(false);
@@ -57,7 +79,9 @@ function UpiPayment() {
     (confirmation && confirmation.order && confirmation.order.id.split('/').pop()) ||
     '';
   const note = `${prefix} ${reference} Rs${amount}`.trim();
-  const upiLink = buildUpiLink({ upiId, payee, amount, note });
+  const merchantCode = String(settings.merchant_code || '').trim();
+  const upiParams = { upiId, payee, amount, note, reference, merchantCode };
+  const upiLink = buildUpiLink(upiParams);
   const amountLabel = shopify.i18n.formatCurrency(Number(total.amount), { currency: 'INR' });
   const waNumber = settings.whatsapp_number === undefined || settings.whatsapp_number === null
     ? DEFAULT_WHATSAPP
@@ -84,7 +108,22 @@ function UpiPayment() {
               </s-box>
             </s-stack>
             <s-text type="strong">{t('scan')}</s-text>
-            <s-link href={upiLink} target="_blank">{t('open_app')}</s-link>
+
+            <s-stack gap="small-200">
+              <s-text color="subdued">{t('pay_on_phone')}</s-text>
+              <s-stack direction="inline" gap="small-200">
+                {UPI_APPS.map((app) => (
+                  <s-button
+                    key={app.key}
+                    variant={app.key === 'other_app' ? 'secondary' : 'primary'}
+                    href={buildUpiLink(upiParams, app.scheme)}
+                    target="_blank"
+                  >
+                    {t(app.key)}
+                  </s-button>
+                ))}
+              </s-stack>
+            </s-stack>
 
             <s-divider />
             <s-stack direction="inline" gap="base" justifyContent="space-between">

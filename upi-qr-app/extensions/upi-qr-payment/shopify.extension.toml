@@ -35,6 +35,12 @@ type = "ui_extension"
     description = "UPI note = prefix + order confirmation number + amount. Defaults to DecorIn."
 
     [[extensions.settings.fields]]
+    key = "merchant_code"
+    type = "single_line_text_field"
+    name = "Merchant category code (optional)"
+    description = "4-digit MCC (e.g. 5712 for home furnishings) when using a Merchant UPI ID. Leave empty for a personal UPI ID."
+
+    [[extensions.settings.fields]]
     key = "whatsapp_number"
     type = "single_line_text_field"
     name = "WhatsApp number for payment proof"

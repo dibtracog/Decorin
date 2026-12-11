@@ -1042,8 +1042,21 @@ input[type="number"] { max-width: 120px; }
   padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; letter-spacing: 0.04em;
   background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.8);
 }
-.pay__app-btn { margin-top: 22px; }
-@media (min-width: 990px) and (hover: hover) and (pointer: fine) { .pay__app-btn { display: none; } } /* desktops scan the QR instead */
+.pay__intent { margin-top: 22px; display: grid; gap: 10px; }
+.pay__intent-label {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(255,255,255,.68);
+}
+.pay__intent-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pay__intent-app {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px;
+  border-radius: 8px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+  color: #fff; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; text-align: center;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.pay__intent-app:hover { background: rgba(212,175,55,.18); border-color: var(--c-gold); color: var(--c-gold-light); }
+.pay__app-btn { margin-top: 2px; }
+@media (min-width: 990px) and (hover: hover) and (pointer: fine) { .pay__intent { display: none; } } /* desktops scan the QR instead */
 .pay__meta { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); display: grid; gap: 10px; text-align: left; }
 .pay__meta-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.875rem; color: rgba(255,255,255,.65); }
 .pay__meta-row strong { color: #fff; font-weight: 700; letter-spacing: 0.02em; word-break: break-all; }
