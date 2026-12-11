@@ -627,7 +627,7 @@ body:not(.header-overlay) .site-header .wordmark__decor { color: var(--c-midnigh
   .catalogue__results { padding-top: 20px; }
   .catalogue__results .facets {
     display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 28px;
-    padding-block: 12px; border-block: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
+    padding-block: 8px 16px;
   }
   .catalogue__results .facets > * { grid-column: 1 / -1; }
   .catalogue__results .facets > .facets__top { grid-column: 1; grid-row: 1; }
@@ -769,7 +769,7 @@ body.facets-open { overflow: hidden; }
   .facets::after { display: none; }
   .facets__drawer {
     position: static; width: auto; transform: none; visibility: visible; background: none; box-shadow: none; transition: none;
-    margin-top: 20px; padding-block: 12px; border-block: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
+    margin-top: 16px; padding-block: 8px 16px;
   }
   .facets__drawer-head, .facets__drawer-foot { display: none; }
   .facets__body { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0; overflow: visible; }
