@@ -24,7 +24,7 @@
     let el;
     while ((el = tw.nextNode())) decodeEl(el);
   };
-  fixTexts(document);
+  setTimeout(() => fixTexts(document), 0);
   document.addEventListener('shopify:section:load', (e) => fixTexts(e.target));
   document.addEventListener('decorin:cart-updated', () => fixTexts(document.querySelector('[data-cart-section]')));
 
