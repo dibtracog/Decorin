@@ -2694,7 +2694,8 @@
     });
   })();
 
-  /* ---------- Product cards: load the hover photo only on mouse/trackpad screens ---------- */
+  /* ---------- Product cards: cycle through all product photos on hover (mouse/trackpad screens only).
+     Starts on the thumbnail image, loads extra photos lazily on hover, and resets to thumbnail on leave. ---------- */
   const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
   const loadHoverImg = (img) => {
     if (!img.dataset.hoverSrc) return;
@@ -2702,13 +2703,55 @@
     if (img.dataset.hoverSrcset) img.srcset = img.dataset.hoverSrcset;
     img.src = img.dataset.hoverSrc;
     delete img.dataset.hoverSrc;
+    if (img.complete && img.naturalWidth) img.classList.add('is-ready');
   };
-  const hoverIO = 'IntersectionObserver' in window
-    ? new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { hoverIO.unobserve(en.target); loadHoverImg(en.target); } }), { rootMargin: '300px' })
-    : null;
   const prepHover = (root) => {
     if (!fineHover.matches) return;
-    root.querySelectorAll('img[data-hover-src]').forEach((img) => (hoverIO ? hoverIO.observe(img) : loadHoverImg(img)));
+    const cards = root.matches && root.matches('.product-card')
+      ? [root]
+      : Array.from(root.querySelectorAll('.product-card'));
+    cards.forEach((card) => {
+      if (card._hoverCycle) return;
+      const media = card.querySelector('.product-card__media--hover');
+      if (!media) return;
+      const alts = Array.from(media.querySelectorAll('.product-card__img--alt'));
+      if (!alts.length) return;
+      card._hoverCycle = true;
+      const INTERVAL = 1200; // ms per photo (starts on thumbnail, then cycles through all photos)
+      let timer = 0, idx = 0;
+
+      const show = (nextIdx) => {
+        idx = nextIdx;
+        alts.forEach((im, i) => im.classList.toggle('is-showing', i === idx - 1));
+        media.classList.toggle('is-cycling-alt', idx > 0);
+      };
+
+      const step = () => {
+        const total = alts.length + 1;
+        for (let tries = 1; tries <= total; tries++) {
+          const candidate = (idx + tries) % total;
+          if (candidate === 0 || alts[candidate - 1].classList.contains('is-ready')) {
+            show(candidate);
+            return;
+          }
+        }
+      };
+
+      const stop = () => {
+        clearInterval(timer);
+        timer = 0;
+        if (idx !== 0) show(0);
+      };
+
+      card.addEventListener('pointerenter', (e) => {
+        if ((e.pointerType !== 'mouse' && e.pointerType !== 'pen') || reduceMotion()) return;
+        alts.forEach(loadHoverImg);
+        clearInterval(timer);
+        if (idx !== 0) show(0); // always start hover on the thumbnail image
+        timer = setInterval(step, INTERVAL);
+      });
+      card.addEventListener('pointerleave', stop);
+    });
   };
 
   /* ---------- Scroll reveals: content below the fold rises in gently, cards in a quick cascade ---------- */
