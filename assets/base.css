@@ -2062,11 +2062,11 @@ html.js [style*="--lqip"] .skeleton-img.is-loaded { filter: none; }
 }
 @media (hover: none), (pointer: coarse) { .product-card:hover .product-card__img { transform: none; } }
 
-/* ---------- Scroll reveals: sections and cards rise in gently as they come into view ---------- */
-html.js .will-reveal { opacity: 0; transform: translate3d(0, 28px, 0); }
+/* ---------- Scroll reveals: restrained settle for major editorial landmarks only ---------- */
+html.js .will-reveal { opacity: 0; transform: translate3d(0, 12px, 0); }
 html.js .will-reveal.is-revealed {
   opacity: 1; transform: none;
-  transition: opacity .7s ease var(--reveal-delay, 0s), transform .9s cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0s);
+  transition: opacity .45s ease var(--reveal-delay, 0s), transform .55s cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0s);
 }
 @media (prefers-reduced-motion: reduce) { html.js .will-reveal { opacity: 1; transform: none; } }
 

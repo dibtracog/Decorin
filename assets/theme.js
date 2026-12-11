@@ -3001,11 +3001,10 @@
     svgs.forEach((svg) => io.observe(svg));
   })();
 
+  /* Subtle scroll-reveal reserved for major editorial landmarks only (never individual product cards or utility lists). */
   const REVEAL = [
-    '.product-grid > li', '.product-grid > .product-card', '.features__head', '.feature', '.highlights__head', '.carousel',
-    '.featured-collection > h2', '.rich-text', '.about__founders-head', '.about__founders > li',
-    '.about__section-head', '.about__step', '.about__value-list > li', '.faq__topic', '.faq__group', '.faq__cta',
-    '.reviews__head', '.reviews__layout', '.contact__lower', '.interest__intro', '.interest__panel',
+    '.highlights__head', '.carousel', '.budget-strip', '.features__head',
+    '.interest__layout', '.about__founders', '.about__origin',
   ].join(', ');
   const motionOK = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let revealBatch = [];
@@ -3021,7 +3020,7 @@
         .sort((a, b) => (Math.round(a.r.top) - Math.round(b.r.top)) || (a.r.left - b.r.left));
       revealBatch = [];
       batch.forEach(({ el }, i) => {
-        el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 0.08}s`);
+        el.style.setProperty('--reveal-delay', `${Math.min(i, 2) * 0.05}s`);
         el.classList.add('is-revealed');
         const done = (e) => {
           if (e && (e.target !== el || e.propertyName !== 'transform')) return;
@@ -3029,10 +3028,10 @@
           finishReveal(el);
         };
         el.addEventListener('transitionend', done);
-        setTimeout(done, 2000);
+        setTimeout(done, 1200);
       });
     });
-  }, { rootMargin: '0px 0px -6% 0px' }) : null;
+  }, { rootMargin: '0px 0px -2% 0px' }) : null;
   const prepReveal = (root) => {
     if (!revealIO) return;
     const els = root.matches && root.matches(REVEAL) ? [root] : [];
