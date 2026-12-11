@@ -355,7 +355,14 @@
           render(url);
         }, delay);
       };
-      form.addEventListener('input', (e) => { apply(e.target.type === 'number' ? 800 : 0); });
+      form.addEventListener('input', (e) => {
+        if (e.target.name === 'sort_by') {
+          const cur = facets.querySelector('[data-sort-current]');
+          if (cur && e.target.dataset.sortLabel) cur.textContent = e.target.dataset.sortLabel;
+          closeDropdowns();
+        }
+        apply(e.target.type === 'number' ? 800 : 0);
+      });
       // Price boxes: also apply the moment the visitor leaves the box (no Enter needed).
       form.addEventListener('change', (e) => { if (e.target.type === 'number') apply(0); });
       form.addEventListener('submit', (e) => { e.preventDefault(); closeDrawer(); apply(0); });

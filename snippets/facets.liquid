@@ -129,15 +129,75 @@
         </div>
 
         <div class="facets__sort">
-          <label for="SortBy-{{ section_id }}">{{ 'facets.sort_by' | t }}</label>
-          <div class="facets__select">
-            <select id="SortBy-{{ section_id }}" name="sort_by" data-facets-sort>
-              {%- for option in results.sort_options -%}
-                <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name | escape }}</option>
-              {%- endfor -%}
-            </select>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </div>
+          {%- liquid
+            assign current_sort_label = ''
+            for option in results.sort_options
+              if option.value == sort_by
+                case option.value
+                  when 'manual'
+                    assign current_sort_label = 'Curated'
+                  when 'best-selling'
+                    assign current_sort_label = 'Most loved'
+                  when 'title-ascending'
+                    assign current_sort_label = 'Name: A – Z'
+                  when 'title-descending'
+                    assign current_sort_label = 'Name: Z – A'
+                  when 'price-ascending'
+                    assign current_sort_label = 'Price: Low to High'
+                  when 'price-descending'
+                    assign current_sort_label = 'Price: High to Low'
+                  when 'created-descending'
+                    assign current_sort_label = 'Newest arrivals'
+                  when 'created-ascending'
+                    assign current_sort_label = 'Oldest first'
+                  else
+                    assign current_sort_label = option.name
+                endcase
+              endif
+            endfor
+          -%}
+          <span class="facets__sort-label" id="SortLabel-{{ section_id }}">{{ 'facets.sort_by' | t }}</span>
+          <details class="facet facet--sort" data-facet>
+            <summary class="facet__summary facet__summary--sort" aria-labelledby="SortLabel-{{ section_id }}">
+              <span data-sort-current>{{ current_sort_label }}</span>
+              <svg class="facet__chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="facet__panel facet__panel--sort" role="radiogroup" aria-labelledby="SortLabel-{{ section_id }}">
+              <ul class="sort-list" role="list">
+                {%- for option in results.sort_options -%}
+                  {%- liquid
+                    case option.value
+                      when 'manual'
+                        assign opt_label = 'Curated'
+                      when 'best-selling'
+                        assign opt_label = 'Most loved'
+                      when 'title-ascending'
+                        assign opt_label = 'Name: A – Z'
+                      when 'title-descending'
+                        assign opt_label = 'Name: Z – A'
+                      when 'price-ascending'
+                        assign opt_label = 'Price: Low to High'
+                      when 'price-descending'
+                        assign opt_label = 'Price: High to Low'
+                      when 'created-descending'
+                        assign opt_label = 'Newest arrivals'
+                      when 'created-ascending'
+                        assign opt_label = 'Oldest first'
+                      else
+                        assign opt_label = option.name
+                    endcase
+                  -%}
+                  <li>
+                    <label class="sort-option{% if option.value == sort_by %} is-selected{% endif %}">
+                      <input type="radio" name="sort_by" value="{{ option.value | escape }}"{% if option.value == sort_by %} checked{% endif %} data-sort-label="{{ opt_label | escape }}">
+                      <span>{{ opt_label }}</span>
+                      <span class="sort-option__check" aria-hidden="true">✦</span>
+                    </label>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          </details>
         </div>
       </div>
 
