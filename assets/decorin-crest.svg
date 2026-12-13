@@ -1,11 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096" viewBox="0 0 1000 1000" role="img" aria-labelledby="decorin-crest-title">
+<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096" viewBox="48 48 904 904" role="img" aria-labelledby="decorin-crest-title">
   <title id="decorin-crest-title">DecorIn Royal Crest Monogram</title>
   <defs>
-    <!-- Ambient Medallion Drop Shadow -->
-    <filter id="medallion-shadow" x="-6%" y="-6%" width="112%" height="112%">
-      <feDropShadow dx="2" dy="6" stdDeviation="9" flood-color="#01030A" flood-opacity="0.72"/>
-    </filter>
-
     <!-- Deep Midnight Royal Navy Medallion Gradient -->
     <radialGradient id="navy-medallion" cx="50%" cy="48%" r="52%">
       <stop offset="0%" stop-color="#060D2C"/>
@@ -125,8 +120,8 @@
     </mask>
   </defs>
 
-  <!-- 1. Circular Midnight Navy Medallion Base -->
-  <circle cx="500" cy="500" r="481" fill="url(#navy-medallion)" filter="url(#medallion-shadow)"/>
+  <!-- 1. Circular Midnight Navy Interior (Tucked Cleanly Inside Outer Gold Boundary) -->
+  <circle cx="500" cy="500" r="444" fill="url(#navy-medallion)"/>
 
   <!-- 2. Outer Thick Metallic Gold Ring -->
   <circle cx="500" cy="500" r="437.8" fill="none" stroke="url(#gold-ring)" stroke-width="18.5"/>
