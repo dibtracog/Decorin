@@ -14,7 +14,12 @@
   {% render 'embroidery-footer' %}
   <div class="page-width site-footer__grid">
     <div class="site-footer__brand">
-      <a class="site-footer__logo" href="{{ routes.root_url }}" aria-label="{{ settings.brand_name | default: shop.name | escape }}">{%- render 'brand-wordmark' -%}</a>
+      <div class="site-footer__lockup">
+        <span class="brand-crest brand-crest--footer" aria-hidden="true">
+          <img src="{{ 'decorin-crest.svg' | asset_url }}" alt="" width="38" height="38" loading="lazy" decoding="async" draggable="false">
+        </span>
+        <a class="site-footer__logo" href="{{ routes.root_url }}" aria-label="{{ settings.brand_name | default: shop.name | escape }}">{%- render 'brand-wordmark' -%}</a>
+      </div>
       <p>{{ section.settings.tagline }}</p>
       <div class="site-footer__social">{%- render 'instagram-bubble', style: 'dark' -%}</div>
     </div>

@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
     {%- comment -%}
-      Gold D intro (snippets/intro.liquid): plays only when the home page is the first page of the browser
+      Crest logo intro (snippets/intro.liquid): plays only when the home page is the first page of the browser
       session. Every page marks the session as started, so landing on e.g. the catalogue and then clicking
       Home does not play it.
     {%- endcomment -%}
@@ -34,6 +34,7 @@
 
     {%- render 'css-variables' -%}
     {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
+    <link rel="preload" as="image" href="{{ 'decorin-crest.svg' | asset_url }}">
     <script src="{{ 'theme.js' | asset_url }}" defer></script>
     {%- comment -%}
       Instant page loads (Chrome, Edge, Android): when a pointer rests on a link (or a finger starts a tap),
