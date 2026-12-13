@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="150 150 700 700" role="img" aria-labelledby="decorin-mark-title">
+  <title id="decorin-mark-title">DecorIn Monogram Mark</title>
+  <defs>
+    <linearGradient id="gold-ring" x1="210" y1="200" x2="790" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCE8AA"/>
+      <stop offset="18%" stop-color="#F1D68F"/>
+      <stop offset="36%" stop-color="#CCA460"/>
+      <stop offset="52%" stop-color="#BD9553"/>
+      <stop offset="68%" stop-color="#C69E5C"/>
+      <stop offset="85%" stop-color="#F1D68E"/>
+      <stop offset="100%" stop-color="#C19857"/>
+    </linearGradient>
+
+    <linearGradient id="gold-mark" x1="240" y1="230" x2="760" y2="770" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5E0A6"/>
+      <stop offset="18%" stop-color="#E7CA88"/>
+      <stop offset="38%" stop-color="#C7A161"/>
+      <stop offset="52%" stop-color="#D1AC6D"/>
+      <stop offset="68%" stop-color="#C09A5C"/>
+      <stop offset="85%" stop-color="#E8CB88"/>
+      <stop offset="100%" stop-color="#C49E5F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Single Clean Metallic Gold Circle (Transparent Interior & Exterior) -->
+  <circle cx="500" cy="500" r="334" fill="none" stroke="url(#gold-ring)" stroke-width="14.5"/>
+
+  <!-- Architectural 'D' Monogram (Optical Stroke Weights for Razor-Sharp Lockup Rendering) -->
+  <g fill="none" stroke="url(#gold-mark)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Main 'D' Frame & Double-Walled Arch -->
+    <path stroke-width="7.6" d="M316 314 L485 314 C596 314 690.5 397 690.5 505 C690.5 612 596 682 485 682 L316 682"/>
+    <path stroke-width="7.4" d="M318 314 C343 317 357 333 357 356 L357 395 L393 395 C397 347 434 314 482 314"/>
+    <path stroke-width="7.0" d="M409 395 C414 349 446 315 486 314 C554 318 604 375 614.5 453"/>
+    <path stroke-width="6.6" d="M476 682 C535 674 582 636 607 570"/>
+    <path stroke-width="5.0" d="M607 570 C610 589 606 610 595 632"/>
+
+    <!-- Classical Fluted Column -->
+    <rect x="344" y="406" width="78" height="14.5" rx="7.25" stroke-width="6.4"/>
+    <path stroke-width="6.2" d="M354 420.5 C351 424 351 429.5 354 433 L412 433 C415 429.5 415 424 412 420.5"/>
+    <path stroke-width="6.4" d="M358 433 L358 638 M408 433 L408 638"/>
+    <path stroke-width="4.8" d="M368.5 446 L368.5 626 M378.2 446 L378.2 626 M387.8 446 L387.8 626 M397.5 446 L397.5 626"/>
+    <rect x="353" y="638" width="60" height="14" rx="5.5" stroke-width="6.2"/>
+    <path stroke-width="6.4" d="M354 652 C352 660 342 661 342 667 L342 682 M412 652 C414 660 424 661 424 667 L424 682"/>
+
+    <!-- Ceramic Vase & 5-Leaf Olive Stem -->
+    <path stroke-width="6.2" d="M418 528 L458 528 C451 536 446 542 447 548 C448 559 473 574 473 598 C473 621 458 646 448 668 L435 668"/>
+    <path stroke-width="4.6" d="M452 574 C460 587 461 599 457 613"/>
+    <path stroke-width="5.4" d="M434 527 C440 503 452 477 469 454"/>
+    <path stroke-width="5.0" d="M469 454C485.05 448.07 493.39 432.52 494 418C481.6 424.33 469.94 437.57 469 454Z M452 476C455.8 460.89 450.01 444.52 442 434C437.26 447.56 439.46 464.78 452 476Z M452 478C467.7 482.99 483.57 476.37 493 466C479.8 463.5 462.87 466.48 452 478Z M437 511C438.63 494.45 430.03 477.96 420 468C417.26 483 422.26 500.92 437 511Z M438 512C454.22 516.82 470.45 509.77 480 499C466.39 496.66 449.02 500.01 438 512Z"/>
+
+    <!-- 3-Tier Cascading Water Fountain -->
+    <path stroke-width="5.8" d="M596 463 L636 463 M635 474 L592 474 C597 485 608 492 621 495 C622 512 619 527 614 540"/>
+    <path stroke-width="4.8" d="M585 463 C574 470 569 481 567 495 M585 463 C581 473 580 484 579 495"/>
+    <path stroke-width="5.8" d="M552 523 L608 523 M606 534 L549 534 C556 551 574 560 599 560 M586 569 L599 569 M588 569 C587 579 583 587 576 593"/>
+    <path stroke-width="4.9" d="M544 523 C529 533 523 550 521 572 M544 523 C538 538 536 554 535 572"/>
+    <path stroke-width="6.2" d="M585 602 L491 602 C486.5 604.5 487 611 493 614 L579 614 M493 614 C503 636 522 649 545 653"/>
+
+    <!-- Fountain Water Droplets -->
+    <g fill="url(#gold-mark)" stroke="none">
+      <circle cx="566" cy="504" r="2.8"/><circle cx="566" cy="513" r="2.8"/>
+      <circle cx="579" cy="504" r="2.8"/><circle cx="579" cy="513" r="2.8"/>
+      <circle cx="521" cy="581" r="2.9"/><circle cx="521" cy="590" r="2.9"/>
+      <circle cx="535" cy="581" r="2.9"/><circle cx="535" cy="590" r="2.9"/>
+    </g>
+
+    <!-- Right Crescent Botanical Vine & 5 Midribbed Almond Leaves -->
+    <path stroke-width="5.8" d="M512 682 C568 662 601 632 614 600 C624 570 635 536 646 498 C653 472 649 438 636 405"/>
+    <path stroke-width="5.0" d="M636 405C632.15 388.5 618.75 374.84 606 368C608.81 382.89 619.41 398.83 636 405Z M645 439C639.15 425.16 625.27 415.64 613 412C617.62 424.7 629.34 436.78 645 439Z M648 495C664.08 487.7 672.45 471.06 673 456C660.89 463.65 649.26 478.2 648 495Z M629 554C650.27 550.17 666.43 533.3 673 516C656.24 521.49 637.2 535.03 629 554Z M612 616C635.56 610.7 653.61 591.36 661 572C642.56 579.06 621.4 594.93 612 616Z"/>
+    <path stroke-width="3.6" d="M636 405 L620 386 M645 439 L627 424 M648 495 L661 474 M629 554 L653 533 M612 616 L640 590"/>
+  </g>
+</svg>

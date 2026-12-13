@@ -34,7 +34,8 @@
 
     {%- render 'css-variables' -%}
     {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
-    <link rel="preload" as="image" href="{{ 'decorin-crest.svg' | asset_url }}">
+    <link rel="preload" as="image" href="{{ 'decorin-mark.svg' | asset_url }}">
+    {%- if template.name == 'index' -%}<link rel="preload" as="image" href="{{ 'decorin-crest.svg' | asset_url }}">{%- endif -%}
     <script src="{{ 'theme.js' | asset_url }}" defer></script>
     {%- comment -%}
       Instant page loads (Chrome, Edge, Android): when a pointer rests on a link (or a finger starts a tap),
