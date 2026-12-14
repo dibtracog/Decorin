@@ -1,0 +1,166 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-newyear",
+      "settings": {
+        "show_floaters": false
+      }
+    },
+    "highlights": {
+      "type": "highlights-carousel",
+      "blocks": {
+        "item-1": {
+          "type": "item",
+          "settings": {
+            "product": "diya-cascade-fountain",
+            "title": "Diya Cascade Fountain",
+            "text": "Four warm-lit tiers with a quiet indoor water pump.",
+            "tag": "Featured"
+          }
+        },
+        "item-2": {
+          "type": "item",
+          "settings": {
+            "title": "Vases & Planters",
+            "text": "Ceramic and metal vessels for fresh stems or dried arrangements.",
+            "tag": "Coming soon",
+            "text_everyday": "Ceramic and metal vessels for fresh stems or dried arrangements."
+          }
+        },
+        "item-3": {
+          "type": "item",
+          "settings": {
+            "title": "Wall Art & Mirrors",
+            "text": "Framed prints and brass-toned mirrors for living rooms and hallways.",
+            "tag": "Coming soon",
+            "text_everyday": "Framed prints and brass-toned mirrors for living rooms and hallways."
+          }
+        },
+        "item-4": {
+          "type": "item",
+          "settings": {
+            "title": "Cushions & Throws",
+            "text": "Textured cotton and bouclé covers for sofas and reading corners.",
+            "tag": "Coming soon",
+            "text_everyday": "Textured cotton and bouclé covers for sofas and reading corners."
+          }
+        }
+      },
+      "block_order": [
+        "item-1",
+        "item-2",
+        "item-3",
+        "item-4"
+      ],
+      "settings": {}
+    },
+    "budget_strip": {
+      "type": "budget-strip",
+      "blocks": {
+        "b-1": {
+          "type": "tier",
+          "settings": {
+            "label": "Under ₹1,500",
+            "sublabel": "Everyday accents",
+            "max_price": "1500"
+          }
+        },
+        "b-2": {
+          "type": "tier",
+          "settings": {
+            "label": "₹1,500 – ₹3,000",
+            "sublabel": "Popular picks",
+            "min_price": "1500",
+            "max_price": "3000"
+          }
+        },
+        "b-3": {
+          "type": "tier",
+          "settings": {
+            "label": "₹3,000 – ₹5,000",
+            "sublabel": "Statement pieces",
+            "min_price": "3000",
+            "max_price": "5000"
+          }
+        },
+        "b-4": {
+          "type": "tier",
+          "settings": {
+            "label": "₹5,000 & above",
+            "sublabel": "Signature pieces",
+            "min_price": "5000"
+          }
+        }
+      },
+      "block_order": [
+        "b-1",
+        "b-2",
+        "b-3",
+        "b-4"
+      ],
+      "settings": {}
+    },
+    "features": {
+      "type": "feature-strip",
+      "blocks": {
+        "f-1": {
+          "type": "feature",
+          "settings": {
+            "icon": "sparkle",
+            "title": "Checked by hand",
+            "text": "We inspect the finish and build of every piece ourselves before it goes out."
+          }
+        },
+        "f-2": {
+          "type": "feature",
+          "settings": {
+            "icon": "gift",
+            "title": "Safe, careful packing",
+            "text": "Packed with care so fragile decor reaches you in one piece."
+          }
+        },
+        "f-3": {
+          "type": "feature",
+          "settings": {
+            "icon": "truck",
+            "title": "Free Jaipur delivery",
+            "text": "Direct, reliable delivery across Jaipur with no hidden shipping charges."
+          }
+        },
+        "f-4": {
+          "type": "feature",
+          "settings": {
+            "icon": "shield",
+            "title": "Easy UPI checkout",
+            "text": "Pay directly with Google Pay, PhonePe, Paytm or any UPI app."
+          }
+        }
+      },
+      "block_order": [
+        "f-1",
+        "f-2",
+        "f-3",
+        "f-4"
+      ],
+      "settings": {}
+    },
+    "interest": {
+      "type": "interest-form",
+      "settings": {}
+    },
+    "hero_everyday": {
+      "type": "hero-everyday",
+      "settings": {
+        "show_floaters": false
+      }
+    }
+  },
+  "order": [
+    "hero_everyday",
+    "hero",
+    "highlights",
+    "budget_strip",
+    "features",
+    "interest"
+  ]
+}

@@ -1,0 +1,221 @@
+{%- liquid
+  assign rv_img = ''
+  if product.featured_image
+    assign rv_img = product.featured_image | image_url: width: 450
+  endif
+  assign rv_price = product.price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
+  assign rv_compare = ''
+  if product.compare_at_price > product.price
+    assign rv_compare = product.compare_at_price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
+  endif
+-%}
+<section class="product page-width" data-fly-scope
+  data-recent-handle="{{ product.handle | escape }}"
+  data-recent-url="{{ product.url | escape }}"
+  data-recent-title="{{ product.title | escape }}"
+  data-recent-price="{{ rv_price | escape }}"
+  data-recent-compare="{{ rv_compare | escape }}"
+  data-recent-image="{{ rv_img | escape }}"
+  data-recent-available="{{ product.available }}">
+  <nav class="breadcrumbs" aria-label="{{ 'general.breadcrumbs' | t }}">
+    <a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ routes.all_products_collection_url }}">{{ 'general.catalogue' | t }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ product.title }}</span>
+  </nav>
+
+  <div class="product__grid">
+    <div class="product__gallery" data-gallery data-text-prev="{{ 'products.gallery_prev' | t }}" data-text-next="{{ 'products.gallery_next' | t }}" data-text-close="{{ 'products.gallery_close' | t }}">
+      <div class="product__stage">
+        <div class="product__media" data-gallery-track>
+          {%- for media in product.media -%}
+            {%- liquid
+              assign media_alt = media.alt | default: product.title
+              if forloop.first
+                assign media_loading = 'eager'
+                assign media_priority = 'high'
+              else
+                assign media_loading = 'lazy'
+                assign media_priority = 'auto'
+              endif
+            -%}
+            <div class="product__media-item" data-fly-media data-gallery-item data-media-id="{{ media.id }}" style="--lqip: url('{{ media | image_url: width: 24 }}')">
+              <button type="button" class="product__zoom" data-gallery-open="{{ forloop.index0 }}"
+                data-zoom-src="{{ media | image_url: width: 2000 }}" data-zoom-alt="{{ media_alt | escape }}"
+                aria-label="{{ 'products.zoom' | t: index: forloop.index, count: product.media.size }}">
+                {{ media | image_url: width: 1400 | image_tag: loading: media_loading, fetchpriority: media_priority, decoding: 'async', alt: media_alt, sizes: '(min-width: 990px) 55vw, 100vw', widths: '500, 800, 1100, 1400', class: 'skeleton-img' }}
+                <span class="product__zoom-hint" aria-hidden="true">{% render 'icon', name: 'search' %}</span>
+              </button>
+            </div>
+          {%- else -%}
+            <div class="product__media-item" data-fly-media>{% render 'placeholder-decor', index: 2, class: 'product__placeholder' %}</div>
+          {%- endfor -%}
+        </div>
+        {%- if product.media.size > 1 -%}
+          <button type="button" class="product__nav product__nav--prev" data-gallery-prev aria-label="{{ 'products.gallery_prev' | t }}">
+            {% render 'icon', name: 'arrow-left' %}
+          </button>
+          <button type="button" class="product__nav product__nav--next" data-gallery-next aria-label="{{ 'products.gallery_next' | t }}">
+            {% render 'icon', name: 'arrow-right' %}
+          </button>
+        {%- endif -%}
+      </div>
+      {%- if product.media.size > 1 -%}
+        <div class="product__dots" data-gallery-dots>
+          {%- for media in product.media -%}
+            <button type="button" class="product__dot{% if forloop.first %} is-active{% endif %}" data-gallery-dot="{{ forloop.index0 }}"
+              aria-label="{{ 'products.gallery_goto' | t: index: forloop.index, count: product.media.size }}"
+              {% if forloop.first %}aria-current="true"{% endif %}></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="product__info">
+      <p class="eyebrow">{% if settings.site_mode == 'everyday' %}{{ section.settings.eyebrow_everyday }}{% else %}{{ section.settings.eyebrow }}{% endif %}</p>
+      <h1 class="product__title">{{ product.title }}</h1>
+      {% render 'review-summary', product: product %}
+      <p class="product__price" data-product-price>
+        {{ product.selected_or_first_available_variant.price | money | replace: 'Rs. ', '₹' }}
+        {%- if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price -%}
+          <s>{{ product.selected_or_first_available_variant.compare_at_price | money | replace: 'Rs. ', '₹' }}</s>
+        {%- endif -%}
+      </p>
+
+      {%- liquid
+        assign current = product.selected_or_first_available_variant
+        assign tracked = false
+        if current.inventory_management == 'shopify' and current.inventory_policy == 'deny'
+          assign tracked = true
+        endif
+        capture soon_label
+          render 'unavailable-label', product: product
+        endcapture
+        assign soon_label = soon_label | strip
+        assign low_text = settings.low_stock_text | default: 'Only [count] left'
+        assign in_text = settings.in_stock_text | default: 'In stock'
+        assign threshold = settings.low_stock_threshold | default: 5
+      -%}
+      {%- if settings.show_stock -%}
+        <p class="product__stock{% unless product.available %} is-soon{% endunless %}" data-stock
+          data-threshold="{{ threshold }}" data-text-low="{{ low_text | escape }}" data-text-in="{{ in_text | escape }}" data-text-soon="{{ soon_label }}">
+          <span class="product__stock-dot" aria-hidden="true"></span>
+          <span data-stock-text>
+            {%- if product.available == false -%}
+              {{ soon_label }}
+            {%- elsif tracked and current.inventory_quantity <= threshold -%}
+              {{ low_text | replace: '[count]', current.inventory_quantity }}
+            {%- else -%}
+              {{ in_text }}
+            {%- endif -%}
+          </span>
+        </p>
+      {%- endif -%}
+
+      {%- form 'product', product, class: 'product__form', data-product-form: '' -%}
+        {%- if product.has_only_default_variant -%}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        {%- else -%}
+          <div class="field">
+            <label for="Variant-{{ section.id }}">{{ 'products.variant' | t }}</label>
+            <select id="Variant-{{ section.id }}" name="id">
+              {%- for variant in product.variants -%}
+                <option value="{{ variant.id }}" data-available="{{ variant.available }}" data-qty="{{ variant.inventory_quantity }}" data-price="{{ variant.price }}"
+                  data-compare-price="{{ variant.compare_at_price | default: 0 }}" data-variant-title="{{ variant.title | escape }}"
+                  data-media-id="{{ variant.featured_media.id }}"
+                  data-tracked="{% if variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny' %}true{% else %}false{% endif %}"
+                  {%- if variant == product.selected_or_first_available_variant %} selected{% endif -%}
+                  {%- unless variant.available %} disabled{% endunless -%}>
+                  {{ variant.title }} – {{ variant.price | money | replace: 'Rs. ', '₹' }}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- endif -%}
+
+        <div class="field product__qty"{% unless product.available %} hidden{% endunless %}>
+          <label for="Quantity-{{ section.id }}">{{ 'products.quantity' | t }}</label>
+          <div class="qty product__qty-box" data-qty-stepper>
+            <button type="button" class="qty__btn" data-qty-step="-1" aria-label="{{ 'cart.decrease' | t: product: product.title | escape }}" aria-disabled="true">{% render 'icon', name: 'minus' %}</button>
+            <input class="qty__input" id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" step="1" inputmode="numeric"{% if tracked and current.inventory_quantity > 0 %} max="{{ current.inventory_quantity }}"{% endif %} data-qty-field>
+            <button type="button" class="qty__btn" data-qty-step="1" aria-label="{{ 'cart.increase' | t: product: product.title | escape }}"{% if tracked and current.inventory_quantity == 1 %} aria-disabled="true"{% endif %}>{% render 'icon', name: 'plus' %}</button>
+          </div>
+        </div>
+
+        <button type="submit" class="button button--dark button--full product__add{% unless product.available %} is-soon{% endunless %}" data-add-to-cart
+          data-text-adding="{{ 'products.adding' | t }}" data-text-added="{{ 'products.added' | t }}"
+          data-text-error="{{ 'products.add_error' | t }}" data-text-view="{{ 'products.view_cart' | t }}"
+          data-text-toast="{{ 'products.added_toast' | t }}" data-product-title="{{ product.title | escape }}" data-price="{{ current.price }}" {% unless product.available %}disabled{% endunless %}>
+          <span class="product__add-label" data-add-label data-text-add="{{ 'products.add_to_cart' | t }}">{%- if product.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ soon_label }}{%- endif -%}</span>
+          <span class="product__add-total" data-add-total>{% if product.available %} · {{ current.price | money_without_trailing_zeros | replace: 'Rs. ', '₹' | strip_html }}{% endif %}</span>
+          <span class="product__add-spinner" aria-hidden="true"></span>
+        </button>
+        <p class="product__add-error" role="alert" data-add-error hidden></p>
+        {%- liquid
+          assign chat_digits = settings.chat_number | remove: ' ' | remove: '+' | remove: '-' | remove: '(' | remove: ')'
+          assign ask_message = settings.chat_product_message | default: settings.chat_message | replace: '[product]', product.title
+        -%}
+        <div class="product__soon" data-soon-note{% if product.available %} hidden{% endif %}>
+          <p>{{ settings.unavailable_note }}</p>
+          {%- if chat_digits != blank -%}
+            <a class="product__soon-link" href="https://wa.me/{{ chat_digits }}?text={{ ask_message | url_encode }}" target="_blank" rel="noopener">{% render 'icon', name: 'whatsapp' %}{{ 'products.ask_whatsapp' | t }}</a>
+          {%- endif -%}
+        </div>
+        <p class="visually-hidden" role="status" aria-live="polite" data-add-status></p>
+      {%- endform -%}
+
+      {%- liquid
+        assign share_url = shop.url | append: product.url
+        assign share_price = current.price | money_without_trailing_zeros | replace: 'Rs. ', '₹' | strip_html
+        assign share_text = 'products.share_text' | t: title: product.title, price: share_price, url: share_url
+      -%}
+      <div class="product__secondary" data-share-scope data-base-url="{{ shop.url | append: product.url | escape }}"
+        data-share-template="{{ 'products.share_text' | t: title: product.title, price: '__PRICE__', url: '__URL__' | escape }}">
+        {%- render 'wishlist-button', product: product, style: 'product' -%}
+        <a class="share-btn share-btn--wa" href="https://wa.me/?text={{ share_text | url_encode | replace: '+', '%20' }}" target="_blank" rel="noopener" data-share-wa>
+          {% render 'icon', name: 'whatsapp' %}<span>{{ 'products.share_whatsapp' | t }}</span>
+        </a>
+        <button type="button" class="share-btn share-btn--copy" data-copy-link="{{ share_url }}" data-text-copied="{{ 'products.link_copied' | t }}" aria-label="{{ 'products.copy_link' | t }}">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"/></svg>
+          <span class="share-btn__label" data-copy-label>{{ 'products.copy_link' | t }}</span>
+        </button>
+      </div>
+
+      {%- render 'delivery-check', mode: 'product', product_title: product.title -%}
+
+      <div class="product__description rte">{{ product.description }}</div>
+    </div>
+  </div>
+
+  <div class="sticky-atc" data-sticky-atc aria-hidden="true">
+    <div class="sticky-atc__thumb" data-sticky-thumb>
+      {%- if product.featured_media -%}
+        {{ product.featured_media | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', widths: '80, 160', sizes: '56px' }}
+      {%- else -%}
+        {% render 'placeholder-decor', index: 2, class: 'sticky-atc__ph' %}
+      {%- endif -%}
+    </div>
+    <div class="sticky-atc__info">
+      <p class="sticky-atc__title">{{ product.title }}</p>
+      <p class="sticky-atc__price" data-sticky-price>{{ current.price | money | replace: 'Rs. ', '₹' }}</p>
+      <p class="sticky-atc__meta" data-sticky-meta{% if product.has_only_default_variant %} hidden{% endif %}>{%- unless product.has_only_default_variant -%}{{ current.title }}{%- endunless -%}</p>
+    </div>
+    <button type="button" class="button button--dark sticky-atc__btn{% unless product.available %} is-soon{% endunless %}" data-sticky-add tabindex="-1" {% unless product.available %}disabled{% endunless %}>
+      <span data-sticky-label>{%- if product.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ soon_label }}{%- endif -%}</span>
+      <span class="product__add-spinner" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  {%- render 'recently-viewed', mode: 'product', exclude_handle: product.handle -%}
+</section>
+
+{% schema %}
+{
+  "name": "Product information",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (New Year look)", "default": "New Year Collection" },
+    { "type": "text", "id": "eyebrow_everyday", "label": "Eyebrow (everyday look)", "default": "The DecorIn Collection" }
+  ]
+}
+{% endschema %}

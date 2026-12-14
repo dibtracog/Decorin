@@ -1,0 +1,8 @@
+{%- comment -%} One FAQ accordion row. Params: block (FAQ question block), city (delivery city for [city]). {%- endcomment -%}
+<details class="faq-item" {{ block.shopify_attributes }}>
+  <summary class="faq-item__q">
+    <span>{{ block.settings.question }}</span>
+    <span class="faq-item__icon" aria-hidden="true"></span>
+  </summary>
+  <div class="faq-item__a"><div class="faq-item__inner rte">{{ block.settings.answer | replace: '[city]', city }}</div></div>
+</details>
