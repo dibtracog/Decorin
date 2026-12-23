@@ -49,7 +49,8 @@
   </div>
 
   <div class="reviews__layout" data-review-layout>
-    <aside class="reviews__summary" data-review-summary-card>
+    <aside class="reviews__summary gradient-card">
+      {%- render 'starfield', count: 14 -%}
       <div data-review-summary></div>
     </aside>
 
@@ -99,7 +100,7 @@
   "name": "Product reviews",
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Reviews" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Customer reviews" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Loved in homes like yours" },
     { "type": "range", "id": "per_page", "label": "Reviews shown before \"Show all\"", "min": 3, "max": 12, "step": 1, "default": 6 },
     { "type": "paragraph", "content": "Reviews are approved blog comments. Set the blog post in Theme settings → Reviews." }
   ],
