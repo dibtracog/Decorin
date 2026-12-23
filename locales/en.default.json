@@ -50,11 +50,15 @@
     "previous": "Previous slide",
     "next": "Next slide",
     "go_to": "Go to slide {{ number }}",
-    "discover": "Discover"
+    "discover": "Discover",
+    "coming_soon": "Coming soon"
   },
   "products": {
     "variant": "Options",
     "quantity": "Quantity",
+    "spec_size": "Size",
+    "spec_weight": "Weight",
+    "spec_material": "Material",
     "add_to_cart": "Add to cart",
     "sold_out": "Coming soon",
     "sale": "Sale",

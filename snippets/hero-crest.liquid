@@ -1,0 +1,14 @@
+{%- comment -%}
+  Gold DecorIn crest at the top of the home-page hero. It fades in, a thin gold ring traces around it and
+  a sheen sweeps across, then it stays put as part of the hero. Pure CSS (see .hero-crest in base.css);
+  it never covers the page or blocks scrolling and clicks.
+{%- endcomment -%}
+<div class="hero-crest" aria-hidden="true">
+  <svg class="hero-crest__ring-svg" viewBox="0 0 1000 1000" focusable="false">
+    <circle class="hero-crest__ring" cx="500" cy="500" r="492" pathLength="1"/>
+  </svg>
+  <span class="hero-crest__wrap">
+    <img class="hero-crest__img" src="{{ 'decorin-crest.svg' | asset_url }}" alt="" width="120" height="120" loading="eager" draggable="false">
+    <span class="hero-crest__sheen"></span>
+  </span>
+</div>

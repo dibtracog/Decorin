@@ -206,32 +206,69 @@
           assign cur_max = price_filter.max_value.value | divided_by: 100
         endif
         assign clear_price_url = price_filter.url_to_remove | default: action_url
-        assign b1_on = false
-        if cur_min == -1 and cur_max == 1500
-          assign b1_on = true
+
+        # Count over the whole collection, whatever filters are on (a pill replaces them). Only trusted when
+        # every product was seen: Liquid can loop over 50 here. Otherwise pills show without numbers.
+        assign whole = collections[results.handle].products
+        assign expected = results.all_products_count
+        if active_count == 0
+          assign expected = count
         endif
-        assign b2_on = false
-        if cur_min == 1500 and cur_max == 3000
-          assign b2_on = true
+        assign counted = false
+        if whole.size > 0 and whole.size >= expected
+          assign counted = true
         endif
-        assign b3_on = false
-        if cur_min == 3000 and cur_max == 5000
-          assign b3_on = true
-        endif
-        assign b4_on = false
-        if cur_min == 5000 and cur_max == -1
-          assign b4_on = true
-        endif
+        assign tiers = '-1:1500:Under ₹1,500|1500:3000:₹1,500 – ₹3,000|3000:5000:₹3,000 – ₹5,000|5000:-1:₹5,000+' | split: '|'
       -%}
+      {%- capture pills -%}
+        {%- for tier in tiers -%}
+          {%- liquid
+            assign parts = tier | split: ':'
+            assign t_min = parts[0] | plus: 0
+            assign t_max = parts[1] | plus: 0
+            assign q_min = ''
+            assign q_max = ''
+            assign qs = ''
+            if t_min >= 0
+              assign q_min = t_min
+              assign qs = 'filter.v.price.gte=' | append: t_min
+            endif
+            if t_max >= 0
+              assign q_max = t_max
+              if qs != ''
+                assign qs = qs | append: '&'
+              endif
+              assign qs = qs | append: 'filter.v.price.lte=' | append: t_max
+            endif
+            assign is_on = false
+            if cur_min == t_min and cur_max == t_max
+              assign is_on = true
+            endif
+          -%}
+          {%- capture found -%}{% render 'budget-count', products: whole, min: q_min, max: q_max %}{%- endcapture -%}
+          {%- liquid
+            assign found = found | strip | plus: 0
+            if counted and found == 0 and is_on == false
+              continue
+            endif
+            assign t_min_paise = t_min | times: 100
+            if is_on == false and price_filter.range_max < t_min_paise
+              continue
+            endif
+          -%}
+          <a class="budget-pill{% if is_on %} is-active{% endif %}" href="{% if is_on %}{{ clear_price_url }}{% else %}{{ action_url }}?{{ qs }}{% endif %}" data-facets-link{% if is_on %} aria-current="true"{% endif %}>{{ parts[2] }}
+            {%- if counted %} <span class="budget-pill__count"><span aria-hidden="true">{{ found }}</span><span class="visually-hidden">({{ 'collections.product_count' | t: count: found }})</span></span>{% endif -%}
+          </a>
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if pills contains 'budget-pill' -%}
       <div class="budget-pills" aria-label="Shop by budget">
         <span class="budget-pills__label">Budget</span>
         <div class="budget-pills__row">
-          <a class="budget-pill{% if b1_on %} is-active{% endif %}" href="{% if b1_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.lte=1500{% endif %}" data-facets-link aria-pressed="{{ b1_on }}">Under ₹1,500</a>
-          <a class="budget-pill{% if b2_on %} is-active{% endif %}" href="{% if b2_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=1500&filter.v.price.lte=3000{% endif %}" data-facets-link aria-pressed="{{ b2_on }}">₹1,500 – ₹3,000</a>
-          <a class="budget-pill{% if b3_on %} is-active{% endif %}" href="{% if b3_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=3000&filter.v.price.lte=5000{% endif %}" data-facets-link aria-pressed="{{ b3_on }}">₹3,000 – ₹5,000</a>
-          <a class="budget-pill{% if b4_on %} is-active{% endif %}" href="{% if b4_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=5000{% endif %}" data-facets-link aria-pressed="{{ b4_on }}">₹5,000+</a>
+          {{ pills }}
         </div>
       </div>
+      {%- endif -%}
     {%- endif -%}
   {%- endif -%}
 

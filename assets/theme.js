@@ -121,7 +121,11 @@
 
   /* ---------- Countdown ---------- */
   document.querySelectorAll('[data-countdown]').forEach((el) => {
-    const target = new Date(el.dataset.countdown);
+    // The date is set in India time: unless it names its own time zone, read it as IST (+05:30), not the visitor's.
+    let when = el.dataset.countdown.trim().replace(' ', 'T');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(when)) when += 'T00:00:00';
+    if (!/(Z|[+-]\d{2}:?\d{2})$/i.test(when.slice(10))) when += '+05:30';
+    const target = new Date(when);
     if (isNaN(target)) { el.hidden = true; return; }
     const units = {};
     el.querySelectorAll('[data-unit]').forEach((u) => { units[u.dataset.unit] = u; });
@@ -2860,20 +2864,6 @@
   };
 
   /* ---------- Scroll reveals: content below the fold rises in gently, cards in a quick cascade ---------- */
-  /* ---------- First-visit intro: click/key skips it; remove it once it has opened (see .intro in base.css) ---------- */
-  (() => {
-    const intro = document.querySelector('[data-intro]');
-    const root = document.documentElement;
-    if (!intro) return;
-    if (!root.classList.contains('intro-play')) { intro.remove(); return; }
-    const done = () => { root.classList.remove('intro-play', 'intro-skip'); intro.remove(); };
-    const skip = () => root.classList.add('intro-skip');
-    intro.addEventListener('animationend', (e) => { if (e.target === intro) done(); });
-    intro.addEventListener('click', skip);
-    document.addEventListener('keydown', skip, { once: true });
-    setTimeout(done, 2500); // safety net
-  })();
-
   /* ---------- Scroll moments: the hero melts away, a gold thread stitches down the page (desktop only;
      disabled on phones/touchscreens so touch momentum scrolling stays native 60/120fps) ---------- */
   (() => {

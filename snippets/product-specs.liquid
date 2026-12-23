@@ -1,0 +1,50 @@
+{%- comment -%}
+  Size, weight and material, shown beside the price on the product page. Read from the "Details" table in
+  the product description (rows named Dimensions or Size, Weight, Material), so there is nothing extra to
+  fill in. If the table has no Weight row, the weight set on the product in Shopify admin is used.
+  Rows with no value are left out.
+  Usage: {% render 'product-specs', product: product %}
+{%- endcomment -%}
+{%- liquid
+  assign size = ''
+  assign weight = ''
+  assign material = ''
+  assign rows = product.description | replace: '<th', '<td' | replace: '</th>', '</td>' | split: '<tr'
+  for row in rows offset: 1
+    assign cells = row | prepend: '<tr' | split: '</td>'
+    if cells.size < 2
+      continue
+    endif
+    assign name = cells[0] | strip_html | remove: ':' | strip | downcase
+    assign value = cells[1] | strip_html | strip
+    case name
+      when 'dimensions', 'dimension', 'size'
+        assign size = value
+      when 'weight'
+        assign weight = value
+      when 'material', 'materials'
+        assign material = value
+    endcase
+  endfor
+
+  if weight == blank and product.has_only_default_variant
+    assign grams = product.selected_or_first_available_variant.weight | default: 0
+    if grams >= 1000
+      assign part = grams | modulo: 1000
+      if part == 0
+        assign weight = grams | divided_by: 1000 | append: ' kg'
+      else
+        assign weight = grams | divided_by: 1000.0 | round: 2 | append: ' kg'
+      endif
+    elsif grams > 0
+      assign weight = grams | append: ' g'
+    endif
+  endif
+-%}
+{%- if size != blank or weight != blank or material != blank -%}
+  <dl class="product__specs">
+    {%- if size != blank -%}<div><dt>{{ 'products.spec_size' | t }}</dt><dd>{{ size }}</dd></div>{%- endif -%}
+    {%- if weight != blank -%}<div><dt>{{ 'products.spec_weight' | t }}</dt><dd>{{ weight }}</dd></div>{%- endif -%}
+    {%- if material != blank -%}<div><dt>{{ 'products.spec_material' | t }}</dt><dd>{{ material }}</dd></div>{%- endif -%}
+  </dl>
+{%- endif -%}

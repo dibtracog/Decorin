@@ -4,12 +4,6 @@
   <head>
     <meta charset="utf-8">
     <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
-    {%- comment -%}
-      Crest logo intro (snippets/intro.liquid): plays only when the home page is the first page of the browser
-      session. Every page marks the session as started, so landing on e.g. the catalogue and then clicking
-      Home does not play it.
-    {%- endcomment -%}
-    <script>try{if(!sessionStorage.getItem('decorin-intro')){sessionStorage.setItem('decorin-intro','1');if({{ template.name | json }}==='index'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro-play')}}catch(e){}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="{{ settings.color_midnight }}">
     <title>
@@ -66,7 +60,6 @@
     assign reviews_url = routes.root_url | append: '/blogs/' | append: reviews_path | replace: '//', '/'
   -%}
   <body class="template-{{ template.name }}{% if template.name == 'index' or template.name == 'collection' or template.name == 'search' %} header-overlay{% endif %}" data-reviews-url="{{ reviews_url | escape }}">
-    {%- if template.name == 'index' -%}{% render 'intro' %}{%- endif -%}
     <a class="skip-link" href="#MainContent">{{ 'general.skip_to_content' | t }}</a>
     <div class="header-wrapper" data-header-wrapper>
       {% sections 'header-group' %}

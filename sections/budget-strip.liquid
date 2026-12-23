@@ -1,18 +1,16 @@
 {%- comment -%}
   Shop by Budget strip: quick price-range links wired to Shopify's native collection price filters.
+  Each card shows how many pieces it opens; ranges with none are hidden (and the whole strip, if all are).
 {%- endcomment -%}
-{%- assign base_url = section.settings.collection.url | default: routes.all_products_collection_url -%}
-<section class="budget-strip page-width" aria-labelledby="BudgetHeading-{{ section.id }}">
-  <div class="budget-strip__head">
-    {%- if section.settings.eyebrow != blank -%}
-      <p class="eyebrow">{{ section.settings.eyebrow }}</p>
-    {%- endif -%}
-    {%- if section.settings.heading != blank -%}
-      <h2 class="section-title" id="BudgetHeading-{{ section.id }}">{{ section.settings.heading }}</h2>
-    {%- endif -%}
-  </div>
-
-  <ul class="budget-strip__grid" role="list">
+{%- liquid
+  assign base_url = section.settings.collection.url | default: routes.all_products_collection_url
+  assign source = section.settings.collection
+  if source == blank
+    assign source = collections.all
+  endif
+-%}
+{%- capture cards -%}
+{%- paginate source.products by 250 -%}
     {%- for block in section.blocks -%}
       {%- liquid
         assign qs = ''
@@ -30,6 +28,17 @@
           assign href = base_url | append: '?' | append: qs
         endif
       -%}
+      {%- capture found -%}{% render 'budget-count', products: source.products, min: block.settings.min_price, max: block.settings.max_price %}{%- endcapture -%}
+      {%- liquid
+        assign found = found | strip | plus: 0
+        assign counted = true
+        if paginate.pages > 1
+          assign counted = false
+        endif
+        if counted and found == 0
+          continue
+        endif
+      -%}
       <li {{ block.shopify_attributes }}>
         <a class="budget-card" href="{{ href }}">
           <span class="budget-card__body">
@@ -37,13 +46,33 @@
             {%- if block.settings.sublabel != blank -%}
               <span class="budget-card__sub">{{ block.settings.sublabel }}</span>
             {%- endif -%}
+            {%- comment -%} Over 250 products only the first 250 can be counted, so the number is left out. {%- endcomment -%}
+            {%- if counted -%}
+              <span class="budget-card__count">{{ 'collections.product_count' | t: count: found }}</span>
+            {%- endif -%}
           </span>
           <span class="budget-card__arrow" aria-hidden="true">{% render 'icon', name: 'arrow-right' %}</span>
         </a>
       </li>
     {%- endfor -%}
+{%- endpaginate -%}
+{%- endcapture -%}
+{%- if cards contains 'budget-card' -%}
+<section class="budget-strip page-width" aria-labelledby="BudgetHeading-{{ section.id }}">
+  <div class="budget-strip__head">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h2 class="section-title" id="BudgetHeading-{{ section.id }}">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+  </div>
+
+  <ul class="budget-strip__grid" role="list">
+    {{ cards }}
   </ul>
 </section>
+{%- endif -%}
 
 {% schema %}
 {

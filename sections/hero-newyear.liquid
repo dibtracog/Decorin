@@ -13,6 +13,7 @@
   <div class="hero__year" aria-hidden="true">{{ section.settings.year }}</div>
 
   <div class="hero__content page-width">
+    {% render 'hero-crest' %}
     {%- if section.settings.eyebrow != blank -%}
       <p class="hero__eyebrow reveal" style="--delay: 0.1s">
         <span class="hero__eyebrow-line"></span>
@@ -77,7 +78,7 @@
     { "type": "header", "content": "Countdown" },
     { "type": "checkbox", "id": "show_countdown", "label": "Show countdown", "default": true },
     { "type": "text", "id": "countdown_label", "label": "Countdown label", "default": "New Year countdown" },
-    { "type": "text", "id": "countdown_date", "label": "Count down to", "default": "2027-01-01T00:00:00", "info": "Format: YYYY-MM-DDTHH:MM:SS (visitor's local time)." },
+    { "type": "text", "id": "countdown_date", "label": "Count down to", "default": "2027-01-01T00:00:00", "info": "Format: YYYY-MM-DDTHH:MM:SS in India time (IST), the same moment for every visitor." },
     { "type": "text", "id": "countdown_done", "label": "Message after countdown ends", "default": "Happy New Year from DecorIn." }
   ],
   "presets": [{ "name": "New Year hero" }]

@@ -21,6 +21,7 @@
     {%- if section.settings.show_arch -%}
       <div class="hero__arch" aria-hidden="true"></div>
     {%- endif -%}
+    {% render 'hero-crest' %}
     {%- if section.settings.eyebrow != blank -%}
       <p class="hero__eyebrow reveal" style="--delay: 0.1s">
         <span class="hero__eyebrow-line"></span>
