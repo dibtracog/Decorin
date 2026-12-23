@@ -1,6 +1,6 @@
 {%- comment -%}
   Jharokha (arched Jaipur window) with a gold line drawing inside, for the Shop by Budget cards. Decorative.
-  Usage: {% render 'budget-art', index: 1 %}   1 = diya, 2 = vase, 3 = mirror, 4 = hanging lantern (cycles)
+  Usage: {% render 'budget-art', index: 1 %}   1 = Buddha, 2 = vase, 3 = wall art, 4 = fountain (cycles)
 {%- endcomment -%}
 {%- liquid
   assign n = index | default: 1 | minus: 1 | modulo: 4 | plus: 1
@@ -14,7 +14,7 @@
   </defs>
   <path d="M8 144{{ arch }}144Z" fill="url(#BudgetSky{{ n }})" stroke="none"/>
   <g clip-path="url(#BudgetArch{{ n }})">
-    <circle class="budget-art__glow" cx="60" cy="{% case n %}{% when 1 %}96{% when 2 %}88{% when 3 %}84{% else %}80{% endcase %}" r="54" fill="url(#BudgetGlow{{ n }})" stroke="none"/>
+    <circle class="budget-art__glow" cx="60" cy="{% case n %}{% when 1 %}74{% when 2 %}88{% when 3 %}90{% else %}92{% endcase %}" r="54" fill="url(#BudgetGlow{{ n }})" stroke="none"/>
     <g fill="currentColor" stroke="none" opacity=".75"><circle cx="30" cy="62" r="1"/><circle cx="90" cy="58" r="1.2"/><circle cx="98" cy="86" r=".9"/><circle cx="22" cy="92" r=".9"/><circle cx="46" cy="44" r=".9"/></g>
   </g>
   <path d="M8 144{{ arch }}144" stroke-width="2"/>
@@ -22,22 +22,52 @@
   <path d="M2 144H118M6 149H114"/>
   {%- case n -%}
     {%- when 1 -%}
-      <path d="M30 112C32 130 44 136 60 136S88 130 90 112C78 119 42 119 30 112Z"/>
-      <path d="M30 112C42 106 78 106 90 112M50 136L46 144H74L70 136M40 124Q60 133 80 124"/>
-      <path class="budget-art__flame" d="M60 76C68 87 70 97 60 108C50 97 52 87 60 76Z" fill="#ffe3a3"/>
+      <circle cx="60" cy="71" r="22" stroke-width="1" opacity=".75"/><circle cx="60" cy="71" r="25.5" stroke-width="2" stroke-dasharray=".1 5.24" opacity=".75"/>
+      <g fill="#0d1436">
+        <path d="M56 84V90C46 91 39 96 37.5 106C36.5 114 37 119 40 123C28 123 24 131 31 134.500C41 138 79 138 89 134.500C96 131 92 123 80 123C83 119 83.5 114 82.5 106C81 96 74 91 64 90V84Z"/>
+        <path d="M54.5 61C54 53.5 66 53.5 65.5 61"/>
+        <path d="M50 70C50 62 54 59 60 59S70 62 70 70C70 79 65 86 60 86S50 79 50 70Z"/>
+      </g>
+      <path d="M50.3 69C54.5 67.5 58 65.5 60 63C62 65.5 65.5 67.5 69.7 69M50 69.500C46.5 69 47 78 49.5 82M70 69.500C73.5 69 73 78 70.5 82M53.8 73.500Q56 75.3 58 73.500M62 73.500Q64 75.3 66.2 73.500M57.8 80Q60 81.6 62.2 80" stroke-width="1.2"/>
+      <path d="M64 90C61 100 54 107 45.5 111M46 105C45 112 47 117 53 119.500M74 105C75 112 73 117 67 119.500M53 119.500C57 123 63 123 67 119.500C63 116.5 57 116.5 53 119.500ZM40 123C52 123 64 128 73 136M80 123C73 123 67 125 62.5 128"/>
+      <path d="M28 144c0-6 8-6 8 0c0-6 8-6 8 0c0-6 8-6 8 0c0-6 8-6 8 0c0-6 8-6 8 0c0-6 8-6 8 0c0-6 8-6 8 0c0-6 8-6 8 0" stroke-width="1.2"/>
     {%- when 2 -%}
       <path d="M50 92C49 99 38 105 38 120C38 133 46 144 60 144S82 133 82 120C82 105 71 99 70 92ZM48 92H72M40 114Q60 121 80 114M40 124Q60 131 80 124"/>
       <path d="M60 92V50M55 92C54 78 48 68 40 62M65 92C66 80 73 72 82 67"/>
       <path d="M60 66C52 64 48 58 48 52C55 53 60 58 60 66ZM60 74C68 71 72 65 72 58C65 60 60 66 60 74ZM60 50C56 45 57 39 60 35C63 39 64 45 60 50Z"/>
       <path d="M40 62C33 63 28 60 26 55C33 53 38 56 40 62ZM50 75C43 78 37 76 34 72C40 69 46 70 50 75ZM82 67C83 60 88 56 94 56C94 63 89 67 82 67ZM72 75C78 80 85 79 89 75C84 71 77 71 72 75Z"/>
     {%- when 3 -%}
-      <circle cx="60" cy="80" r="27"/><circle cx="60" cy="80" r="21"/>
-      <path d="M60 53V47M60 107V113M33 80H27M87 80H93M41 61L37 57M79 61L83 57M41 99L37 103M79 99L83 103M48 78C50 70 56 66 63 66M52 86C54 79 59 75 65 74"/>
-      <path d="M26 126H94M32 126V144M88 126V144M50 126C50 121 54 119 60 119S70 121 70 126"/>
-      <path class="budget-art__flame" d="M60 108C63 112 63 115 60 118C57 115 57 112 60 108Z" fill="#ffe3a3"/>
+      {%- comment -%} Metal wall sculpture: swirling rods, ribbed discs (x, y, radius, fill) and two open flowers {%- endcomment -%}
+      <path d="M24 92A32 32 0 0 1 62 48M28 96A28 28 0 0 1 60 53M96 80A34 34 0 0 1 62 130M92 82A30 30 0 0 1 64 126M46 62A26 26 0 0 0 78 104M42 66A30 30 0 0 0 76 109" stroke-width="1.2"/>
+      {%- assign discs = '41,76,14,#2f8f93|67,63,10,#a57c35|60,91,11.5,#a57c35|84,97,13.5,#2f8f93|52,118,12,#2f8f93|32,101,6,#5b6c9c|89,75,6,#5b6c9c|74,120,6,#5b6c9c' | split: '|' -%}
+      {%- for disc in discs -%}
+        {%- assign d = disc | split: ',' -%}
+        {%- assign spoke_r = d[2] | divided_by: 2.0 | plus: 1 -%}
+        {%- assign spoke_w = d[2] | minus: 2 -%}
+        <circle cx="{{ d[0] }}" cy="{{ d[1] }}" r="{{ d[2] }}" fill="{{ d[3] }}"/>
+        <circle cx="{{ d[0] }}" cy="{{ d[1] }}" r="{{ spoke_r }}" stroke-width="{{ spoke_w }}" stroke-linecap="butt" pathLength="64" stroke-dasharray=".7 3.3" opacity=".6"/>
+        <circle cx="{{ d[0] }}" cy="{{ d[1] }}" r="1.8" fill="#ffe3a3" stroke="none"/>
+      {%- endfor -%}
+      {%- assign flowers = '88,56,.8|32,126,.8' | split: '|' -%}
+      {%- for flower in flowers -%}
+        {%- assign p = flower | split: ',' -%}
+        <g transform="translate({{ p[0] }} {{ p[1] }}) scale({{ p[2] }})" stroke-width="1.4">
+          {%- for k in (0..7) -%}<path d="M0 0C-4.5-4-4-9 0-12C4-9 4.5-4 0 0Z" transform="rotate({{ k | times: 45 }})"/>{%- endfor -%}
+          <circle r="2.6" fill="#ffe3a3" stroke="none"/>
+        </g>
+      {%- endfor -%}
     {%- else -%}
-      <path d="M60 28V50M52 56C52 52 56 50 60 50S68 52 68 56M46 64L52 56H68L74 64ZM46 64L40 100L48 110H72L80 100L74 64M40 100H80M53 64L51 100M67 64L69 100M54 110L60 120L66 110M60 120V128"/>
-      <path class="budget-art__flame" d="M60 74C66 82 66 88 60 95C54 88 54 82 60 74Z" fill="#ffe3a3"/>
-      <circle cx="60" cy="131" r="2.5"/>
+      {%- comment -%} Three-tier fountain; the water lines flow (base.css) {%- endcomment -%}
+      <g class="budget-art__water" stroke="#c4e6ff" stroke-width="1.3">
+        <path d="M60 57C58 46 49 49 50 64M60 57C62 46 71 49 70 64"/>
+        <path d="M47 68C40 71 40 80 41 89M73 68C80 71 80 80 79 89M53 72V89M67 72V89"/>
+        <path d="M36 92C28 96 28 109 29 121M84 92C92 96 92 109 91 121M43 98C40 104 40 112 40 121M77 98C80 104 80 112 80 121M51 101V121M69 101V121"/>
+      </g>
+      <g fill="#0d1436">
+        <path d="M56 74H64L63 89H57ZM55 101H65L68 122H52ZM50 134L44 144H76L70 134Z"/>
+        <path d="M45 66H75C73 76 47 76 45 66ZM34 90H86C82 105 38 105 34 90ZM22 122H98C94 139 26 139 22 122Z"/>
+      </g>
+      <path d="M57.5 66V61H62.500V66M42 96Q60 102 78 96M31 130Q60 138 89 130" stroke-width="1.2"/>
+      <circle cx="60" cy="58" r="2.6" fill="#ffe3a3" stroke="none"/>
   {%- endcase -%}
 </svg>
