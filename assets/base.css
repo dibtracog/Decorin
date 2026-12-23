@@ -2922,8 +2922,8 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 .budget-strip__head { text-align: center; margin-bottom: 36px; }
 .budget-strip .eyebrow::after { content: ""; width: 16px; height: 1px; background: var(--c-gold); } /* centred, so a line on both sides */
 .budget-strip__grid { display: grid; gap: 14px; list-style: none; margin: 0; padding: 0; }
-@media (min-width: 600px) and (max-width: 1159px) { .budget-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .budget-strip__grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
-@media (min-width: 1160px) { .budget-strip__grid { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; } }
+@media (min-width: 600px) and (max-width: 1279px) { .budget-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .budget-strip__grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 1280px) { .budget-strip__grid { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; } }
 
 /* Card: a lit jharokha window on the left (snippets/budget-art.liquid), the price range on the right */
 .budget-card {
@@ -2935,16 +2935,15 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
   transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .35s ease, box-shadow .35s ease;
 }
 .budget-art {
-  flex: none; align-self: flex-end; width: clamp(96px, 34cqi, 144px); height: auto; margin: 18px 0 14px 18px;
+  flex: none; align-self: flex-end; width: clamp(88px, 33cqi, 144px); height: auto; margin: 18px 0 14px 18px;
   color: var(--c-gold-light);
 }
 .budget-art__glow { opacity: .7; transform-box: fill-box; transform-origin: center; transition: opacity .5s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
 .budget-art__flame { transform-box: fill-box; transform-origin: 50% 100%; animation: budget-flame 3.2s ease-in-out infinite; }
 @keyframes budget-flame { 0%, 100% { transform: none; } 30% { transform: scale(.94, 1.06) skewX(2deg); } 65% { transform: scale(1.04, .95) skewX(-2deg); } }
-.budget-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 20px clamp(16px, 6cqi, 26px); }
+.budget-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 20px clamp(14px, 5cqi, 26px); }
 .budget-card__label {
-  font-family: var(--font-heading); font-size: clamp(1.25rem, 6.2cqi, 1.625rem); line-height: 1.2; text-wrap: balance;
-  font-variant-numeric: lining-nums; /* level digits, easier to read in a price */
+  font-family: var(--font-heading); font-size: clamp(1.125rem, 6.2cqi, 1.625rem); line-height: 1.2; text-wrap: balance;
 }
 .budget-card__sub { margin-top: 6px; font-size: 0.9375rem; color: color-mix(in srgb, var(--c-text) 68%, transparent); }
 .budget-card__foot {
@@ -2965,6 +2964,14 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 }
 @media (prefers-reduced-motion: reduce) { .budget-art__flame { animation: none; } }
 @media (max-width: 599px) { .budget-strip { padding-block: 48px 24px; } .budget-strip__head { margin-bottom: 26px; } .budget-art { margin-block: 14px 10px; } }
+
+/* Coming soon: no pieces in this range yet, so not a link and nothing reacts to the mouse */
+.budget-card--soon { cursor: default; }
+.budget-card--soon .budget-card__foot { min-height: 51px; } /* lines up with the cards that have an arrow */
+@media (hover: hover) and (pointer: fine) {
+  .budget-card--soon:hover { transform: none; border-color: color-mix(in srgb, var(--c-gold) 42%, transparent); box-shadow: 0 22px 44px -32px rgba(13, 19, 48, .5); }
+  .budget-card--soon:hover .budget-art__glow { opacity: .7; transform: none; }
+}
 
 /* Catalogue inline budget quick-pills */
 .budget-pills {

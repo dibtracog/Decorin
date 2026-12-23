@@ -1,6 +1,7 @@
 {%- comment -%}
   Shop by Budget strip: quick price-range links wired to Shopify's native collection price filters.
-  Each card shows how many pieces it opens; ranges with none are hidden (and the whole strip, if all are).
+  Each card shows how many pieces it opens; ranges with none are hidden (and the whole strip, if all are),
+  unless the tier is set to show as "Coming soon": then it is a plain card until a piece in that range is added.
 {%- endcomment -%}
 {%- liquid
   assign base_url = section.settings.collection.url | default: routes.all_products_collection_url
@@ -35,12 +36,17 @@
         if paginate.pages > 1
           assign counted = false
         endif
+        assign soon = false
         if counted and found == 0
-          continue
+          if block.settings.show_empty
+            assign soon = true
+          else
+            continue
+          endif
         endif
       -%}
       <li {{ block.shopify_attributes }}>
-        <a class="budget-card" href="{{ href }}">
+        {% if soon %}<div class="budget-card budget-card--soon">{% else %}<a class="budget-card" href="{{ href }}">{% endif %}
           {% render 'budget-art', index: forloop.index %}
           <span class="budget-card__body">
             <span class="budget-card__label">{{ block.settings.label }}</span>
@@ -49,11 +55,11 @@
             {%- endif -%}
             {%- comment -%} Over 250 products only the first 250 can be counted, so the number is left out. {%- endcomment -%}
             <span class="budget-card__foot">
-              <span class="budget-card__count">{% if counted %}{{ 'collections.product_count' | t: count: found }}{% endif %}</span>
-              <span class="budget-card__arrow" aria-hidden="true">{% render 'icon', name: 'arrow-right' %}</span>
+              <span class="budget-card__count">{% if soon %}{{ 'carousel.coming_soon' | t }}{% elsif counted %}{{ 'collections.product_count' | t: count: found }}{% endif %}</span>
+              {%- unless soon -%}<span class="budget-card__arrow" aria-hidden="true">{% render 'icon', name: 'arrow-right' %}</span>{%- endunless -%}
             </span>
           </span>
-        </a>
+        {% if soon %}</div>{% else %}</a>{% endif %}
       </li>
     {%- endfor -%}
 {%- endpaginate -%}
@@ -91,7 +97,8 @@
         { "type": "text", "id": "label", "label": "Label", "default": "Under ₹1,500" },
         { "type": "text", "id": "sublabel", "label": "Subtitle (optional)", "default": "Thoughtful tokens" },
         { "type": "text", "id": "min_price", "label": "Minimum price (₹, optional)", "info": "Numbers only, e.g. 1500. Leave empty for no lower bound." },
-        { "type": "text", "id": "max_price", "label": "Maximum price (₹, optional)", "info": "Numbers only, e.g. 3000. Leave empty for no upper bound." }
+        { "type": "text", "id": "max_price", "label": "Maximum price (₹, optional)", "info": "Numbers only, e.g. 3000. Leave empty for no upper bound." },
+        { "type": "checkbox", "id": "show_empty", "label": "Show as \"Coming soon\" when empty", "default": false, "info": "Off: the range is hidden until it has products. Either way it becomes a link by itself once it does." }
       ]
     }
   ],
