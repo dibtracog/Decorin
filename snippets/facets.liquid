@@ -6,7 +6,7 @@
   Usage:
   {% render 'facets', results: collection, section_id: section.id, action_url: collection.url, count: collection.products_count %}
   {% render 'facets', results: search, section_id: section.id, action_url: routes.search_url, count: search.results_count, terms: search.terms %}
-  Pair with {% render 'catalogue-search', terms: search.terms %} placed outside [data-results].
+  Pair with the catalogue-search snippet (rendered in the hero, outside [data-results]).
 {%- endcomment -%}
 {%- liquid
   assign sort_by = results.sort_by | default: results.default_sort_by
@@ -129,15 +129,59 @@
         </div>
 
         <div class="facets__sort">
-          <label for="SortBy-{{ section_id }}">{{ 'facets.sort_by' | t }}</label>
-          <div class="facets__select">
-            <select id="SortBy-{{ section_id }}" name="sort_by" data-facets-sort>
-              {%- for option in results.sort_options -%}
-                <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name | escape }}</option>
-              {%- endfor -%}
-            </select>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </div>
+          {%- liquid
+            assign allowed_sorts = 'price-ascending,price-descending,title-ascending,title-descending'
+            if terms != blank
+              assign allowed_sorts = 'relevance,' | append: allowed_sorts
+            endif
+            assign current_sort_label = 'Name: A – Z'
+            if terms != blank and sort_by == 'relevance'
+              assign current_sort_label = 'Most relevant'
+            elsif sort_by == 'price-ascending'
+              assign current_sort_label = 'Price: Low to High'
+            elsif sort_by == 'price-descending'
+              assign current_sort_label = 'Price: High to Low'
+            elsif sort_by == 'title-descending'
+              assign current_sort_label = 'Name: Z – A'
+            endif
+          -%}
+          <span class="facets__sort-label" id="SortLabel-{{ section_id }}">{{ 'facets.sort_by' | t }}</span>
+          <details class="facet facet--sort" data-facet>
+            <summary class="facet__summary facet__summary--sort" aria-labelledby="SortLabel-{{ section_id }}">
+              <span data-sort-current>{{ current_sort_label }}</span>
+              <svg class="facet__chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="facet__panel facet__panel--sort" role="radiogroup" aria-labelledby="SortLabel-{{ section_id }}">
+              <ul class="sort-list" role="list">
+                {%- for option in results.sort_options -%}
+                  {%- unless allowed_sorts contains option.value -%}{%- continue -%}{%- endunless -%}
+                  {%- liquid
+                    case option.value
+                      when 'relevance'
+                        assign opt_label = 'Most relevant'
+                      when 'price-ascending'
+                        assign opt_label = 'Price: Low to High'
+                      when 'price-descending'
+                        assign opt_label = 'Price: High to Low'
+                      when 'title-ascending'
+                        assign opt_label = 'Name: A – Z'
+                      when 'title-descending'
+                        assign opt_label = 'Name: Z – A'
+                      else
+                        assign opt_label = option.name
+                    endcase
+                  -%}
+                  <li>
+                    <label class="sort-option{% if option.value == sort_by %} is-selected{% endif %}">
+                      <input type="radio" name="sort_by" value="{{ option.value | escape }}"{% if option.value == sort_by %} checked{% endif %} data-sort-label="{{ opt_label | escape }}">
+                      <span>{{ opt_label }}</span>
+                      <span class="sort-option__check" aria-hidden="true">{% render 'icon', name: 'check' %}</span>
+                    </label>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -149,13 +193,55 @@
     <noscript><button type="submit" class="button button--secondary facets__noscript">{{ 'facets.apply' | t }}</button></noscript>
   </form>
 
+  {%- if terms == blank -%}
+    {%- assign price_filter = results.filters | where: 'type', 'price_range' | first -%}
+    {%- if price_filter -%}
+      {%- liquid
+        assign cur_min = -1
+        assign cur_max = -1
+        if price_filter.min_value.value != nil
+          assign cur_min = price_filter.min_value.value | divided_by: 100
+        endif
+        if price_filter.max_value.value != nil
+          assign cur_max = price_filter.max_value.value | divided_by: 100
+        endif
+        assign clear_price_url = price_filter.url_to_remove | default: action_url
+        assign b1_on = false
+        if cur_min == -1 and cur_max == 1500
+          assign b1_on = true
+        endif
+        assign b2_on = false
+        if cur_min == 1500 and cur_max == 3000
+          assign b2_on = true
+        endif
+        assign b3_on = false
+        if cur_min == 3000 and cur_max == 5000
+          assign b3_on = true
+        endif
+        assign b4_on = false
+        if cur_min == 5000 and cur_max == -1
+          assign b4_on = true
+        endif
+      -%}
+      <div class="budget-pills" aria-label="Shop by budget">
+        <span class="budget-pills__label">Budget</span>
+        <div class="budget-pills__row">
+          <a class="budget-pill{% if b1_on %} is-active{% endif %}" href="{% if b1_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.lte=1500{% endif %}" data-facets-link aria-pressed="{{ b1_on }}">Under ₹1,500</a>
+          <a class="budget-pill{% if b2_on %} is-active{% endif %}" href="{% if b2_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=1500&filter.v.price.lte=3000{% endif %}" data-facets-link aria-pressed="{{ b2_on }}">₹1,500 – ₹3,000</a>
+          <a class="budget-pill{% if b3_on %} is-active{% endif %}" href="{% if b3_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=3000&filter.v.price.lte=5000{% endif %}" data-facets-link aria-pressed="{{ b3_on }}">₹3,000 – ₹5,000</a>
+          <a class="budget-pill{% if b4_on %} is-active{% endif %}" href="{% if b4_on %}{{ clear_price_url }}{% else %}{{ action_url }}?filter.v.price.gte=5000{% endif %}" data-facets-link aria-pressed="{{ b4_on }}">₹5,000+</a>
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+
   {%- if active_count > 0 -%}
     <div class="facets__active">
       {%- for filter in results.filters -%}
         {%- if filter.type == 'price_range' -%}
           {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
             <a class="facets__pill" href="{{ filter.url_to_remove }}" data-facets-link>
-              {{ filter.min_value.value | default: 0 | money_without_trailing_zeros }} – {{ filter.max_value.value | default: filter.range_max | money_without_trailing_zeros }}
+              {{ filter.min_value.value | default: 0 | money_without_trailing_zeros | replace: 'Rs. ', '₹' }} – {{ filter.max_value.value | default: filter.range_max | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}
               {% render 'icon', name: 'close' %}<span class="visually-hidden">{{ 'facets.remove' | t }}</span>
             </a>
           {%- endif -%}

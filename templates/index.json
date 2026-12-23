@@ -1,17 +1,10 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "hero": {
       "type": "hero-newyear",
-      "settings": {}
+      "settings": {
+        "show_floaters": false
+      }
     },
     "highlights": {
       "type": "highlights-carousel",
@@ -21,32 +14,35 @@
           "settings": {
             "product": "diya-cascade-fountain",
             "title": "Diya Cascade Fountain",
-            "text": "Four glowing tiers of gently flowing water.",
-            "tag": "New Year Pick"
+            "text": "Four warm-lit tiers with a quiet indoor water pump.",
+            "tag": "Featured"
           }
         },
         "item-2": {
           "type": "item",
           "settings": {
             "title": "Vases & Planters",
-            "text": "Fresh stems and greenery for a fresh beginning.",
-            "tag": "New Year Pick"
+            "text": "Ceramic and metal vessels for fresh stems or dried arrangements.",
+            "tag": "Coming soon",
+            "text_everyday": "Ceramic and metal vessels for fresh stems or dried arrangements."
           }
         },
         "item-3": {
           "type": "item",
           "settings": {
             "title": "Wall Art & Mirrors",
-            "text": "Give your walls a brand-new story to tell.",
-            "tag": "New Year Pick"
+            "text": "Framed prints and brass-toned mirrors for living rooms and hallways.",
+            "tag": "Coming soon",
+            "text_everyday": "Framed prints and brass-toned mirrors for living rooms and hallways."
           }
         },
         "item-4": {
           "type": "item",
           "settings": {
             "title": "Cushions & Throws",
-            "text": "Layer in comfort for slow winter mornings.",
-            "tag": "New Year Pick"
+            "text": "Textured cotton and bouclé covers for sofas and reading corners.",
+            "tag": "Coming soon",
+            "text_everyday": "Textured cotton and bouclé covers for sofas and reading corners."
           }
         }
       },
@@ -58,6 +54,52 @@
       ],
       "settings": {}
     },
+    "budget_strip": {
+      "type": "budget-strip",
+      "blocks": {
+        "b-1": {
+          "type": "tier",
+          "settings": {
+            "label": "Under ₹1,500",
+            "sublabel": "Everyday accents",
+            "max_price": "1500"
+          }
+        },
+        "b-2": {
+          "type": "tier",
+          "settings": {
+            "label": "₹1,500 – ₹3,000",
+            "sublabel": "Popular picks",
+            "min_price": "1500",
+            "max_price": "3000"
+          }
+        },
+        "b-3": {
+          "type": "tier",
+          "settings": {
+            "label": "₹3,000 – ₹5,000",
+            "sublabel": "Statement pieces",
+            "min_price": "3000",
+            "max_price": "5000"
+          }
+        },
+        "b-4": {
+          "type": "tier",
+          "settings": {
+            "label": "₹5,000 & above",
+            "sublabel": "Signature pieces",
+            "min_price": "5000"
+          }
+        }
+      },
+      "block_order": [
+        "b-1",
+        "b-2",
+        "b-3",
+        "b-4"
+      ],
+      "settings": {}
+    },
     "features": {
       "type": "feature-strip",
       "blocks": {
@@ -65,32 +107,32 @@
           "type": "feature",
           "settings": {
             "icon": "sparkle",
-            "title": "Curated with care",
-            "text": "Every piece is handpicked."
+            "title": "Checked by hand",
+            "text": "We inspect the finish and build of every piece ourselves before it goes out."
           }
         },
         "f-2": {
           "type": "feature",
           "settings": {
             "icon": "gift",
-            "title": "Gift-ready",
-            "text": "Beautifully packed for giving."
+            "title": "Safe, careful packing",
+            "text": "Packed with care so fragile decor reaches you in one piece."
           }
         },
         "f-3": {
           "type": "feature",
           "settings": {
             "icon": "truck",
-            "title": "Delivered to your door",
-            "text": "Fast, careful delivery across Jaipur."
+            "title": "Free Jaipur delivery",
+            "text": "Direct, reliable delivery across Jaipur with no hidden shipping charges."
           }
         },
         "f-4": {
           "type": "feature",
           "settings": {
             "icon": "shield",
-            "title": "Secure checkout",
-            "text": "Shop with total peace of mind."
+            "title": "Easy UPI checkout",
+            "text": "Pay directly with Google Pay, PhonePe, Paytm or any UPI app."
           }
         }
       },
@@ -102,20 +144,23 @@
       ],
       "settings": {}
     },
-    "banner": {
-      "type": "newyear-banner",
-      "settings": {}
-    },
     "interest": {
       "type": "interest-form",
       "settings": {}
+    },
+    "hero_everyday": {
+      "type": "hero-everyday",
+      "settings": {
+        "show_floaters": false
+      }
     }
   },
   "order": [
+    "hero_everyday",
     "hero",
     "highlights",
+    "budget_strip",
     "features",
-    "interest",
-    "banner"
+    "interest"
   ]
 }

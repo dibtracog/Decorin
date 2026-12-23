@@ -5,7 +5,7 @@
     {%- for collection in collections -%}
       <a class="collection-card" href="{{ collection.url }}">
         {%- if collection.featured_image -%}
-          {{ collection.featured_image | image_url: width: 600 | image_tag: loading: 'lazy' }}
+          {{ collection.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', alt: collection.title }}
         {%- endif -%}
         <h3>{{ collection.title }}</h3>
       </a>

@@ -1,6 +1,10 @@
-{%- comment -%} Usage: {% render 'pagination', paginate: paginate %} {%- endcomment -%}
+{%- comment -%}
+  Usage: {% render 'pagination', paginate: paginate %}
+  With infinite: true, theme.js hides the page numbers and loads the next page automatically as the
+  shopper nears the end of the grid. The numbers stay in the HTML for search engines and as a fallback.
+{%- endcomment -%}
 {%- if paginate.pages > 1 -%}
-  <nav class="pagination" aria-label="{{ 'general.pagination' | t }}">
+  <nav class="pagination{% if infinite and paginate.next %} pagination--infinite{% endif %}" aria-label="{{ 'general.pagination' | t }}">
     {%- if paginate.previous -%}
       <a class="pagination__arrow" href="{{ paginate.previous.url }}">{% render 'icon', name: 'arrow-left' %}<span class="visually-hidden">{{ 'general.previous' | t }}</span></a>
     {%- endif -%}
@@ -17,4 +21,13 @@
       <a class="pagination__arrow" href="{{ paginate.next.url }}">{% render 'icon', name: 'arrow-right' %}<span class="visually-hidden">{{ 'general.next' | t }}</span></a>
     {%- endif -%}
   </nav>
+  {%- if infinite and paginate.next -%}
+    <div class="infinite" data-infinite data-next-url="{{ paginate.next.url }}"
+      data-text-loading="{{ 'general.loading_more' | t }}" data-text-loaded="{{ 'general.loaded_more' | t: count: '[count]' }}">
+      <span class="infinite__spinner" aria-hidden="true"></span>
+      <p class="infinite__status" role="status" aria-live="polite" data-infinite-status></p>
+      <button type="button" class="button button--secondary infinite__more" data-infinite-more hidden>{{ 'general.load_more' | t }}</button>
+      <p class="infinite__end" data-infinite-end hidden>{{ 'general.seen_all' | t: count: paginate.items }}</p>
+    </div>
+  {%- endif -%}
 {%- endif -%}

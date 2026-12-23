@@ -6,8 +6,10 @@
 {%- paginate collection.products by 250 -%}
   <ul data-search-index hidden>
     {%- for product in collection.products -%}
+      {%- if product.id == 15507632652518 -%}{%- continue -%}{%- endif -%}
       <li
         data-search-item
+        data-available="{{ product.available }}"
         data-search-title="{{ product.title | downcase | escape }}"
         data-search="{{ product.title | downcase | escape }} {{ product.type | downcase | escape }} {{ product.tags | join: ' ' | downcase | escape }}"
       >

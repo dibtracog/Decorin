@@ -1,14 +1,16 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
-  "current": "Default",
+  "current": {
+    "seo_description": "DecorIn: handpicked home decor, from tabletop fountains and candles to wall art and gifts. Delivered free across Jaipur. Pay easily by UPI.",
+    "color_midnight": "#0d1330",
+    "color_gold": "#d6b16a",
+    "color_ivory": "#faf6ef",
+    "color_text": "#1c1b29",
+    "type_heading_font": "playfair_display_n4",
+    "type_body_font": "assistant_n4",
+    "page_width": 1300,
+    "brand_name": "DecorIn",
+    "site_mode": "festive"
+  },
   "presets": {
     "Default": {
       "color_midnight": "#0d1330",
@@ -18,7 +20,8 @@
       "type_heading_font": "playfair_display_n4",
       "type_body_font": "assistant_n4",
       "page_width": 1300,
-      "brand_name": "DecorIn"
+      "brand_name": "DecorIn",
+      "site_mode": "festive"
     }
   }
 }
