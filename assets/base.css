@@ -2918,41 +2918,53 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 .cart-drawer__total dd { font-variant-numeric: tabular-nums; }
 
 /* ===================== Shop by Budget (homepage strip + catalogue quick-filter pills) ===================== */
-.budget-strip { padding-block: 56px 24px; }
-.budget-strip__head { text-align: center; margin-bottom: 28px; }
-.budget-strip__grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
-  list-style: none; margin: 0; padding: 0;
-}
-@media (max-width: 899px) { .budget-strip__grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } } /* odd one out fills its row */
-@media (min-width: 900px) { .budget-strip__grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; } }
+.budget-strip { padding-block: 72px 40px; }
+.budget-strip__head { text-align: center; margin-bottom: 36px; }
+.budget-strip .eyebrow::after { content: ""; width: 16px; height: 1px; background: var(--c-gold); } /* centred, so a line on both sides */
+.budget-strip__grid { display: grid; gap: 14px; list-style: none; margin: 0; padding: 0; }
+@media (min-width: 600px) and (max-width: 1159px) { .budget-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .budget-strip__grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 1160px) { .budget-strip__grid { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; } }
+
+/* Card: a lit jharokha window on the left (snippets/budget-art.liquid), the price range on the right */
 .budget-card {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 100%;
-  padding: 18px 20px; border-radius: 16px; text-decoration: none; color: var(--c-midnight);
-  background: #fff; border: 1px solid color-mix(in srgb, var(--c-gold) 36%, transparent);
-  box-shadow: 0 10px 26px -22px rgba(13, 19, 48, .45);
-  transition: transform .25s ease, background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease;
+  container-type: inline-size; position: relative; display: flex; align-items: stretch; height: 100%;
+  border-radius: 20px; overflow: hidden; text-decoration: none; color: var(--c-midnight);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--c-gold) 22%, #fff) 0%, #fffdf8 46%, #fff 100%);
+  border: 1px solid color-mix(in srgb, var(--c-gold) 42%, transparent);
+  box-shadow: 0 22px 44px -32px rgba(13, 19, 48, .5);
+  transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .35s ease, box-shadow .35s ease;
 }
-.budget-card__body { display: grid; gap: 3px; min-width: 0; }
-.budget-card__label { font-family: var(--font-heading); font-size: 1.125rem; line-height: 1.2; color: inherit; }
-.budget-card__sub { font-size: 0.78rem; color: color-mix(in srgb, var(--c-text) 62%, transparent); transition: color .25s ease; }
-.budget-card__count { font-size: 0.75rem; font-weight: 700; color: var(--c-gold-text); transition: color .25s ease; }
-.budget-card__arrow { display: grid; place-items: center; flex: none; color: var(--c-gold-dark); transition: transform .25s ease, color .25s ease; }
+.budget-art {
+  flex: none; align-self: flex-end; width: clamp(96px, 34cqi, 144px); height: auto; margin: 18px 0 14px 18px;
+  color: var(--c-gold-light);
+}
+.budget-art__glow { opacity: .7; transform-box: fill-box; transform-origin: center; transition: opacity .5s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.budget-art__flame { transform-box: fill-box; transform-origin: 50% 100%; animation: budget-flame 3.2s ease-in-out infinite; }
+@keyframes budget-flame { 0%, 100% { transform: none; } 30% { transform: scale(.94, 1.06) skewX(2deg); } 65% { transform: scale(1.04, .95) skewX(-2deg); } }
+.budget-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 20px clamp(16px, 6cqi, 26px); }
+.budget-card__label {
+  font-family: var(--font-heading); font-size: clamp(1.25rem, 6.2cqi, 1.625rem); line-height: 1.2; text-wrap: balance;
+  font-variant-numeric: lining-nums; /* level digits, easier to read in a price */
+}
+.budget-card__sub { margin-top: 6px; font-size: 0.9375rem; color: color-mix(in srgb, var(--c-text) 68%, transparent); }
+.budget-card__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--c-gold) 38%, transparent);
+}
+.budget-card__count { font-size: 0.8125rem; font-weight: 700; letter-spacing: .04em; color: var(--c-gold-text); }
+.budget-card__arrow {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  color: var(--c-gold-text); border: 1px solid color-mix(in srgb, var(--c-gold) 60%, transparent);
+  transition: transform .3s ease, background-color .3s ease, border-color .3s ease, color .3s ease;
+}
 .budget-card__arrow .icon { width: 16px; height: 16px; }
-@media (hover: hover) and (pointer: fine) {
-  .budget-card:hover {
-    background: var(--c-midnight); border-color: var(--c-midnight); color: #fff;
-    transform: translateY(-2px); box-shadow: 0 18px 34px -22px rgba(13, 19, 48, .55);
-  }
-  .budget-card:hover .budget-card__sub { color: rgba(255, 255, 255, .72); }
-  .budget-card:hover .budget-card__count { color: var(--c-gold-light); }
-  .budget-card:hover .budget-card__arrow { color: var(--c-gold-light); transform: translateX(3px); }
+@media (hover: hover) and (pointer: fine) { /* the lamp brightens */
+  .budget-card:hover { transform: translateY(-4px); border-color: var(--c-gold); box-shadow: 0 30px 54px -30px rgba(13, 19, 48, .6); }
+  .budget-card:hover .budget-art__glow { opacity: 1; transform: scale(1.22); }
+  .budget-card:hover .budget-card__arrow { transform: translateX(3px); background: var(--c-midnight); border-color: var(--c-midnight); color: var(--c-gold-light); }
 }
-@media (max-width: 599px) {
-  .budget-strip { padding-block: 40px 16px; }
-  .budget-card { padding: 14px 15px; }
-  .budget-card__label { font-size: 1rem; }
-}
+@media (prefers-reduced-motion: reduce) { .budget-art__flame { animation: none; } }
+@media (max-width: 599px) { .budget-strip { padding-block: 48px 24px; } .budget-strip__head { margin-bottom: 26px; } .budget-art { margin-block: 14px 10px; } }
 
 /* Catalogue inline budget quick-pills */
 .budget-pills {
