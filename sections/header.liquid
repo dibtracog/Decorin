@@ -20,13 +20,8 @@
 
     <div class="site-header__brand">
       {%- unless section.settings.logo -%}
-        {%- comment -%} Home page: a gold ring traces around the crest and a sheen sweeps across it once on load (base.css). {%- endcomment -%}
-        <span class="brand-crest{% if template.name == 'index' %} brand-crest--animated{% endif %}" aria-hidden="true">
+        <span class="brand-crest" aria-hidden="true">
           <img src="{{ 'decorin-mark.svg' | asset_url }}" alt="" width="62" height="62" decoding="async" draggable="false">
-          {%- if template.name == 'index' -%}
-            <svg class="brand-crest__ring" viewBox="0 0 100 100" focusable="false"><circle cx="50" cy="50" r="49" pathLength="1"/></svg>
-            <span class="brand-crest__sheen" style="--mark: url('{{ 'decorin-mark.svg' | asset_url }}')"></span>
-          {%- endif -%}
         </span>
       {%- endunless -%}
       <a class="site-header__logo" href="{{ routes.root_url }}">
