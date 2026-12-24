@@ -315,10 +315,21 @@
     if (typeof syncWishlist === 'function') syncWishlist();
   };
 
+  // Readiness belongs to nodes, not serialized HTML restored after a search.
+  const facetHandlers = new WeakMap();
+  const connectedFacets = () => document.querySelectorAll('[data-facets]');
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') connectedFacets().forEach((node) => facetHandlers.get(node)?.close());
+  });
+  document.addEventListener('click', (e) => {
+    if (desktop.matches && !e.target.closest('[data-facet]')) {
+      connectedFacets().forEach((node) => facetHandlers.get(node)?.closeDropdowns());
+    }
+  });
+
   const initFacets = (root = document) => {
     root.querySelectorAll('[data-facets]').forEach((facets) => {
-      if (facets.dataset.ready) return;
-      facets.dataset.ready = 'true';
+      if (facetHandlers.has(facets)) return;
       const sectionId = facets.dataset.sectionId;
       const form = facets.querySelector('[data-facets-form]');
       const drawer = facets.querySelector('[data-facets-drawer]');
@@ -338,13 +349,13 @@
       openBtn && openBtn.addEventListener('click', openDrawer);
       closeBtn && closeBtn.addEventListener('click', closeDrawer);
       facets.addEventListener('click', (e) => { if (e.target === facets) closeDrawer(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeDropdowns(); } });
+ 
 
       // Desktop: only one dropdown open at a time, close on outside click
       const details = Array.from(facets.querySelectorAll('[data-facet]'));
       const closeDropdowns = (except) => { if (desktop.matches) details.forEach((d) => { if (d !== except) d.open = false; }); };
       details.forEach((d) => d.addEventListener('toggle', () => { if (d.open) closeDropdowns(d); }));
-      document.addEventListener('click', (e) => { if (desktop.matches && !e.target.closest('[data-facet]')) closeDropdowns(); });
+      facetHandlers.set(facets, { close: () => { closeDrawer(); closeDropdowns(); }, closeDropdowns });
 
       // Apply instantly on every screen size: ticking a box re-renders the results without a reload.
       // On phones the drawer stays open while the results update behind it.
@@ -353,6 +364,7 @@
       const apply = (delay) => {
         clearTimeout(timer);
         timer = setTimeout(() => {
+          if (!facets.isConnected) return;
           const url = urlFromForm(form);
           if (url === lastApplied) return;
           lastApplied = url;
@@ -413,7 +425,7 @@
             document.body.classList.remove('facets-open');
           }
         } catch (err) {
-          window.location.href = url; // fall back to a normal page load
+          if (facets.isConnected && token === facets._renderToken) window.location.href = url;
         } finally {
           if (token === facets._renderToken) { setLoading(false); facets.classList.remove('is-applying'); }
         }
@@ -476,13 +488,34 @@
     const onSearchPage = window.location.pathname.startsWith(form.getAttribute('action'));
     if (!results) return; // plain form fallback (normal submit)
 
-    // Snapshot of the page as it loaded, so clearing the search restores it instantly
-    const original = {
-      html: results.innerHTML,
-      title: titleEl ? titleEl.textContent : '',
-      introHidden: introEl ? introEl.hidden : true,
-    };
     const basePath = onSearchPage ? catalogue : window.location.pathname;
+    const searchContext = () => {
+      const current = new URL(window.location.href);
+      const base = new URL(basePath, current.origin);
+      base.search = current.search;
+      base.searchParams.delete('q');
+      base.searchParams.delete('section_id');
+      if (onSearchPage) {
+        base.searchParams.delete('type');
+        base.searchParams.delete('options[prefix]');
+      }
+      const scope = new URL(catalogue, current.origin);
+      for (const [name, value] of base.searchParams) {
+        if (name.startsWith('filter.') || name === 'sort_by') scope.searchParams.append(name, value);
+      }
+      const constrained = scope.search !== '';
+      if (constrained && !onSearchPage) scope.pathname = current.pathname;
+      return { base, scope, constrained, sorted: scope.searchParams.has('sort_by') };
+    };
+    const localUrl = (url) => url.pathname + url.search + url.hash;
+    let original = null;
+    let renderToken = 0;
+    const searchUrlFor = (terms) => {
+      const url = searchContext().base;
+      url.searchParams.delete('page');
+      url.searchParams.set('q', terms);
+      return localUrl(url);
+    };
     const fill = (text, values) => String(text || '').replace(/\{(\w+)\}|%(\w+)%/g, (_, a, b) => values[a || b] ?? '');
     const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -494,13 +527,15 @@
       titleWords: normalizeText(el.dataset.searchTitle || '').split(' '),
       available: el.dataset.available === 'false' ? 0 : 1,
     });
-    const fromSection = async () => {
-      const res = await fetch(`${catalogue}?section_id=search-index`, { headers: { Accept: 'text/html' } });
-      if (!res.ok) throw new Error(`search-index section: HTTP ${res.status}`);
+    const fromSection = async (scope) => {
+      const url = new URL(scope);
+      url.searchParams.set('section_id', 'search-index');
+      const res = await fetch(url, { headers: { Accept: 'text/html' } });
+      if (!res.ok) throw new Error('search-index section: HTTP ' + res.status);
       const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-      const items = Array.from(doc.querySelectorAll('[data-search-item]')).map(toItem);
-      if (!items.length) throw new Error('search-index section: no products in response');
-      return items;
+      const index = doc.querySelector('[data-search-index]');
+      if (!index) throw new Error('search-index section missing');
+      return Array.from(index.querySelectorAll('[data-search-item]')).map(toItem);
     };
     const money = (value) => `\u20b9${Number(value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const fromJson = async () => {
@@ -529,16 +564,17 @@
       });
     };
 
-    let indexPromise = null;
-    const loadIndex = () => {
-      if (!indexPromise) {
-        form.classList.add('is-searching');
-        indexPromise = fromSection()
-          .catch((err) => { console.warn('[DecorIn search] falling back to products.json:', err.message); return fromJson(); })
-          .finally(() => form.classList.remove('is-searching'));
-        indexPromise.catch((err) => { console.error('[DecorIn search] could not load catalogue:', err.message); indexPromise = null; });
-      }
-      return indexPromise;
+    let cachedIndex;
+    const loadIndex = ({ scope, constrained } = searchContext()) => {
+      if (cachedIndex?.key === scope.href) return cachedIndex.promise;
+      const entry = { key: scope.href };
+      form.classList.add('is-searching');
+      entry.promise = fromSection(scope)
+        .catch((error) => { if (constrained) throw error; return fromJson(); })
+        .finally(() => { if (cachedIndex === entry) form.classList.remove('is-searching'); });
+      cachedIndex = entry;
+      entry.promise.catch(() => { if (cachedIndex === entry) cachedIndex = null; });
+      return entry.promise;
     };
 
     // Keep the search box anchored while results swap: the page never shrinks under the visitor mid-search,
@@ -583,21 +619,36 @@
       results._releaseTimer = setTimeout(() => { results.style.minHeight = ''; }, 1500);
     };
     const restore = () => {
-      if (onSearchPage) { window.location.href = catalogue; return; }
+      ++renderToken;
+      clearTimeout(timer);
       lastSig = null;
-      anchored(() => { results.innerHTML = original.html; });
-      if (titleEl) titleEl.textContent = original.title;
-      if (introEl) introEl.hidden = original.introHidden;
-      history.replaceState({}, '', basePath);
+      if (onSearchPage) { window.location.href = localUrl(searchContext().base); return; }
+      if (original) {
+        anchored(() => { results.innerHTML = original.html; });
+        if (titleEl) titleEl.textContent = original.title;
+        if (introEl) introEl.hidden = original.introHidden;
+        history.replaceState({}, '', original.url);
+        original = null;
+        initFacets(results);
+        syncWishlist();
+      } else {
+        results.classList.remove('is-pending');
+        form.classList.remove('is-searching');
+        history.replaceState({}, '', localUrl(searchContext().base));
+      }
       form.removeAttribute('data-has-results');
-      initFacets(results);
     };
 
     const shopifySearch = (q) => {
       if (onSearchPage) return; // already on Shopify's search page: never reload into a loop
-      window.location.href = `${form.getAttribute('action')}?q=${encodeURIComponent(q.toLowerCase())}&type=product&options%5Bprefix%5D=last`;
+      const context = searchContext();
+      const url = new URL(form.getAttribute('action'), window.location.origin);
+      url.search = context.scope.search;
+      url.searchParams.set('q', q);
+      url.searchParams.set('type', 'product');
+      url.searchParams.set('options[prefix]', 'last');
+      window.location.href = localUrl(url);
     };
-    let renderToken = 0;
     const render = (q) => renderResults(q).catch((err) => {
       console.error('[DecorIn search] live search failed, using Shopify search:', err);
       if (q.trim()) shopifySearch(q.trim());
@@ -606,26 +657,41 @@
       const tokens = queryTokens(q);
       if (!tokens.length) { restore(); return; }
       const current = ++renderToken;
+      const context = searchContext();
       let index;
-      try { index = await loadIndex(); } catch (e) { shopifySearch(q.trim()); return; }
-      if (current !== renderToken) return; // a newer keystroke already rendered
+      try { index = await loadIndex(context); } catch (e) {
+        if (current === renderToken && input.value === q) shopifySearch(q.trim());
+        return;
+      }
+      if (current !== renderToken || input.value !== q) return;
+      if (context.scope.href !== searchContext().scope.href) { render(q); return; }
+      if (!onSearchPage && (!original || results.querySelector('[data-facets]'))) {
+        original = {
+          html: results.innerHTML,
+          title: titleEl ? titleEl.textContent : '',
+          introHidden: introEl ? introEl.hidden : true,
+          url: localUrl(context.base),
+        };
+      }
 
       const hits = index.filter((item) => matchesAll(item.words, tokens));
       const inTitle = (item) => matchesAll(item.titleWords, tokens);
-      hits.sort((a, b) => (b.available - a.available) || (inTitle(b) - inTitle(a)) || (a.i - b.i));
+      if (!context.sorted) hits.sort((a, b) => (b.available - a.available) || (inTitle(b) - inTitle(a)) || (a.i - b.i));
 
       const terms = q.trim();
-      // Same pieces as already shown (e.g. "vas" -> "vase"): keep them, no re-animation.
-      const sig = hits.map((h) => h.i).join(',');
+      // Preserve unchanged cards, but empty states must name the latest query.
+      const sig = context.scope.href + '|' + (hits.length ? hits.map((h) => h.i).join(',') : 'empty:' + terms);
       if (sig === lastSig && results.querySelector('.search-live__bar')) {
         results.classList.remove('is-pending');
         form.classList.remove('is-searching');
-        history.replaceState({}, '', `${basePath}?q=${encodeURIComponent(terms)}`);
+        history.replaceState({}, '', searchUrlFor(terms));
         return;
       }
       lastSig = sig;
       const count = fill((hits.length === 1 ? (form.dataset.textOne || '{count} piece') : form.dataset.textOther) || '{count} pieces', { count: hits.length });
       let grid = null;
+      if (titleEl) titleEl.textContent = fill(form.dataset.textTitle || 'Results for “{terms}”', { terms });
+      document.body.classList.remove('facets-open');
       anchored(() => {
       results.innerHTML = `
         <div class="search-live__bar">
@@ -642,11 +708,12 @@
       results.querySelector('[data-live-clear]').addEventListener('click', () => { input.value = ''; input.focus(); restore(); });
 
       form.setAttribute('data-has-results', '');
-      history.replaceState({}, '', `${basePath}?q=${encodeURIComponent(terms)}`);
+      history.replaceState({}, '', searchUrlFor(terms));
     };
 
     let timer;
     input.addEventListener('input', () => {
+      ++renderToken;
       clearTimeout(timer);
       if (input.value.trim()) { results.classList.add('is-pending'); form.classList.add('is-searching'); }
       timer = setTimeout(() => render(input.value), 120);
@@ -680,6 +747,47 @@
   };
   initSearch();
 
+  // Use Shopify line keys, not mutable row positions. Each row has its own debounce;
+  // the cart (including its drawer) has one write lane so older HTML cannot win a race.
+  const cartQuantity = (() => {
+    const pending = new Map();
+    let lane = Promise.resolve();
+    const schedule = (key, value, send, delay = 600) => {
+      if (!key) return;
+      const previous = pending.get(key);
+      if (previous) clearTimeout(previous.timer);
+      const quantity = Number(value);
+      if (String(value).trim() === '' || !Number.isSafeInteger(quantity) || quantity < 0) {
+        pending.delete(key);
+        return;
+      }
+      const edit = { quantity, timer: null };
+      pending.set(key, edit);
+      edit.timer = setTimeout(() => {
+        lane = lane.then(async () => {
+          if (pending.get(key) !== edit) return;
+          pending.delete(key);
+          await send(key, quantity);
+        }).catch((error) => { console.error('[DecorIn cart] quantity update failed:', error); });
+      }, delay);
+    };
+    const find = (root, key) => Array.from(root.querySelectorAll('[data-cart-key]'))
+      .find((row) => row.dataset.cartKey === key);
+    const prepare = (root) => {
+      root.querySelectorAll('[data-cart-key]').forEach((row) => {
+        const box = row.querySelector('[data-qty-input], [data-drawer-qty-input]');
+        const edit = pending.get(row.dataset.cartKey);
+        if (box && edit) box.value = edit.quantity;
+      });
+    };
+    const revert = (root, key) => {
+      if (pending.has(key)) return;
+      const box = find(root, key)?.querySelector('[data-qty-input], [data-drawer-qty-input]');
+      if (box) box.value = box.defaultValue;
+    };
+    return { schedule, find, prepare, revert };
+  })();
+
   /* ---------- Cart page: quantity steppers & remove without reloading ---------- */
   const initCart = () => {
     const section = document.querySelector('[data-cart-section]');
@@ -687,25 +795,22 @@
     section.dataset.ready = 'true';
     const sectionId = section.dataset.cartSection;
     const changeUrl = `${section.dataset.changeUrl}.js`;
-    let busy = false;
 
     const showError = (msg) => {
       const el = section.querySelector('[data-cart-error]');
       if (el) { el.textContent = msg; el.hidden = false; }
     };
 
-    const update = async (line, quantity) => {
-      if (busy) return;
-      busy = true;
+    const update = async (key, quantity) => {
       const form = section.querySelector('.cart-layout');
-      const item = section.querySelector('[data-cart-line="' + line + '"]');
+      const item = cartQuantity.find(section, key);
       const removed = quantity === 0 ? lineInfo(item) : null;
       form && form.classList.add('is-loading');
       try {
         const res = await fetch(changeUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ line, quantity, sections: [sectionId], sections_url: window.location.pathname }),
+          body: JSON.stringify({ id: key, quantity, sections: [sectionId], sections_url: window.location.pathname }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.description || data.message || '');
@@ -718,24 +823,41 @@
           item.style.height = '0px';
           await new Promise((r) => setTimeout(r, 340));
         }
-        if (html) {
-          const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-cart-section]');
-          if (fresh) section.innerHTML = fresh.innerHTML;
-          document.dispatchEvent(new CustomEvent('decorin:cart-updated'));
-        } else {
-          window.location.reload();
-        }
+        if (!drawCart(html)) await refreshCartPage();
         document.querySelectorAll('.cart-count').forEach((el) => {
           el.textContent = data.item_count;
           el.hidden = data.item_count === 0;
         });
         if (removed) showUndo(removed, section);
       } catch (err) {
-        form && form.classList.remove('is-loading');
+        cartQuantity.revert(section, key);
         showError(err.message || section.dataset.errorText || 'Something went wrong.');
       } finally {
-        busy = false;
+        form && form.classList.remove('is-loading');
       }
+    };
+
+    let cartDrawRevision = 0;
+    const drawCart = (html) => {
+      if (!html) return false;
+      const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-cart-section]');
+      if (!fresh) return false;
+      // Keep a failed edit visible even when a different pending row succeeds.
+      const previousError = section.querySelector('[data-cart-error]:not([hidden])')?.textContent;
+      ++cartDrawRevision;
+      section.innerHTML = fresh.innerHTML;
+      cartQuantity.prepare(section);
+      if (previousError) showError(previousError);
+      document.dispatchEvent(new CustomEvent('decorin:cart-updated'));
+      return true;
+    };
+
+    const refreshCartPage = async () => {
+      const revision = cartDrawRevision;
+      const res = await fetch(window.location.pathname + '?sections=' + sectionId, { headers: { Accept: 'application/json' } });
+      const data = await res.json();
+      if (revision !== cartDrawRevision) return;
+      if (!res.ok || !drawCart(data[sectionId])) throw new Error(section.dataset.errorText);
     };
 
     section.addEventListener('click', (e) => {
@@ -743,37 +865,32 @@
       const remove = e.target.closest('[data-cart-remove]');
       const item = e.target.closest('[data-cart-line]');
       if (!item) return;
-      const line = Number(item.dataset.cartLine);
+      const key = item.dataset.cartKey;
       if (step) {
         const input = item.querySelector('[data-qty-input]');
         const next = Math.max(0, Number(input.value || 0) + Number(step.dataset.qtyChange));
         input.value = next;
-        update(line, next);
+        cartQuantity.schedule(key, next, update, 0);
       } else if (remove) {
         e.preventDefault();
-        update(line, 0);
+        cartQuantity.schedule(key, 0, update, 0);
       }
     });
 
-    let timer;
     section.addEventListener('input', (e) => {
       if (!e.target.matches('[data-qty-input]')) return;
-      const line = Number(e.target.closest('[data-cart-line]').dataset.cartLine);
-      clearTimeout(timer);
-      timer = setTimeout(() => { if (e.target.value !== '') update(line, Math.max(0, Number(e.target.value))); }, 600);
+      const key = e.target.closest('[data-cart-line]')?.dataset.cartKey;
+      cartQuantity.schedule(key, e.target.value, update);
     });
-    // "Undo" put a removed line back: redraw the cart from Shopify.
-    section.addEventListener('decorin:cart-restored', async () => {
-      try {
-        const res = await fetch(window.location.pathname + '?sections=' + sectionId, { headers: { Accept: 'application/json' } });
-        const data = await res.json();
-        const fresh = new DOMParser().parseFromString(data[sectionId], 'text/html').querySelector('[data-cart-section]');
-        if (fresh) { section.innerHTML = fresh.innerHTML; document.dispatchEvent(new CustomEvent('decorin:cart-updated')); }
-      } catch (e) { window.location.reload(); }
-    });
-    // Enter in a quantity box updates instead of submitting to checkout
+    // "Undo" put a removed line back: redraw without losing other pending edits.
+    section.addEventListener('decorin:cart-restored', () => refreshCartPage().catch((error) => showError(error.message || section.dataset.errorText)));
+    // Enter updates the edited line immediately, without submitting to checkout.
     section.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && e.target.matches('[data-qty-input]')) { e.preventDefault(); e.target.blur(); e.target.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (e.key !== 'Enter' || !e.target.matches('[data-qty-input]')) return;
+      e.preventDefault();
+      const key = e.target.closest('[data-cart-line]')?.dataset.cartKey;
+      cartQuantity.schedule(key, e.target.value, update, 0);
+      e.target.blur();
     });
   };
   initCart();
@@ -1698,19 +1815,26 @@
   const getDrawer = () => document.querySelector('[data-cart-drawer]');
   const decodeTexts = (root) => { if (root) fixTexts(root); };
 
+  let drawerRevision = 0;
   const swapDrawer = (html) => {
     const d = getDrawer();
-    if (!d || !html) return;
+    if (!d || !html) return false;
     const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-drawer-content]');
-    if (!fresh) return;
+    if (!fresh) return false;
     const prevTotal = drawerTotalValue(d);
+    const previousError = d.querySelector('[data-drawer-error]:not([hidden])')?.textContent;
+    ++drawerRevision;
     d.querySelector('[data-drawer-content]').innerHTML = fresh.innerHTML;
+    cartQuantity.prepare(d);
+    const error = d.querySelector('[data-drawer-error]');
+    if (previousError && error) { error.textContent = previousError; error.hidden = false; }
     if (d.classList.contains('is-open')) { d.classList.add('is-settled'); countTotal(d, prevTotal); } // updates don't replay the entrance
     decodeTexts(d);
     markImages(d);
     drawerStale = false;
     document.dispatchEvent(new CustomEvent('decorin:drawer-updated'));
     initDelivery();
+    return true;
   };
 
   // The estimated total counts up to its value (from zero when the drawer opens, from the old total after a change)
@@ -1745,15 +1869,17 @@
   const refreshDrawer = async () => {
     const d = getDrawer();
     if (!d) return;
+    const revision = drawerRevision;
     drawerLoading(true);
     try {
       const res = await fetch(cartRoot() + '?sections=cart-drawer', { headers: { Accept: 'application/json' } });
       const data = await res.json();
-      swapDrawer(data['cart-drawer']);
+      if (revision !== drawerRevision) return;
+      if (!res.ok || !swapDrawer(data['cart-drawer'])) drawerStale = true;
     } catch (err) {
-      drawerStale = true;
+      if (revision === drawerRevision) drawerStale = true;
     } finally {
-      drawerLoading(false);
+      if (revision === drawerRevision || !drawerStale) drawerLoading(false);
     }
   };
 
@@ -1785,23 +1911,19 @@
     if (drawerLastFocus && drawerLastFocus.focus) drawerLastFocus.focus({ preventScroll: true });
   };
 
-  let drawerBusy = false;
-  const changeDrawerLine = async (line, quantity) => {
+  const changeDrawerLine = async (key, quantity) => {
     const d = getDrawer();
-    if (!d || drawerBusy) return false;
-    drawerBusy = true;
-    const item = d.querySelector('[data-drawer-line="' + line + '"]');
+    if (!d) return false;
+    const item = cartQuantity.find(d, key);
     const removed = quantity === 0 ? lineInfo(item) : null;
     let ok = false;
-    const err = d.querySelector('[data-drawer-error]');
-    if (err) err.hidden = true;
     if (item) item.classList.add('is-updating');
     drawerLoading(true);
     try {
       const res = await fetch(d.dataset.changeUrl + '.js', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ line, quantity, sections: ['cart-drawer'], sections_url: window.location.pathname }),
+        body: JSON.stringify({ id: key, quantity, sections: ['cart-drawer'], sections_url: window.location.pathname }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.description || data.message || '');
@@ -1812,22 +1934,18 @@
         item.style.height = '0px';
         await new Promise((r) => setTimeout(r, 480)); // fold away, then the gap closes (base.css)
       }
-      swapDrawer(data.sections && data.sections['cart-drawer']);
+      if (!swapDrawer(data.sections && data.sections['cart-drawer'])) await refreshDrawer();
       setCartCount(data.item_count, true);
       if (data.item_count === 0 || quantity === 0) bumpCartIcon();
       ok = true;
       if (removed) showUndo(removed, d);
     } catch (e) {
-      if (item) {
-        item.classList.remove('is-updating');
-        // The cart didn't change: put the quantity box back to what's really in the cart.
-        const box = item.querySelector('[data-drawer-qty-input]');
-        if (box) box.value = box.defaultValue;
-      }
+      if (item) item.classList.remove('is-updating');
+      cartQuantity.revert(d, key);
+      const err = d.querySelector('[data-drawer-error]');
       if (err) { err.textContent = e.message || d.dataset.errorText || ''; err.hidden = false; }
     } finally {
       drawerLoading(false);
-      drawerBusy = false;
     }
     return ok;
   };
@@ -1841,28 +1959,30 @@
     if (e.target.closest('[data-drawer-close]')) { closeDrawer(); return; }
     const row = e.target.closest('[data-drawer-line]');
     if (!row) return;
-    const line = Number(row.dataset.drawerLine);
+    const key = row.dataset.cartKey;
     const step = e.target.closest('[data-drawer-qty]');
     if (step) {
       const input = row.querySelector('[data-drawer-qty-input]');
       const next = Math.max(0, Number(input.value || 0) + Number(step.dataset.drawerQty));
       input.value = next;
-      changeDrawerLine(line, next);
+      cartQuantity.schedule(key, next, changeDrawerLine, 0);
     } else if (e.target.closest('[data-drawer-remove]')) {
       e.preventDefault();
-      changeDrawerLine(line, 0);
+      cartQuantity.schedule(key, 0, changeDrawerLine, 0);
     }
   });
-  let drawerQtyTimer;
   document.addEventListener('input', (e) => {
     if (!e.target.matches || !e.target.matches('[data-drawer-qty-input]')) return;
-    const line = Number(e.target.closest('[data-drawer-line]').dataset.drawerLine);
-    clearTimeout(drawerQtyTimer);
-    drawerQtyTimer = setTimeout(() => { if (e.target.value !== '') changeDrawerLine(line, Math.max(0, Number(e.target.value))); }, 600);
+    const key = e.target.closest('[data-drawer-line]')?.dataset.cartKey;
+    cartQuantity.schedule(key, e.target.value, changeDrawerLine);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closeDrawer(); return; }
-    if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-drawer-qty-input]')) e.preventDefault();
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-drawer-qty-input]')) {
+      e.preventDefault();
+      const key = e.target.closest('[data-drawer-line]')?.dataset.cartKey;
+      cartQuantity.schedule(key, e.target.value, changeDrawerLine, 0);
+    }
     // keep Tab inside the open drawer
     const d = getDrawer();
     if (e.key !== 'Tab' || !d || !d.classList.contains('is-open')) return;
@@ -2009,15 +2129,17 @@
   };
   const wishCardHtml = (item, page, index) => {
     const t = page.dataset;
+    const saved = wishGet().some((entry) => entry.handle === item.handle);
+    const label = saved ? t.textRemove : t.textWishAdd;
     const media = item.image
       ? '<img class="product-card__img skeleton-img" loading="lazy" decoding="async" src="' + escHtml(item.image) + '" alt="' + escHtml(item.title) + '">'
       : wishPlaceholder(index, page);
     return '<div class="product-card" data-fly-scope>'
       + '<div class="product-card__media" data-fly-media>'
       + '<a class="product-card__media-link" href="' + escHtml(item.url) + '" tabindex="-1" aria-hidden="true">' + media + '</a>'
-      + '<button type="button" class="wish-btn wish-btn--card is-active" data-wishlist-toggle aria-pressed="true" data-handle="' + escHtml(item.handle) + '"'
+      + '<button type="button" class="wish-btn wish-btn--card' + (saved ? ' is-active' : '') + '" data-wishlist-toggle aria-pressed="' + saved + '" data-handle="' + escHtml(item.handle) + '"'
       + ' data-title="' + escHtml(item.title) + '" data-url="' + escHtml(item.url) + '" data-price="' + escHtml(item.price) + '" data-image="' + escHtml(item.image) + '"'
-      + ' data-text-add="" data-text-remove="' + escHtml(t.textRemove) + '" aria-label="' + escHtml(t.textRemove + ': ' + item.title) + '">'
+      + ' data-text-add="' + escHtml(t.textWishAdd) + '" data-text-remove="' + escHtml(t.textRemove) + '" aria-label="' + escHtml(label + ': ' + item.title) + '">'
       + '<svg class="wish-btn__heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5s-7.5-4.4-9.4-9.3C1.4 8.1 3.2 4.5 6.7 4.1c2.1-.2 3.9.9 5.3 2.8 1.4-1.9 3.2-3 5.3-2.8 3.5.4 5.3 4 4.1 7.1-1.9 4.9-9.4 9.3-9.4 9.3z"/></svg></button>'
       + '<div class="wishlist__slot" data-wish-slot></div>'
       + '</div>'
