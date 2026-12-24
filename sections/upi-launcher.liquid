@@ -3,6 +3,9 @@
   Shopify's Checkout Thank You extension sandbox strips non-https URL schemes (upi://, tez://,
   phonepe://, paytmmp://). Thank You page buttons link here over https://, and this page
   immediately launches the chosen UPI app with full iOS & Android tap fallbacks.
+
+  Security: anyone can write a link to this page, so the payee never comes from the URL. Payments only go to
+  the UPI ID saved in this section's settings. If that is empty, or the link names another ID, nothing opens.
 {%- endcomment -%}
 {%- liquid
   assign wa_digits = settings.chat_number | remove: ' ' | remove: '+' | remove: '-' | remove: '(' | remove: ')'
@@ -63,8 +66,9 @@
   if (!root) return;
 
   const qs = new URLSearchParams(window.location.search);
-  const allowedVpa = (root.dataset.allowedVpa || '').trim().toLowerCase();
-  const vpa = (qs.get('pa') || '').trim();
+  // The store's own UPI ID, from the section settings. The one in the URL is only compared with it.
+  const vpa = (root.dataset.allowedVpa || '').trim();
+  const requestedVpa = (qs.get('pa') || '').trim();
   const payee = (qs.get('pn') || 'DecorIn').trim().slice(0, 80);
   const amount = (qs.get('am') || '').trim();
   const note = (qs.get('tn') || '').trim().slice(0, 80);
@@ -72,7 +76,7 @@
   const mc = (qs.get('mc') || '').replace(/\D/g, '').slice(0, 4);
   const appKey = (qs.get('app') || 'other_app').trim();
 
-  const validVpa = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(vpa) && (!allowedVpa || vpa.toLowerCase() === allowedVpa);
+  const validVpa = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(vpa) && requestedVpa.toLowerCase() === vpa.toLowerCase();
   const validAmount = /^\d+(\.\d{1,2})?$/.test(amount) && Number(amount) > 0;
 
   if (!validVpa || !validAmount) {
@@ -156,8 +160,8 @@
     {
       "type": "text",
       "id": "allowed_upi_id",
-      "label": "Restrict to UPI ID (optional)",
-      "info": "Leave blank to accept the UPI ID passed from your Checkout Thank You extension, or enter your exact UPI ID to lock this launcher to it."
+      "label": "Your UPI ID (required)",
+      "info": "Payments from this page only go to this ID. Enter the same UPI ID as in the UPI QR payment block on your Thank you page (Settings > Checkout). While this is empty, the UPI app buttons won't open an app; the QR code still works."
     }
   ]
 }
