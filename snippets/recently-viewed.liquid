@@ -1,0 +1,22 @@
+{%- comment -%}
+  Recently viewed products strip (pure localStorage — zero backend).
+  Usage:
+    {% render 'recently-viewed', mode: 'product', exclude_handle: product.handle %}
+    {% render 'recently-viewed', mode: 'cart' %}
+    {% render 'recently-viewed', mode: 'drawer' %}
+  Populated by theme.js from localStorage['decorin-recent']; stays hidden until at least 1 item exists.
+{%- endcomment -%}
+{%- assign rv_mode = mode | default: 'product' -%}
+<div class="recent recent--{{ rv_mode }}" data-recent-viewed="{{ rv_mode }}"{% if exclude_handle != blank %} data-recent-exclude="{{ exclude_handle | escape }}"{% endif %} hidden>
+  <div class="recent__head">
+    {%- if rv_mode == 'product' -%}
+      <p class="eyebrow">Pick up where you left off</p>
+      <h2 class="recent__title">Recently viewed</h2>
+    {%- elsif rv_mode == 'cart' -%}
+      <h3 class="recent__title">Recently viewed</h3>
+    {%- else -%}
+      <p class="recent__title">Recently viewed</p>
+    {%- endif -%}
+  </div>
+  <ul class="recent__list" data-recent-list role="list"></ul>
+</div>

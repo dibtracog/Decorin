@@ -1,0 +1,85 @@
+{%- comment -%}
+  "Goes well with" on product pages: up to four pieces to pair with this one.
+  1. Pieces picked by hand in Shopify's free Search & Discovery app (Complementary products), if any.
+  2. The rest fill in by themselves from the catalogue: pieces of a different type, one per type for
+     variety, the ones that can be bought first. The test item is never shown.
+  With nothing to show, the section leaves no trace on the page.
+{%- endcomment -%}
+{%- liquid
+  assign max = 4
+  assign picked = 0
+  assign used = '|' | append: product.handle | append: '|'
+  assign used_types = '|' | append: product.type | append: '|'
+  assign own_picks = product.metafields['shopify--discovery--product_recommendation'].complementary_products.value
+-%}
+{%- capture cards -%}
+  {%- for p in own_picks -%}
+    {%- liquid
+      if picked >= max
+        break
+      endif
+      assign key = '|' | append: p.handle | append: '|'
+      if used contains key or p.tags contains 'test'
+        continue
+      endif
+      if p.available == false and section.settings.show_soon == false
+        continue
+      endif
+      assign picked = picked | plus: 1
+      assign used = used | append: p.handle | append: '|'
+      assign used_types = used_types | append: p.type | append: '|'
+    -%}
+    <li>{% render 'product-card', product: p, index: picked %}</li>
+  {%- endfor -%}
+
+  {%- if section.settings.auto_fill -%}
+    {%- for pass in (1..2) -%}
+      {%- liquid
+        assign want_available = true
+        if pass == 2
+          assign want_available = false
+          unless section.settings.show_soon
+            break
+          endunless
+        endif
+      -%}
+      {%- for p in collections.all.products -%}
+        {%- liquid
+          if picked >= max
+            break
+          endif
+          assign key = '|' | append: p.handle | append: '|'
+          assign type_key = '|' | append: p.type | append: '|'
+          if p.available != want_available or used contains key or used_types contains type_key or p.tags contains 'test'
+            continue
+          endif
+          assign picked = picked | plus: 1
+          assign used = used | append: p.handle | append: '|'
+          assign used_types = used_types | append: p.type | append: '|'
+        -%}
+        <li>{% render 'product-card', product: p, index: picked %}</li>
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- if picked > 0 -%}
+  <section class="pairings page-width" aria-labelledby="Pairings-{{ section.id }}">
+    {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+    <h2 class="pairings__title" id="Pairings-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+    <ul class="product-grid pairings__grid" role="list">{{ cards }}</ul>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Goes well with",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Complete the look" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Goes well with" },
+    { "type": "checkbox", "id": "auto_fill", "label": "Fill empty places automatically", "default": true, "info": "To pick pieces yourself, add Complementary products in Shopify's free Search & Discovery app. Your picks always come first." },
+    { "type": "checkbox", "id": "show_soon", "label": "Include pieces that are coming soon", "default": true, "info": "Pieces that can be bought are always shown first." }
+  ],
+  "presets": [{ "name": "Goes well with" }]
+}
+{% endschema %}

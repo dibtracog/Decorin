@@ -1,0 +1,12 @@
+{% doc %}
+  Renders a direct link for an exact internal test-product search. This is a
+  discovery shortcut, not authentication. The product remains unlisted.
+{% enddoc %}
+{%- liquid
+  assign test_product = all_products['test-item-dev-only']
+  assign phrase = test_product.metafields.decorin.test_search_phrase.value
+  assign entered = search.terms | strip
+-%}
+{%- if search.performed and test_product != blank and phrase != blank and entered == phrase -%}
+  <a class="button button--secondary" data-decorin-test-link href="{{ test_product.url | escape }}">{{ test_product.title | escape }}</a>
+{%- endif -%}

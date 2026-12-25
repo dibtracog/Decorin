@@ -1,0 +1,16 @@
+{%- comment -%}
+  Opening moment inside the home-page hero: the gold crest alone in the night sky, a ring traces around it,
+  a sheen sweeps across, then it dissolves and the normal hero content rises in. Only the hero takes part:
+  the header stays usable and the page can be scrolled at any time. Plays when layout/theme.liquid's head
+  script adds html.intro-play (first page of the visit, motion allowed). Pure CSS (.hero-intro in base.css),
+  so it cannot get stuck.
+{%- endcomment -%}
+<div class="hero-intro" aria-hidden="true">
+  <div class="hero-intro__mark">
+    <svg class="hero-intro__ring" viewBox="0 0 100 100" focusable="false"><circle cx="50" cy="50" r="49" pathLength="1"/></svg>
+    <span class="hero-intro__crest">
+      <img src="{{ 'decorin-crest.svg' | asset_url }}" alt="" width="220" height="220" loading="eager" fetchpriority="high" draggable="false">
+      <span class="hero-intro__sheen"></span>
+    </span>
+  </div>
+</div>

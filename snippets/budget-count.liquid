@@ -1,0 +1,29 @@
+{%- comment -%}
+  Prints how many of `products` have a variant priced from `min` to `max` (whole rupees, both ends
+  included, either may be blank): the same rule as Shopify's price filter, so the number matches the
+  page the link opens. Out-of-stock pieces count too, because the catalogue lists them.
+  Usage: {% capture n %}{% render 'budget-count', products: collection.products, min: 1500, max: 3000 %}{% endcapture %}
+{%- endcomment -%}
+{%- liquid
+  assign low = 0
+  if min != blank
+    assign low = min | times: 100
+  endif
+  assign high = 99999999999
+  if max != blank
+    assign high = max | times: 100
+  endif
+  assign n = 0
+  for p in products
+    if p.price_max < low or p.price_min > high
+      continue
+    endif
+    for v in p.variants
+      if v.price >= low and v.price <= high
+        assign n = n | plus: 1
+        break
+      endif
+    endfor
+  endfor
+  echo n
+-%}

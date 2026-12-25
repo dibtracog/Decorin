@@ -1,0 +1,21 @@
+{%- comment -%}
+  Prints the look the store should show right now: "festive" (New Year) or "everyday".
+  New Year mode ends by itself after the "New Year look ends on" date (store time zone), so nobody has to
+  remember to switch it off. A blank or badly typed date means: stay festive until it is switched by hand.
+  Usage: {% capture look %}{% render 'site-look' %}{% endcapture %} then compare: look == 'everyday'
+{%- endcomment -%}
+{%- liquid
+  assign look = 'everyday'
+  if settings.site_mode == 'festive'
+    assign look = 'festive'
+    assign parts = settings.festive_until | strip | split: '-'
+    if parts.size == 3 and parts[0].size == 4 and parts[1].size == 2 and parts[2].size == 2
+      assign last_day = parts | join: '' | plus: 0
+      assign today = 'now' | date: '%Y%m%d' | plus: 0
+      if last_day > 20000000 and today > last_day
+        assign look = 'everyday'
+      endif
+    endif
+  endif
+  echo look
+-%}

@@ -1,0 +1,34 @@
+{%- comment -%}
+  Live search panel: the header search icon opens it, results with photos appear as you type
+  (Shopify predictive search, /search/suggest.json). Rendered once in layout/theme.liquid.
+{%- endcomment -%}
+{%- assign popular = settings.popular_searches | default: 'Vase, Candles, Wall art, Cushions, Lantern' | split: ',' -%}
+<div class="search-panel" data-search-panel hidden
+  data-text-no-results="{{ 'search.live_no_results' | t }}" data-text-see-all="{{ 'search.live_see_all' | t }}"
+  data-text-products="{{ 'search.live_products' | t }}" data-text-suggestions="{{ 'search.live_suggestions' | t }}"
+  data-text-soon="{{ settings.unavailable_label | default: 'Coming soon' | escape }}" data-search-url="{{ routes.search_url }}" data-catalogue-url="{{ routes.all_products_collection_url }}">
+  <div class="search-panel__overlay" data-search-close></div>
+  <div class="search-panel__box" role="dialog" aria-modal="true" aria-label="{{ 'general.search' | t }}">
+    <form class="search-panel__form" action="{{ routes.search_url }}" method="get" role="search" data-search-form>
+      <span class="search-panel__icon" aria-hidden="true">{% render 'icon', name: 'search' %}</span>
+      <label class="visually-hidden" for="SearchPanelInput">{{ 'general.search' | t }}</label>
+      <input id="SearchPanelInput" class="search-panel__input" type="search" name="q" autocomplete="off" spellcheck="false"
+        placeholder="{{ 'search.live_placeholder' | t }}" role="combobox" aria-expanded="false" aria-controls="SearchPanelResults" aria-autocomplete="list" data-search-input>
+      <input type="hidden" name="type" value="product">
+      <input type="hidden" name="options[prefix]" value="last">
+      <span class="search-panel__spinner" aria-hidden="true"></span>
+      <button type="button" class="search-panel__close" data-search-close>{% render 'icon', name: 'close' %}<span class="visually-hidden">{{ 'general.close' | t }}</span></button>
+    </form>
+    <div class="search-panel__body" id="SearchPanelResults" data-search-results aria-live="polite">
+      <div class="search-panel__start" data-search-start>
+        <p class="search-panel__label">{{ 'search.live_popular' | t }}</p>
+        <div class="search-panel__chips">
+          {%- for term in popular -%}
+            {%- assign term = term | strip -%}
+            {%- if term != blank -%}<button type="button" class="search-chip" data-search-term="{{ term | escape }}">{{ term }}</button>{%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
