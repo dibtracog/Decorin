@@ -3,7 +3,8 @@
   the New Year hero takes over in festive mode. Same midnight-and-gold look, with a gold arch outline
   around the hero content in place of the big year, and a row of shop promises in place of the countdown.
 {%- endcomment -%}
-{%- if settings.site_mode == 'everyday' -%}
+{%- capture look -%}{%- render 'site-look' -%}{%- endcapture -%}
+{%- if look == 'everyday' -%}
 {%- assign city = settings.area_city | default: 'Jaipur' -%}
 <section class="hero hero--everyday{% if section.settings.image %} hero--has-image{% endif %}" id="Hero-{{ section.id }}">
   {%- if section.settings.image -%}

@@ -1,4 +1,5 @@
-{%- unless settings.site_mode == 'everyday' -%}
+{%- capture look -%}{%- render 'site-look' -%}{%- endcapture -%}
+{%- unless look == 'everyday' -%}
 <section class="hero{% if section.settings.image %} hero--has-image{% endif %}" id="Hero-{{ section.id }}">
   {%- if section.settings.image -%}
     <div class="hero__media" aria-hidden="true">

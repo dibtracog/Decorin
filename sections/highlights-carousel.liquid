@@ -1,6 +1,7 @@
+{%- capture look -%}{%- render 'site-look' -%}{%- endcapture -%}
 {%- liquid
   assign everyday = false
-  if settings.site_mode == 'everyday'
+  if look == 'everyday'
     assign everyday = true
   endif
   assign hl_eyebrow = section.settings.eyebrow

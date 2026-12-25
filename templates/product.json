@@ -4,6 +4,10 @@
       "type": "main-product",
       "settings": {}
     },
+    "pairings": {
+      "type": "goes-well-with",
+      "settings": {}
+    },
     "reviews": {
       "type": "product-reviews",
       "settings": {}
@@ -11,6 +15,7 @@
   },
   "order": [
     "main",
+    "pairings",
     "reviews"
   ]
 }

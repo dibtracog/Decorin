@@ -2282,6 +2282,8 @@ html.sticky-atc-on .to-top { bottom: 160px; }
 
 /* ---------- Header nested dropdowns & mobile submenus ---------- */
 .site-header__dropdown { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+/* Plain links centre the same way, so they line up with an item that has a dropdown. */
+.site-header__nav > ul > li { display: flex; align-items: center; }
 .site-header__caret {
   display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none;
   color: inherit; cursor: var(--cursor-gold, pointer); border-radius: 50%; transition: transform .2s ease, color .2s ease;
@@ -3045,3 +3047,16 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 .recent-card--drawer:hover { background: #fff; border-color: color-mix(in srgb, var(--c-gold) 55%, transparent); }
 .recent-card--drawer .recent-card__media { width: 52px; height: 64px; aspect-ratio: auto; border-radius: 8px; }
 .recent-card--drawer .recent-card__title { font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Product page: "Goes well with" (sections/goes-well-with.liquid) ---------- */
+.pairings { margin-top: 64px; }
+.pairings__title { font-family: var(--font-heading); font-size: clamp(1.5rem, 3vw, 2rem); margin: 4px 0 24px; }
+/* One tidy row on wider screens: three pieces on tablets, four from 990px. */
+@media (min-width: 750px) and (max-width: 989px) { .pairings__grid > :nth-child(n + 4) { display: none; } }
+@media (min-width: 990px) { .pairings__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- Header: five menu items fit between the logo and the icons on small laptops ---------- */
+@media (min-width: 990px) and (max-width: 1239px) {
+  .site-header__nav > ul { gap: 22px; }
+  .site-header__nav > ul > li > a { font-size: 0.8125rem; letter-spacing: 0.06em; }
+}

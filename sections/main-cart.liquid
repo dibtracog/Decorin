@@ -1,3 +1,4 @@
+{%- capture look -%}{%- render 'site-look' -%}{%- endcapture -%}
 <section class="cart-page page-width" data-cart-section="{{ section.id }}" data-change-url="{{ routes.cart_change_url }}" data-error-text="{{ 'cart.error' | t | escape }}" data-text-removed="{{ 'cart.removed' | t | escape }}" data-text-undo="{{ 'cart.undo' | t | escape }}">
   <div class="cart-page__head">
     <div>
@@ -136,7 +137,7 @@
         {% render 'icon', name: 'cart' %}
       </div>
       <h2 class="cart-empty__title">{{ 'cart.empty' | t }}</h2>
-      <p class="cart-empty__text">{% if settings.site_mode == 'everyday' %}{{ section.settings.empty_text_everyday }}{% else %}{{ section.settings.empty_text }}{% endif %}</p>
+      <p class="cart-empty__text">{% if look == 'everyday' %}{{ section.settings.empty_text_everyday }}{% else %}{{ section.settings.empty_text }}{% endif %}</p>
       <a class="button button--dark" href="{{ routes.all_products_collection_url }}">
         {{ 'cart.start_shopping' | t }}{% render 'icon', name: 'arrow-right' %}
       </a>
