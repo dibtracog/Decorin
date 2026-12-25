@@ -3045,3 +3045,10 @@ html.sticky-atc-on .chat-float { bottom: 98px; }
 .recent-card--drawer:hover { background: #fff; border-color: color-mix(in srgb, var(--c-gold) 55%, transparent); }
 .recent-card--drawer .recent-card__media { width: 52px; height: 64px; aspect-ratio: auto; border-radius: 8px; }
 .recent-card--drawer .recent-card__title { font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Product page: "Goes well with" (sections/goes-well-with.liquid) ---------- */
+.pairings { margin-top: 64px; }
+.pairings__title { font-family: var(--font-heading); font-size: clamp(1.5rem, 3vw, 2rem); margin: 4px 0 24px; }
+/* One tidy row on wider screens: three pieces on tablets, four from 990px. */
+@media (min-width: 750px) and (max-width: 989px) { .pairings__grid > :nth-child(n + 4) { display: none; } }
+@media (min-width: 990px) { .pairings__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
