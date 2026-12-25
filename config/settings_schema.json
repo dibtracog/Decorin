@@ -41,6 +41,13 @@
           }
         ],
         "default": "everyday"
+      },
+      {
+        "type": "text",
+        "id": "festive_until",
+        "label": "New Year look ends on",
+        "default": "2027-01-07",
+        "info": "Format: YYYY-MM-DD. The last day of the New Year look, in your store's time zone. The next day the store goes back to the everyday look by itself. Leave blank to switch it by hand."
       }
     ]
   },

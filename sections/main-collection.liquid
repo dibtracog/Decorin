@@ -1,3 +1,4 @@
+{%- capture look -%}{%- render 'site-look' -%}{%- endcapture -%}
 {%- liquid
   if collection.handle == 'all' and section.settings.all_heading != blank
     assign heading = section.settings.all_heading
@@ -13,7 +14,7 @@
       {%- liquid
         assign eyebrow = section.settings.eyebrow
         assign intro = section.settings.intro
-        if settings.site_mode == 'everyday'
+        if look == 'everyday'
           assign eyebrow = section.settings.eyebrow_everyday
           assign intro = section.settings.intro_everyday
         endif

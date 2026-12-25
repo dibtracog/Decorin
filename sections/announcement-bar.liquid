@@ -6,10 +6,11 @@
   Everyday look (Theme settings → Seasonal look): a calm bar that fades from one message to the next.
   People who prefer reduced motion (and browsers without JavaScript) see the first message, still.
 {%- endcomment -%}
+{%- capture look -%}{%- render 'site-look' -%}{%- endcapture -%}
 {%- liquid
   assign everyday = false
   assign prefix = 'text_'
-  if settings.site_mode == 'everyday'
+  if look == 'everyday'
     assign everyday = true
     assign prefix = 'everyday_'
   endif

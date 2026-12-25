@@ -1,9 +1,10 @@
+{%- capture look -%}{%- render 'site-look' -%}{%- endcapture -%}
 <section class="catalogue catalogue--search">
   <div class="catalogue__hero catalogue__hero--compact">
     {% render 'starfield', count: 24 %}
     <div class="page-width catalogue__hero-content">
       <div class="catalogue__hero-text">
-      <p class="eyebrow eyebrow--light">{% if settings.site_mode == 'everyday' %}{{ section.settings.eyebrow_everyday }}{% else %}{{ section.settings.eyebrow }}{% endif %}</p>
+      <p class="eyebrow eyebrow--light">{% if look == 'everyday' %}{{ section.settings.eyebrow_everyday }}{% else %}{{ section.settings.eyebrow }}{% endif %}</p>
       <h1 class="catalogue__title" data-results-title>
         {%- if search.performed and search.terms != blank -%}
           {{ 'search.results_for' | t: terms: search.terms }}

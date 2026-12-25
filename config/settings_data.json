@@ -9,7 +9,8 @@
     "type_body_font": "assistant_n4",
     "page_width": 1300,
     "brand_name": "DecorIn",
-    "site_mode": "festive"
+    "site_mode": "festive",
+    "festive_until": "2027-01-07"
   },
   "presets": {
     "Default": {
@@ -21,7 +22,8 @@
       "type_body_font": "assistant_n4",
       "page_width": 1300,
       "brand_name": "DecorIn",
-      "site_mode": "festive"
+      "site_mode": "festive",
+      "festive_until": "2027-01-07"
     }
   }
 }

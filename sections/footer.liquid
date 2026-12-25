@@ -1,3 +1,4 @@
+{%- capture look -%}{%- render 'site-look' -%}{%- endcapture -%}
 {%- liquid
   assign has_catalogue = false
   assign has_policies = false
@@ -49,7 +50,7 @@
     </div>
 
     <div class="site-footer__wish">
-      <p>{% if settings.site_mode == 'everyday' %}{{ section.settings.wish_everyday }}{% else %}{{ section.settings.wish }}{% endif %}</p>
+      <p>{% if look == 'everyday' %}{{ section.settings.wish_everyday }}{% else %}{{ section.settings.wish }}{% endif %}</p>
       {%- if settings.area_limit -%}
         {%- assign area_city = settings.area_city | default: 'Jaipur' -%}
         {%- assign area_state = settings.area_state | default: 'Rajasthan' -%}
